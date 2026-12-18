@@ -47,6 +47,10 @@ SPLITS (fixed now; none is searched over)
 - venue (Hyperliquid vs Binance overlap only): did the other venue also fire that coin, that
   direction, within the same or the adjacent 15m bar.
 - funding: last SETTLED rate before the trigger, per hour (Binance rate / its interval hours; HL hourly).
+  Split (added by Claude, not in the handoff list): funding crowded WITH the spike (positive on an up
+  spike: longs were paying) vs against it.
+- Splits measured from the 15m bar close (two-sided, rejected) also take their worst adverse move from
+  the bar close (`mae_close_*`).
 
     uv run python -m analysis.momentum.spike_fade_study detect --venue binance
 """
@@ -219,6 +223,12 @@ def detect(sub: pd.DataFrame, res_ms: int, d1: pd.DataFrame, coin: str) -> pd.Da
             end = jc + mins * MIN // res_ms
             ok = jc_ok and end < n_sub and t[end] == t[jc] + (end - jc) * res_ms
             r[f"ret_close_{name}"] = (bar["c"] - c[end]) / bar["c"] * s if ok else np.nan
+            if not ok:
+                r[f"mae_close_{name}"] = np.nan
+            elif s == 1:
+                r[f"mae_close_{name}"] = max(0.0, h[jc + 1 : end + 1].max() / bar["c"] - 1)
+            else:
+                r[f"mae_close_{name}"] = max(0.0, 1 - lo[jc + 1 : end + 1].min() / bar["c"])
 
         day = t[j] - t[j] % DAY
         if day in lv.index:
@@ -316,13 +326,108 @@ def run_binance() -> pd.DataFrame:
     return add_funding(add_breadth(add_calendar(ev)), funding)
 
 
+HL_SNAPSHOTS = HERE / "data" / "spike_fade"
+HL_RES = {"1m": MIN, "5m": 5 * MIN, "15m": BAR}
+
+
+def load_hl(coin: str, iv: str) -> pd.DataFrame:
+    """Every snapshot's bars for one coin and interval, unioned (later snapshots extend 1m history)."""
+    import json
+
+    frames = []
+    for snap in sorted(p for p in HL_SNAPSHOTS.iterdir() if p.is_dir() and p.name[:8].isdigit()):
+        f = snap / f"{coin}_{iv}.json"
+        if f.exists():
+            rows = json.loads(f.read_text(encoding="utf-8"))
+            frames.append(
+                pd.DataFrame(
+                    {
+                        "t": [r["t"] for r in rows],
+                        "o": [float(r["o"]) for r in rows],
+                        "h": [float(r["h"]) for r in rows],
+                        "l": [float(r["l"]) for r in rows],
+                        "c": [float(r["c"]) for r in rows],
+                    }
+                )
+            )
+    if not frames:
+        return pd.DataFrame(columns=["t", "o", "h", "l", "c"])
+    return (
+        pd.concat(frames).drop_duplicates("t", keep="last").sort_values("t").reset_index(drop=True)
+    )
+
+
+def load_hl_funding(coin: str) -> pd.DataFrame:
+    import json
+
+    frames = []
+    for snap in sorted(p for p in HL_SNAPSHOTS.iterdir() if p.is_dir() and p.name[:8].isdigit()):
+        f = snap / f"{coin}_funding.json"
+        if f.exists():
+            rows = json.loads(f.read_text(encoding="utf-8"))
+            frames.append(
+                pd.DataFrame(
+                    {
+                        "t": [r["time"] for r in rows],
+                        "rate_h": [float(r["fundingRate"]) for r in rows],
+                    }
+                )
+            )
+    if not frames:
+        return pd.DataFrame(columns=["t", "rate_h"])
+    return pd.concat(frames).drop_duplicates("t").sort_values("t")
+
+
+def run_hyperliquid() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Returns (best, every): `every` has one row per event per resolution that saw it (for the
+    resolution-sensitivity check); `best` keeps, per coin / side / 15m bar, the finest resolution."""
+    import json
+
+    snaps = sorted(p for p in HL_SNAPSHOTS.iterdir() if p.is_dir() and p.name[:8].isdigit())
+    manifest = json.loads((snaps[-1] / "manifest.json").read_text(encoding="utf-8"))
+    uni = manifest["universe"]
+    frames, funding = [], {}
+    for k, u in enumerate(uni, 1):
+        coin = u["coin"]
+        d1 = load_hl(coin, "1d")
+        if not len(d1):
+            continue
+        for iv, res in HL_RES.items():
+            sub = load_hl(coin, iv)
+            if len(sub) < 30 * BAR // res:
+                continue
+            ev = detect(sub, res, d1, coin)
+            if len(ev):
+                ev["venue"] = "hyperliquid"
+                ev["delisted"] = u["delisted"]
+                frames.append(ev)
+        f = load_hl_funding(coin)
+        if len(f):
+            funding[coin] = f
+        if k % 25 == 0:
+            print(f"  hyperliquid {k}/{len(uni)}", flush=True)
+    every = pd.concat(frames, ignore_index=True)
+    every = add_calendar(every)
+    best = (
+        every.sort_values("res_min")
+        .drop_duplicates(["coin", "side", "k"], keep="first")
+        .reset_index(drop=True)
+    )
+    best = add_funding(add_breadth(best), funding)
+    return best, every
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("cmd", choices=["detect"])
-    ap.add_argument("--venue", choices=["binance"], default="binance")
+    ap.add_argument("--venue", choices=["binance", "hyperliquid"], default="binance")
     args = ap.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
-    ev = run_binance()
+    if args.venue == "binance":
+        ev = run_binance()
+    else:
+        ev, every = run_hyperliquid()
+        every.to_parquet(OUT / "events_hyperliquid_every_res.parquet", index=False)
     path = OUT / f"events_{args.venue}.parquet"
     ev.to_parquet(path, index=False)
     print(f"{len(ev)} events, {ev['coin'].nunique()} coins -> {path}")
