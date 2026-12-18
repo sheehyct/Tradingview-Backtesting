@@ -196,6 +196,13 @@ def detect(sub: pd.DataFrame, res_ms: int, d1: pd.DataFrame, coin: str) -> pd.Da
             "bar_full": bool(bar["full"]),
             "entry_b": c[j],
         }
+        r.update(
+            {
+                k_: v
+                for k_, v in outcomes_b(h, lo, c, t, j, s, res_ms).items()
+                if not k_.startswith("ret_b")
+            }
+        )
         move = (ext_bar - prev_c) * s
         r["two_sided"] = bool(move > 0 and (ext_bar - bar["c"]) * s >= 0.5 * move)
 
@@ -326,6 +333,102 @@ def run_binance() -> pd.DataFrame:
     return add_funding(add_breadth(add_calendar(ev)), funding)
 
 
+def outcomes_b(h, lo, c, t, j: int, s: int, res_ms: int) -> dict:
+    """Entry at the CLOSE of sub-bar j (one bar after the alert): return, worst adverse and best
+    favourable move over the next 15m / 30m / 1h / 4h. Used identically for both event definitions."""
+    r = {}
+    for name, mins in HORIZONS.items():
+        end = j + mins * MIN // res_ms
+        if end >= len(c) or t[end] != t[j] + (end - j) * res_ms:
+            r[f"ret_b_{name}"] = r[f"mae_b_{name}"] = r[f"mfe_b_{name}"] = np.nan
+            continue
+        e = c[j]
+        r[f"ret_b_{name}"] = (e - c[end]) / e * s
+        if s == 1:
+            r[f"mae_b_{name}"] = max(0.0, h[j + 1 : end + 1].max() / e - 1)
+            r[f"mfe_b_{name}"] = max(0.0, 1 - lo[j + 1 : end + 1].min() / e)
+        else:
+            r[f"mae_b_{name}"] = max(0.0, 1 - lo[j + 1 : end + 1].min() / e)
+            r[f"mfe_b_{name}"] = max(0.0, h[j + 1 : end + 1].max() / e - 1)
+    return r
+
+
+def detect_smd(sub: pd.DataFrame, d1: pd.DataFrame, coin: str, min_tier: int = 2) -> pd.DataFrame:
+    """SMD v5.1 events (the port, default inputs) at its default alert tier (strong and above), on 1m
+    bars, with the same entry-at-close outcomes and the same level / calendar splits as the scanner."""
+    from analysis.momentum.smd51 import smd51
+
+    sub = sub.sort_values("t").drop_duplicates("t").reset_index(drop=True)
+    out = smd51(sub[["t", "o", "h", "l", "c"]])
+    b = scanner_lines(to_15m(sub, MIN)).set_index("k")
+    lv = daily_levels(d1).set_index("day")
+    h, lo, c, t = (sub[x].to_numpy() for x in ("h", "l", "c", "t"))
+    recs = []
+    for side, col in (("up", "fire_up"), ("down", "fire_dn")):
+        s = 1 if side == "up" else -1
+        for j in np.flatnonzero(out[col].to_numpy() >= min_tier):
+            k = int(t[j] - t[j] % BAR)
+            ntr = b["ntr"].get(k, np.nan)
+            r = {
+                "coin": coin,
+                "side": side,
+                "k": k,
+                "t_trig": int(t[j]),
+                "tier": int(out[col].iat[j]),
+                "score": float(out["score_up" if s == 1 else "score_dn"].iat[j]),
+                "win_bars": int(out["win_up" if s == 1 else "win_dn"].iat[j]),
+                "pct": float(out["pct_up" if s == 1 else "pct_dn"].iat[j]),
+                "ntr": ntr,
+                "entry_b": c[j],
+            }
+            r.update(outcomes_b(h, lo, c, t, j, s, MIN))
+            day = t[j] - t[j] % DAY
+            for tf, (hi, low) in {
+                "d": ("pdh", "pdl"),
+                "w": ("pwh", "pwl"),
+                "m": ("pmh", "pml"),
+            }.items():
+                level = lv[hi if s == 1 else low].get(day, np.nan)
+                if not (np.isfinite(level) and np.isfinite(ntr)):
+                    r[f"lvl_{tf}"] = "unknown"
+                    continue
+                gap = (c[j] / level - 1) * 100 * s
+                r[f"lvl_{tf}"] = "into" if abs(gap) <= ntr else ("through" if gap > 0 else "under")
+            recs.append(r)
+    if not recs:
+        return pd.DataFrame()
+    ev = pd.DataFrame(recs).sort_values(["t_trig", "side"]).reset_index(drop=True)
+    prev = set(zip(ev["side"], ev["k"]))
+    ev["repeat"] = [(sd, k - BAR) in prev for sd, k in zip(ev["side"], ev["k"])]
+    return ev
+
+
+def run_binance_smd() -> pd.DataFrame:
+    import json
+
+    from analysis.binance_archive import ROOT, load_funding, load_klines
+
+    hl_map: dict[str, str] = {}
+    for m in sorted(ROOT.glob("manifest_*.json")):
+        hl_map.update(json.loads(m.read_text(encoding="utf-8")).get("hl_map", {}))
+    frames, funding = [], {}
+    for k, (coin, sym) in enumerate(sorted(hl_map.items()), 1):
+        m1, d1 = load_klines(sym, "1m"), load_klines(sym, "1d")
+        if len(m1) < 2000 or not len(d1):
+            continue
+        ev = detect_smd(m1, d1, coin)
+        if len(ev):
+            ev["venue"], ev["symbol"] = "binance", sym
+            frames.append(ev)
+        f = load_funding(sym)
+        if len(f):
+            funding[coin] = pd.DataFrame({"t": f["t"], "rate_h": f["rate"] / f["interval_h"]})
+        if k % 25 == 0:
+            print(f"  smd {k}/{len(hl_map)}", flush=True)
+    ev = pd.concat(frames, ignore_index=True)
+    return add_funding(add_breadth(add_calendar(ev)), funding)
+
+
 HL_SNAPSHOTS = HERE / "data" / "spike_fade"
 HL_RES = {"1m": MIN, "5m": 5 * MIN, "15m": BAR}
 
@@ -420,11 +523,13 @@ def run_hyperliquid() -> tuple[pd.DataFrame, pd.DataFrame]:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("cmd", choices=["detect"])
-    ap.add_argument("--venue", choices=["binance", "hyperliquid"], default="binance")
+    ap.add_argument("--venue", choices=["binance", "hyperliquid", "binance_smd"], default="binance")
     args = ap.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
     if args.venue == "binance":
         ev = run_binance()
+    elif args.venue == "binance_smd":
+        ev = run_binance_smd()
     else:
         ev, every = run_hyperliquid()
         every.to_parquet(OUT / "events_hyperliquid_every_res.parquet", index=False)

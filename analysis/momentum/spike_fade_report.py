@@ -29,7 +29,7 @@ rng = np.random.default_rng(49)
 
 def cell(df: pd.DataFrame, h: str = "1h", ret: str = "ret_a", boot: int = 0) -> dict:
     r = df[f"{ret}_{h}"].dropna()
-    mae_col = f"mae_close_{h}" if ret == "ret_close" else f"mae_{h}"
+    mae_col = {"ret_close": f"mae_close_{h}", "ret_b": f"mae_b_{h}"}.get(ret, f"mae_{h}")
     mae = df.loc[r.index, mae_col] if mae_col in df else pd.Series(dtype=float)
     out = {
         "n": int(len(r)),
@@ -200,11 +200,96 @@ def report(ev: pd.DataFrame, venue: str, boot: int = 300) -> tuple[str, dict]:
     return "\n".join(lines), data
 
 
+def profile(ev: pd.DataFrame) -> dict:
+    days = (ev["t_trig"].max() - ev["t_trig"].min()) / DAY
+    hours = ev["hour_utc"].value_counts(normalize=True)
+    return {
+        "alerts": len(ev),
+        "per_coin_day": len(ev) / ev["coin"].nunique() / days,
+        "us_open_share": float(ev["us_open_hour"].mean()),
+        "busiest_hour": f"{hours.idxmax():02d}:00 UTC {hours.max():.1%}",
+        "weekend_share": float(ev["weekend"].mean()),
+        "repeat_share": float(ev["repeat"].mean()),
+        "broad_share": float((ev["breadth"] == "broad 5+").mean()),
+    }
+
+
+def compare(scan: pd.DataFrame, smd: pd.DataFrame, boot: int = 300) -> str:
+    """Scanner rule vs SMD v5.1 on the same bars, both entered at the close of the alert minute."""
+    out = [
+        "## Scanner rule vs SMD v5.1 (strong and above), same Binance 1m bars, entry at the alert minute's close\n"
+    ]
+    ps, pm = profile(scan), profile(smd)
+    out.append("| | scanner rule | SMD v5.1 |\n|---|---|---|")
+    labels = {
+        "alerts": "alerts",
+        "per_coin_day": "alerts per coin per day",
+        "us_open_share": "share in the US open hour (1/24 = 4.2% if flat)",
+        "busiest_hour": "busiest hour of the day",
+        "weekend_share": "share on weekends (2/7 = 28.6% if flat)",
+        "repeat_share": "share that repeat the previous 15m bar",
+        "broad_share": "share in a broad move (5+ coins same bar)",
+    }
+    for k, lab in labels.items():
+        a, b = ps[k], pm[k]
+        fmt = (
+            (lambda x: f"{x:.1%}")
+            if k.endswith("share")
+            else (lambda x: f"{x:.2f}" if isinstance(x, float) else str(x))
+        )
+        out.append(f"| {lab} | {fmt(a)} | {fmt(b)} |")
+    out.append("")
+    sk = set(zip(scan["coin"], scan["side"], scan["k"]))
+    mk = set(zip(smd["coin"], smd["side"], smd["k"]))
+    scan = scan.assign(
+        flag=[
+            ("both" if x in mk else "scanner only")
+            for x in zip(scan["coin"], scan["side"], scan["k"])
+        ]
+    )
+    smd = smd.assign(
+        flag=[("both" if x in sk else "SMD only") for x in zip(smd["coin"], smd["side"], smd["k"])]
+    )
+    out.append(
+        f"Same coin, same direction, same 15m bar: {(scan['flag'] == 'both').mean():.0%} of scanner alerts are also "
+        f"SMD alerts; {(smd['flag'] == 'both').mean():.0%} of SMD alerts are also scanner alerts.\n"
+    )
+    for side, title in SIDES.items():
+        out.append(f"### {title}, entry one minute after the alert\n")
+        out.append(HEAD)
+        groups = [
+            ("scanner rule, all", scan[scan["side"] == side]),
+            ("SMD v5.1, all", smd[smd["side"] == side]),
+            (
+                "both flagged it (scanner row)",
+                scan[(scan["side"] == side) & (scan["flag"] == "both")],
+            ),
+            ("scanner only", scan[(scan["side"] == side) & (scan["flag"] == "scanner only")]),
+            ("SMD only", smd[(smd["side"] == side) & (smd["flag"] == "SMD only")]),
+            ("SMD strong", smd[(smd["side"] == side) & (smd["tier"] == 2)]),
+            ("SMD extreme", smd[(smd["side"] == side) & (smd["tier"] == 3)]),
+        ]
+        for lab, g in groups:
+            out.append(row(lab, cell(g, "1h", "ret_b", boot), cell(g, "4h", "ret_b")))
+        out.append("")
+    return "\n".join(out)
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--venue", choices=["binance", "hyperliquid"], required=True)
+    ap.add_argument("--venue", choices=["binance", "hyperliquid", "compare"], required=True)
     ap.add_argument("--boot", type=int, default=300)
     args = ap.parse_args(argv)
+    if args.venue == "compare":
+        md = compare(
+            pd.read_parquet(EV / "events_binance.parquet"),
+            pd.read_parquet(EV / "events_binance_smd.parquet"),
+            args.boot,
+        )
+        RESULTS.mkdir(exist_ok=True)
+        (RESULTS / "tvb49_spike_fade_scanner_vs_smd.md").write_text(md, encoding="utf-8")
+        print(md)
+        return
     ev = pd.read_parquet(EV / f"events_{args.venue}.parquet")
     md, data = report(ev, args.venue, args.boot)
     RESULTS.mkdir(exist_ok=True)
