@@ -275,6 +275,66 @@ def compare(scan: pd.DataFrame, smd: pd.DataFrame, boot: int = 300) -> str:
     return "\n".join(out)
 
 
+BAR = 900_000
+
+
+def venue_split(hl: pd.DataFrame, bn: pd.DataFrame, boot: int = 300) -> str:
+    """Hyperliquid alerts on the window both venues cover: did Binance fire the same coin, same
+    direction, in the same or an adjacent 15m bar? 'HL only' = a move local to the HL book."""
+    lo, hi = (
+        max(hl["t_trig"].min(), bn["t_trig"].min()),
+        min(hl["t_trig"].max(), bn["t_trig"].max()),
+    )
+    h = hl[(hl["t_trig"] >= lo) & (hl["t_trig"] <= hi) & hl["coin"].isin(set(bn["coin"]))].copy()
+    keys = set(zip(bn["coin"], bn["side"], bn["k"]))
+    h["also_binance"] = [
+        any((c, s, k + d * BAR) in keys for d in (-1, 0, 1))
+        for c, s, k in zip(h["coin"], h["side"], h["k"])
+    ]
+    span = pd.to_datetime([lo, hi], unit="ms", utc=True)
+    out = [
+        f"## Venue: Hyperliquid alerts that Binance did / did not also fire ({span[0]:%Y-%m-%d} to {span[1]:%Y-%m-%d}, "
+        f"coins on both venues)\n",
+        f"{h['also_binance'].mean():.0%} of {len(h)} Hyperliquid alerts also fired on Binance (same coin and direction, "
+        "same or adjacent 15m bar). Outcomes are Hyperliquid prices, entry at the line.\n",
+    ]
+    for side, title in SIDES.items():
+        out.append(f"### {title}\n")
+        out.append(HEAD)
+        for lab, g in (
+            ("also on Binance (market-wide)", h[(h["side"] == side) & h["also_binance"]]),
+            (
+                "Hyperliquid only (local to the HL book)",
+                h[(h["side"] == side) & ~h["also_binance"]],
+            ),
+        ):
+            out.append(row(lab, cell(g, "1h", "ret_a", boot), cell(g, "4h", "ret_a")))
+        out.append("")
+    return "\n".join(out)
+
+
+def resolution_check(every: pd.DataFrame) -> str:
+    """The same Hyperliquid alerts measured with 1m, 5m and 15m bars: how much coarse bars move the result."""
+    out = ["## Resolution check: the same Hyperliquid alerts measured at 1m, 5m and 15m bars\n"]
+    piv = every.pivot_table(
+        index=["coin", "side", "k"], columns="res_min", values="ret_a_1h", aggfunc="first"
+    )
+    for fine, coarse in ((1, 15), (5, 15), (1, 5)):
+        if fine in piv and coarse in piv:
+            both = piv[[fine, coarse]].dropna()
+            if len(both):
+                out.append(
+                    f"- {len(both)} alerts seen at both {fine}m and {coarse}m: in profit after 1h "
+                    f"{(both[fine] > 0).mean():.0%} at {fine}m vs {(both[coarse] > 0).mean():.0%} at {coarse}m; "
+                    f"median {both[fine].median() * 100:+.2f}% vs {both[coarse].median() * 100:+.2f}%."
+                )
+    cnt = every.groupby("res_min").size()
+    out.append(
+        f"- alerts found per resolution (each over its own history window): {cnt.to_dict()}\n"
+    )
+    return "\n".join(out)
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--venue", choices=["binance", "hyperliquid", "compare"], required=True)
@@ -292,6 +352,9 @@ def main(argv: list[str] | None = None) -> None:
         return
     ev = pd.read_parquet(EV / f"events_{args.venue}.parquet")
     md, data = report(ev, args.venue, args.boot)
+    if args.venue == "hyperliquid":
+        md += "\n" + venue_split(ev, pd.read_parquet(EV / "events_binance.parquet"), args.boot)
+        md += "\n" + resolution_check(pd.read_parquet(EV / "events_hyperliquid_every_res.parquet"))
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / f"tvb49_spike_fade_{args.venue}.md").write_text(md, encoding="utf-8")
     (RESULTS / f"tvb49_spike_fade_{args.venue}.json").write_text(

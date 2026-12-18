@@ -936,6 +936,33 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
 - **Not counted:** option prices (the shape and the holding time are most of an option trade);
   week patterns (they need an hourly chart); continuations; the rev strats.
 
+### TVB-49 the spike-fade event study (2026-12-18) -- EXPLORATORY, a count, no arm, no costs, definitions committed before the first read
+
+- **In trader terms:** every time the hip3-scanner `[SPIKE]` alert would have fired (a coin moves
+  at least 3x its normal 15-minute range, or 0.75%, off the last 15m close), fade it: short the
+  up-spike, buy the down-spike, at the alert price, and look 15 minutes, 30 minutes, 1 hour and
+  4 hours later. Hyperliquid 2026-10-27 to 12-18 (15,022 alerts, 179 coins) and Binance 1m
+  2026-06-01 to 12-17 (34,985 alerts, 173 coins). Receipt: `analysis/momentum/SPIKE_FADE_RECEIPT.md`.
+- **What it said:** shorting up-spikes was in profit 1 hour later 57-60% of the time, median
+  +0.2-0.3%, but the AVERAGE was +0.04%: the worst 10% went 3.7% or more against within the hour,
+  the worst 1% 14% or more, and the worst 5% of shorts gave back about 90% of what the other 95%
+  made. Buying
+  down-spikes: Binance 61% / average +0.27%, Hyperliquid's later window 54% / +0.04% (October and
+  November were flat on both venues).
+- **Both directions, the split that separates:** spike size. 3-4x spikes revert (62-64% in
+  profit after 1h); 6x-and-up spikes continue (25-42%, median -0.3% to -0.9%, worst 10% 8-11%
+  against). The bigger the spike, the worse the fade. Moves local to the Hyperliquid book (not on
+  Binance) fade with a third of the tail (1.7% vs 5.3% worst 10%), before any fill or spread cost.
+  Key levels, two-sided bars, funding and weekday showed no separation; the US open hour is worse
+  for down-spike fades. None is a selection.
+- **The alert text:** its "(Nx its normal range)" is 3.0x by construction, so it cannot show size.
+- **SMD v5.1:** ported to Python, parity with TradingView on every bar of two 18-day tests. It fires
+  about 4 times as often, has no US-open clock bias (4.5% vs the scanner's 12.8%), and its extra
+  alerts fade worse (54% vs 59%).
+- **Not counted:** fees, spread and fills at a spike (the median edge is the size of a round trip);
+  coins that died (survivorship); the mid vs trade price. Next is the deployment check (HL vs
+  MyFundedPerps costs and fill model, fees looked up).
+
 ## Maintenance rule
 
 Every round: add a card per new arm (trader terms FIRST, then numbers),
