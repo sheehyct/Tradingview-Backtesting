@@ -124,3 +124,4 @@ analysis/bench/results/*.csv.gz
 # TVB-44 matched-pair study: the rows with the variables (regenerable); tables and JSON are committed
 analysis/pairs/results/pairs_rows_*.csv.gz
 analysis/pairs/results/pairs_cells.json
+analysis/momentum/results/tvb49_scalp_page.html

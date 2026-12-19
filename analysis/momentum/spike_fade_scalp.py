@@ -401,6 +401,7 @@ def day_table(df: pd.DataFrame, holds: list[int]) -> tuple[list[str], dict]:
             "worst_day": [day.idxmin(), float(day.min())],
             "best_day": [day.idxmax(), float(day.max())],
             "worst_minute": [wm, float(minute.loc[wm, "sum"]), int(minute.loc[wm, "size"])],
+            "series": [[d, round(float(v), 2)] for d, v in day.items()],
         }
         lines.append(
             f"| {n} min | {len(day)} | {p((day > 0).mean(), 0, False)} | ${day.median():+,.0f} |"
@@ -510,6 +511,18 @@ def report(venue: str, boot: int) -> None:
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / f"tvb49_spike_fade_scalp_{venue}.md").write_text(
         "\n".join(md) + "\n", encoding="utf-8"
+    )
+    # the daily book series (for the chart page) go to their own compact file
+    daily = {
+        key: {
+            side: {n: v.pop("series") for n, v in js[key][side]["by_day"].items()}
+            for side in js[key]
+        }
+        for key in js
+        if isinstance(js[key], dict)
+    }
+    (RESULTS / f"tvb49_spike_fade_scalp_{venue}_daily.json").write_text(
+        json.dumps(daily, separators=(",", ":")), encoding="utf-8"
     )
     (RESULTS / f"tvb49_spike_fade_scalp_{venue}.json").write_text(
         json.dumps(js, indent=1), encoding="utf-8"
