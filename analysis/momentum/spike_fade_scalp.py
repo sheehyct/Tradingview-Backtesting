@@ -49,6 +49,16 @@ SPLITS SHOWN  (nothing else is searched)
 - per coin: only the SPREAD across coins is reported (how many coins sit above / below zero); no coin
   is ranked or picked. Per-coin rows are in the JSON for inspection.
 
+ADDED AFTER THE FIRST READ of this view (2026-12-18), to explain what it showed, labeled so in the
+tables: the average of the 1 and 2 minute buys turned out to rest on ONE minute (2026-08-22 05:09 UTC,
+124 coins alerting down together). So two views were added, no new exit and no new entry:
+- coins spiking together: (a) the main study's breadth split (coins that fired the same way in the
+  same 15m bar: lone, 2-4, 5+; counts the whole bar, so partly hindsight at the alert) and (b) the
+  count a trader could see at the alert: coins that had fired the same way in the same 15m bar UP TO
+  AND INCLUDING this alert's minute (first, 2-4, 5+).
+- the book by UTC day: share of days the equal-size book finished up, the middle day, the worst and
+  best day, and the worst single minute (every alert of that minute taken at once).
+
 Ranges are 90% day-block bootstrap ranges (whole UTC days resampled; spikes cluster in time).
 
     uv run python -m analysis.momentum.spike_fade_scalp build --venue binance
@@ -241,6 +251,7 @@ def cell(df: pd.DataFrame, n: int, basis: str = "b", boot: int = 0) -> dict:
         "coins": int(d["coin"].nunique()),
         "days": int((d["t_trig"] // DAY).nunique()),
         "win": float((r > 0).mean()),
+        "flat": float((r == 0).mean()),
         "med": float(np.median(r)),
         "mean": float(r.mean()),
         "book_total": float(r.sum() * STAKE),
@@ -282,17 +293,17 @@ def holds_for(df: pd.DataFrame) -> list[int]:
 def by_hold_table(df: pd.DataFrame, holds: list[int], boot: int) -> tuple[list[str], dict]:
     """One row per hold for one side: the hand entry in full, the fast entry beside it."""
     lines = [
-        "| hold | alerts | in profit | average / trade | median | worst 10% went against by |"
+        "| hold | alerts | in profit | unchanged | average / trade | median | worst 10% went against by |"
         " worst 1% | best point (median) | $1,000/trade total | deepest dip | fast entry: in profit |"
         " fast avg |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     js = {}
     a0 = cell(df, 0, "a", boot)
     if a0["n"]:
         js["fast_0"] = a0
         lines.append(
-            f"| out at the alert minute's close | {a0['n']} | | | | | | | | |"
+            f"| out at the alert bar's close | {a0['n']} | | | | | | | | | |"
             f" {p(a0['win'], 0, False)} | {p(a0['mean'], 3)} |"
         )
     for n in holds:
@@ -303,7 +314,7 @@ def by_hold_table(df: pd.DataFrame, holds: list[int], boot: int) -> tuple[list[s
         rng_ = f" ({p(b['mean_lo'], 3)} to {p(b['mean_hi'], 3)})" if "mean_lo" in b else ""
         wr = f" ({p(b['win_lo'], 0, False)}-{p(b['win_hi'], 0, False)})" if "win_lo" in b else ""
         lines.append(
-            f"| {n} min | {b['n']} | {p(b['win'], 0, False)}{wr} | {p(b['mean'], 3)}{rng_} |"
+            f"| {n} min | {b['n']} | {p(b['win'], 0, False)}{wr} | {p(b['flat'], 0, False)} | {p(b['mean'], 3)}{rng_} |"
             f" {p(b['med'], 3)} | {p(b.get('worst10'), 2, False)} | {p(b.get('worst1'), 2, False)} |"
             f" {p(b.get('best_med'), 2, False)} | ${b['book_total']:+,.0f} |"
             f" ${b['book_drawdown']:,.0f} | {p(a['win'], 0, False)} | {p(a['mean'], 3)} |"
@@ -366,6 +377,39 @@ def coin_spread(df: pd.DataFrame, holds: list[int], min_alerts: int = 50) -> tup
     return lines, js
 
 
+def day_table(df: pd.DataFrame, holds: list[int]) -> tuple[list[str], dict]:
+    """The equal-size book by UTC day, and its worst single minute, per hold."""
+    lines = [
+        "| hold | days | days the book finished up | middle day | worst day | best day |"
+        " worst single minute (alerts) |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    js = {}
+    stamp = pd.to_datetime(df["t_trig"], unit="ms", utc=True)
+    for n in holds:
+        r = df[f"ret_b_{n}"] * STAKE
+        ok = r.notna()
+        if not ok.any():
+            continue
+        day = r[ok].groupby(stamp[ok].dt.strftime("%Y-%m-%d")).sum()
+        minute = r[ok].groupby(stamp[ok].dt.strftime("%Y-%m-%d %H:%M")).agg(["sum", "size"])
+        wm = minute["sum"].idxmin()
+        js[str(n)] = {
+            "days": int(len(day)),
+            "days_up": float((day > 0).mean()),
+            "median_day": float(day.median()),
+            "worst_day": [day.idxmin(), float(day.min())],
+            "best_day": [day.idxmax(), float(day.max())],
+            "worst_minute": [wm, float(minute.loc[wm, "sum"]), int(minute.loc[wm, "size"])],
+        }
+        lines.append(
+            f"| {n} min | {len(day)} | {p((day > 0).mean(), 0, False)} | ${day.median():+,.0f} |"
+            f" ${day.min():+,.0f} ({day.idxmin()}) | ${day.max():+,.0f} ({day.idxmax()}) |"
+            f" ${minute.loc[wm, 'sum']:+,.0f} ({wm} UTC, {int(minute.loc[wm, 'size'])}) |"
+        )
+    return lines, js
+
+
 def group_profile(df: pd.DataFrame) -> list[str]:
     lines = [
         "| coin group | alerts | coins | typical daily volume of an alerting coin | alerts per coin per day |",
@@ -377,7 +421,7 @@ def group_profile(df: pd.DataFrame) -> list[str]:
         if not len(d):
             continue
         liq = d["liq_usd"].median()
-        vol = f"${liq / 1e6:,.0f}M" if np.isfinite(liq) else "-"
+        vol = f"${liq / 1e6:,.{0 if liq >= 1e7 else 1}f}M" if np.isfinite(liq) else "-"
         lines.append(
             f"| {g} | {len(d)} | {d['coin'].nunique()} | {vol} |"
             f" {len(d) / d['coin'].nunique() / days:.2f} |"
@@ -390,6 +434,10 @@ def report(venue: str, boot: int) -> None:
     df["size"] = size_bin(df["mult_alert_min"])
     ts = pd.to_datetime(df["t_trig"], unit="ms", utc=True)
     df["month"] = ts.dt.strftime("%Y-%m")
+    so_far = df.groupby(["side", "k"])["t_trig"].rank(method="max")
+    df["spiking now"] = np.where(
+        so_far == 1, "first coin", np.where(so_far <= 4, "2-4 coins", "5+ coins")
+    )
     subsets = {"": df}
     if venue == "hyperliquid":
         subsets = {
@@ -428,8 +476,37 @@ def report(venue: str, boot: int) -> None:
             lines, j4 = grid_table(d, "month", sorted(d["month"].unique()), holds, 0)
             md += lines + ["", "### the spread across coins (hand entry; no coin is picked)", ""]
             lines, j5 = coin_spread(d, holds)
+            md += lines + [
+                "",
+                "### coins spiking together, whole 15m bar (added after the first read)",
+                "",
+            ]
+            lines, j6 = grid_table(d, "breadth", ["lone", "cluster 2-4", "broad 5+"], holds, boot)
+            md += lines + [
+                "",
+                "### coins already spiking at the alert (added after the first read)",
+                "",
+            ]
+            lines, j7 = grid_table(
+                d, "spiking now", ["first coin", "2-4 coins", "5+ coins"], holds, boot
+            )
+            md += lines + [
+                "",
+                f"### the ${STAKE:,.0f}-per-trade book by day (added after the first read)",
+                "",
+            ]
+            lines, j8 = day_table(d, holds)
             md += lines + [""]
-            js[key][side] = {"by_hold": j1, "group": j2, "size": j3, "month": j4, "coin": j5}
+            js[key][side] = {
+                "by_hold": j1,
+                "group": j2,
+                "size": j3,
+                "month": j4,
+                "coin": j5,
+                "breadth": j6,
+                "spiking_now": j7,
+                "by_day": j8,
+            }
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / f"tvb49_spike_fade_scalp_{venue}.md").write_text(
         "\n".join(md) + "\n", encoding="utf-8"

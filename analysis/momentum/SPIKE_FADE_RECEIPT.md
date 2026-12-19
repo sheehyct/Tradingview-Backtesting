@@ -113,6 +113,116 @@ The scanner's clock bias is measured: three times its share in the US open hour.
 of scanner alerts are also SMD alerts; SMD's extra alerts fade worse (54-56%). SMD finds more unusual
 moves; it does not find better ones to fade.
 
+## Scalp view: a timed exit after 1 to 15 minutes, by coin group (added 2026-12-18)
+
+Asked for by the owner after reading the tables above: "how I would trade it myself ... a scalpel timed
+exit ... 1, 2, 3, 5, 10, 15 minutes", split by majors vs alts and by liquidity. This view is post-hoc
+relative to the main study. Its own definitions (the docstring of `spike_fade_scalp.py`) were committed
+(d6106c5) before any of its numbers were read; the views added after its first read are marked. No costs.
+
+**The trade.** Same alerts. Hand entry = the close of the alert minute (a trader who sees the alert and
+is filled inside the minute); out exactly N minutes later, no other exit. Fast entry = the alert line
+itself. Coin groups use the liquidity a trader knew the day before: the median daily dollar volume on
+that venue over the prior 30 days, ranked across the coins. Majors = BTC, ETH, SOL; liquid alts = rank
+25 or better; mid alts = 26 to 75; thin alts = 76 and below.
+
+**Finding 1: at 1 to 5 minutes the fade is a coin flip; what edge there is shows at 10 to 15 minutes.**
+Binance, 34,985 alerts, hand entry, "in profit / average per trade":
+
+| hold | short the up-spike | buy the down-spike | worst 10% went against (short / buy) |
+|---|---|---|---|
+| 1 min | 52% / -0.003% | 56% / -0.005% | 0.82% / 0.97% |
+| 2 min | 53% / -0.007% | 57% / -0.028% | 1.08% / 1.35% |
+| 3 min | 55% / -0.004% | 58% / +0.048% | 1.25% / 1.57% |
+| 5 min | 55% / +0.002% | 59% / +0.045% | 1.53% / 1.99% |
+| 10 min | 59% / +0.043% | 60% / +0.098% | 1.95% / 2.45% |
+| 15 min | 58% / +0.033% | 60% / +0.097% | 2.21% / 2.75% |
+
+Every average's 90% range includes zero except the 10 minute buy (+0.014% to +0.193%). As a book of
+$1,000 per trade on every alert: shorts (16,789 trades) -$495 at 1 minute, +$274 at 5, +$7,223 at 10,
++$5,469 at 15, with a deepest dip of $3,300 to $6,200 along the way; buys (18,196 trades) -$862 at 1
+minute, -$5,096 at 2, +$8,741 at 3, +$17,848 at 10, +$17,582 at 15, deepest dip $6,000 to $15,800. That
+is $0.30 to $1.00 per $1,000 traded at the best holds, before any fee or spread.
+
+The reversion is not quick on average. A short's best point (median) is 0.19% in the first minute, 0.36%
+within 5 and 0.56% within 15, while the worst 10% of shorts are 0.82%, 1.53% and 2.21% against over the
+same holds. The scanner alerts on the first tick over the line, which is the start of the spike more
+often than its end.
+
+Fast fill vs a minute later: no difference on shorts (the alert minute closes at the line on average,
+-0.005%). On buys the fast fill is worth about 0.05% per trade: the alert minute closes back above the
+line 62% of the time.
+
+**Finding 2: no coin group stands apart; majors are the weakest.** Binance, hand entry:
+
+| coin group | typical daily volume | alerts (up / down) | short, 5 min | short, 15 min | buy, 5 min | buy, 15 min | worst 10% against at 15 min (short / buy) |
+|---|---|---|---|---|---|---|---|
+| majors (BTC, ETH, SOL) | $7,544M | 323 / 347 | 52% / -0.022% | 58% / -0.024% | 53% / +0.039% | 51% / -0.005% | 1.55% / 1.83% |
+| liquid alts | $143M | 1,808 / 2,146 | 54% / -0.021% | 57% / -0.006% | 59% / +0.080% | 59% / +0.099% | 2.03% / 2.61% |
+| mid alts | $21M | 3,927 / 4,726 | 55% / +0.013% | 58% / +0.030% | 58% / +0.011% | 59% / +0.072% | 2.15% / 3.00% |
+| thin alts | $3M | 10,728 / 10,973 | 56% / +0.002% | 58% / +0.042% | 59% / +0.052% | 61% / +0.109% | 2.27% / 2.72% |
+
+Every 15 minute range includes zero except thin-alt buys (+0.003% to +0.216%). The in-profit rates sit
+within 51% to 61% for every group. Higher-liquidity alts are not better or worse than thin ones; the tail
+grows a little as liquidity falls. Coin by coin (170 coins with 50+ alerts per side): on shorts 48% to
+54% of coins average above zero at 1 to 5 minutes, 64% to 68% at 10 to 15; on buys 36% to 74% at 1 to 5
+minutes (the swing is the one minute below), 78% to 83% at 10 to 15. Which coin it is carries little at
+scalp holds.
+
+**Finding 3: the risk is the minute when the whole market spikes at once** (views added after the first
+read). On 2026-08-22 at 05:09 UTC, 124 coins alerted down in the same minute and kept falling: a $1,000
+buy on each was down $7,884 one minute later and $10,870 two minutes later (one coin -23%), then they
+bounced. That single minute is the whole negative average of the 1 and 2 minute buys. Day by day, the buy
+book finished up on 72% to 74% of days with a middle day of +$31 to +$61 and a worst day of -$10,309.
+The short book finished up on 56% to 62% of days, middle day +$14 to +$69, worst day -$3,053 (2026-11-23,
+132 coins pumping in one minute). A fader taking every alert is in all of those coins at the same time.
+
+Coins already spiking when the alert fires (same direction, same 15 minutes), Binance:
+
+| at the alert | short, 1 min | short, 5 min | short, 15 min | buy, 1 min | buy, 5 min | buy, 15 min |
+|---|---|---|---|---|---|---|
+| first coin | 55% / +0.016% | 58% / +0.029% | 60% / +0.082% | 55% / +0.064% | 58% / +0.069% | 59% / +0.098% |
+| 2 to 4 coins | 53% / +0.013% | 57% / +0.011% | 59% / +0.025% | 57% / +0.053% | 60% / +0.061% | 59% / +0.076% |
+| 5 or more | 48% / -0.032% | 52% / -0.032% | 56% / -0.013% | 56% / -0.032% | 59% / +0.036% | 60% / +0.099% |
+
+Over the six months a lone coin's spike fades better than a market-wide one, and shorting into a
+market-wide pump loses for the first five minutes. It is not stable: month by month the first-coin short
+averages above the 5-or-more short in June, July and November and below it in December (-0.194% vs
++0.122% at 5 minutes), with August to October mixed. December is also Hyperliquid's whole window, and
+there the split points the same December way on both venues.
+
+**Finding 4: size reads differently once the entry is after the big minute.** The table further up
+("6x and more: 35% to 42% in profit at 1 hour") is for a fill at the line. By the close of a 6x alert
+minute price is on average 1.8% (up) and 1.4% (down) beyond the line, so the line fill starts that far
+under water. Entered at that minute's close instead (Binance): shorts of 6x up-spikes are in profit 57%
+to 61% of the time at every hold but average -0.15% to -0.08% through 10 minutes (worst 10% at 15
+minutes: 5.35% against): many small wins, a few large losers. Buys of 6x down-spikes average +0.06% at
+1 minute, +0.34% at 5, +0.60% at 10 (72% in profit) and +0.48% at 15 (range +0.132% to +0.921%), on 683
+alerts over 145 days. At 1 hour from the same entry: shorts 61% / -0.01%, buys 66% / +0.58%.
+Hyperliquid's four days show the opposite on the buys (37 alerts, 5% to 27% in profit), so this is one
+venue's six months.
+
+**Hyperliquid check (short history, read as a spot check).** 1m bars exist for the last 3.5 days only
+(1,296 alerts); 5m bars for the two weeks before (4,068 alerts; there the hand entry is the 5m bar's
+close, up to five minutes late).
+- Three quarters of Hyperliquid's alerts are in coins trading about $0.1M a day there. A minute after
+  the entry 37% (shorts) and 45% (buys) of positions were unchanged because nothing traded, which is
+  why "in profit" reads 29% to 41% at 1 to 5 minutes with a median of exactly zero. On those coins a
+  fill at the line is not available either: the alert minute closes 0.18% beyond the line on average.
+- 1m bars, shorts: -0.04% to -0.09% average at 1 to 5 minutes, 54% / +0.060% at 10, 60% / +0.172% at 15
+  (range +0.094% to +0.267%). Buys: +0.04% at 1 to 3 minutes, +0.10% to +0.13% at 5 to 15, 58% in
+  profit at 15. Same shape as Binance: nothing at 1 to 5 minutes, something at 10 to 15.
+- 5m bars, shorts: 50% / +0.090% at 5 minutes (range +0.025% to +0.147%), 54% at 10 and 15. Buys: 63%
+  / +0.667% at 5 minutes, but two bars of one flush-and-bounce (2026-12-04 22:45 and 23:05 UTC) are 975
+  of the 1,421 percentage points of that total; without them 58% / +0.21%. In the same flush the first
+  wave of buy alerts (22:40 to 22:47) lost 3% to 9% in the next minutes on both venues and the second
+  wave (23:05 to 23:09) gained.
+- Groups on Hyperliquid's two weeks: liquid and mid alts sit above thin alts in both directions (shorts
+  at 15 minutes: liquid 62% / +0.204%, mid 55% / +0.173%, thin 53% / +0.045%), which Binance's six
+  months do not show. It rests on that one December flush.
+
+Tables: `results/tvb49_spike_fade_scalp_binance.md`, `results/tvb49_spike_fade_scalp_hyperliquid.md`.
+
 ## Not counted
 
 - Costs and fills. Fees, the spread at the moment of a spike, and whether a resting order at the line
@@ -133,3 +243,5 @@ moves; it does not find better ones to fade.
     uv run python -m analysis.binance_archive --hl-main-dex --interval 1d --start 2026-01-01 --end 2026-12-17 --no-funding
     uv run python -m analysis.momentum.spike_fade_study detect --venue binance        # also: hyperliquid, binance_smd
     uv run python -m analysis.momentum.spike_fade_report --venue binance              # also: hyperliquid, compare
+    uv run python -m analysis.momentum.spike_fade_scalp build --venue binance         # also: hyperliquid
+    uv run python -m analysis.momentum.spike_fade_scalp report --venue binance        # also: hyperliquid

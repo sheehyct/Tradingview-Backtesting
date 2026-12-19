@@ -959,6 +959,22 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
 - **SMD v5.1:** ported to Python, parity with TradingView on every bar of two 18-day tests. It fires
   about 4 times as often, has no US-open clock bias (4.5% vs the scanner's 12.8%), and its extra
   alerts fade worse (54% vs 59%).
+- **Scalp view (same day, owner's ask: "how I would trade it", a timed exit after 1, 2, 3, 5, 10 or
+  15 minutes, split by majors vs alts and liquidity; post-hoc to the study, its own definitions
+  committed before its numbers were read):** enter at the close of the alert minute, out N minutes
+  later. At 1 to 5 minutes it is a coin flip: shorts 52-55% in profit, average 0.00%; buys 56-59%,
+  average -0.03% to +0.05%. At 10 to 15 minutes: shorts 58-59% / +0.03% to +0.04%, buys 60% /
+  +0.10%, which is $0.30 to $1.00 per $1,000 traded before any cost. The reversion is not quick:
+  a short's best point is 0.19% in the first minute while the worst 10% are 0.82% against.
+  **Coin groups:** no group stands apart (51-61% in profit everywhere); majors are the weakest,
+  liquid alts no better or worse than thin ones, the tail a little wider as liquidity falls.
+  **The risk:** the minute the whole market spikes at once. 2026-08-22 05:09 UTC, 124 coins
+  alerted down together and a $1,000 buy on each was down $10,870 two minutes later. Over six
+  months a lone coin's spike fades better than a market-wide one, but that flips in December on
+  both venues. **Size, entered after the big minute:** shorts of 6x up-spikes win 57-61% but
+  average negative (small wins, large losers); buys of 6x down-spikes average +0.3% to +0.6%
+  within 5 to 10 minutes on Binance, the opposite on Hyperliquid's four days. Hyperliquid's thin
+  coins often do not trade at all in the next minute (37-45% of positions unchanged).
 - **Not counted:** fees, spread and fills at a spike (the median edge is the size of a round trip);
   coins that died (survivorship); the mid vs trade price. Next is the deployment check (HL vs
   MyFundedPerps costs and fill model, fees looked up).
