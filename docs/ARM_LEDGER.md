@@ -998,6 +998,36 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
   numbers above are reachable. It is a venue test, not a test of the fade. One-bar trial: 20 of
   20 orders accepted, no line reached. The week run started 22:45 ET the same night (ends about
   2026-12-25); its first night placed 640 orders, none refused, and still reached no line.
+- **TVB-50 line check on history (2026-12-19, owner's question: the scanner's line wanders with
+  how busy the coin was; would a line fixed per coin read differently? Exploratory, definitions
+  fixed before any outcome was read, parity with the receipt's 6,275 touches first):** three
+  lines from the last 15m close, the same 10-minute fade, 34 MFP coins, July to mid-December.
+  **The scanner's rolling line** (about 1.45% away): shorts 60% in profit, -0.007% a trade; buys
+  62%, +0.117%. **A near fixed line** (one "stress 15-minute bar", about 1.56% away): the same
+  trade with twice the touches and no better (shorts -0.024%, buys +0.090%); it doubles the alert
+  count, it does not cut it. **A far fixed line** (a quarter of the coin's "stress day", the
+  owner's yardstick, about 3.6% away): one touch a coin every six days; shorts 62% in profit,
+  +0.238% a trade (+0.025% to +0.434%), buys 66%, +0.237% (-0.028% to +0.567%), before costs.
+  That reading leans on few days (the five busiest hold 35% and 44% of the trades; without the
+  five best days +0.047% and +0.017%), the short side is positive only around the 10-minute
+  hold, and the worst 5% of trades average -4.8% and -6.0%. On the ten sandbox coins: about
+  $0.33 a short and $1.25 a buy on $500, neither distinguishable from zero. Entering a minute
+  late halves the short's paper result and costs the buy little.
+- **TVB-50 three more sandbox arms (started 2026-12-19, owner's go the same day):** the far line
+  traded two ways on two accounts, and a market twin of the wick-fill arm on a third. Same ten
+  coins, $500, 1x, out at market 10 minutes after the fill. **Far line, resting limits**
+  ("API Sandbox 3"): a buy below and a sell above at each 15-minute open, 2.9% (ETH) to 4.7%
+  (1000PEPE) away, fixed for the run. **Far line, market at the alert** ("API Sandbox 4"): one
+  market order the moment the middle of MFP's book reaches the line. **Scanner line, market at
+  the alert** ("API Sandbox 5"): the same market route at the line the wick-fill arm rests its
+  limits on, which is how the owner trades the alert by hand. Each touch is read as a pair: the
+  market fill against the line and how late it was, whether the limit filled, and what each
+  made over the same 10 minutes. It measures fills and costs, not edge; under 20 pairs every
+  pair is listed. Far pair 14 days (to 2027-01-02), the near twin to the end of the wick-fill
+  week. A one-trade probe first: a $500 market buy of ETH filled at the ask, half a tick above
+  the middle, 0.18 s after it was sent, and the sandbox charged 0.03% a fill (MFP's standard
+  rate, three times the owner's). First bar: 20 of 20 far limits resting, the two far arms on
+  the same lines, the near twin on the wick-fill arm's lines exactly.
 - **Not counted:** a real quote history (the spread is estimated from the trade tape on 119
   sampled alerts); latency; whether MFP fills a resting limit on a wick (being measured in the
   sandbox, above); coins that died (survivorship); the mid vs trade price.

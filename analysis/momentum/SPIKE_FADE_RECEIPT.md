@@ -399,6 +399,143 @@ Known gaps: a touch shorter than about 150 ms may not be in the log (MFP sends a
 market every 150 ms) though MFP's engine saw it; such fills are counted on their own line. Unfilled
 touches are not valued from the sandbox log; Binance's daily archive can value them afterwards.
 
+## Line check on history, then three more sandbox arms (TVB-50, started 2026-12-19)
+
+Two questions from the owner on 2026-12-19. First: the scanner's line is 3x the recent range, so how
+far away it sits wanders with how busy the coin just was (on ETH from the 0.75% floor to 7% in this
+window); would a line fixed per coin read differently? Second: he trades the alert with a market
+order, not a resting limit; what does that route cost against the limit on the same touch?
+
+### Desk check: the scanner line against two fixed lines
+
+`spike_fade_lines.py`. Exploratory: one period, survivor coins, no prereg. Its definitions were fixed
+in its docstring before any outcome was read, and it first reproduces this receipt's own count with
+the rolling rule (6,275 touches on the 34 MFP coins: 2,846 up, 3,429 down).
+
+Three lines, each measured from the last 15m close:
+
+- ROLLING: the scanner rule as it runs.
+- FIXED-15: one "stress 15m bar", the mean of the top 10% of the coin's 15m true ranges over the
+  completed days before (up to 365).
+- FIXED-D: a quarter of one "stress day", the mean of the top 10% of the coin's daily true ranges over
+  the 365 completed days before. The fixed per-coin stress yardstick is the owner's idea.
+
+The same trade on all three: fade the first touch in the 15m bar, out 10 minutes later, before
+costs. Bars from 2026-07-01 on which all three lines exist (170 days), all 34 MFP coins. Each cell:
+trades, share in profit, average per trade, and the 90% range from resampling whole days.
+
+| Line | Away (middle) | Touches a coin a day | Short the up touch, entry at the line | Buy the down touch, entry at the line | A minute late (short, buy) |
+| - | - | - | - | - | - |
+| ROLLING | 1.45% | 0.41 + 0.51 | 2,372: 60%, -0.007% (-0.092% to +0.074%) | 2,943: 62%, +0.117% (+0.036% to +0.201%) | -0.016%, +0.082% |
+| FIXED-15 | 1.56% | 1.00 + 1.03 | 5,760: 55%, -0.024% (-0.077% to +0.027%) | 5,959: 61%, +0.090% (-0.011% to +0.185%) | -0.032%, +0.046% |
+| FIXED-D | 3.6% | 0.07 + 0.09 | 396: 62%, +0.238% (+0.025% to +0.434%) | 540: 66%, +0.237% (-0.028% to +0.567%) | +0.125%, +0.206% |
+
+- **The near fixed line is the same trade with twice the touches.** It sits about as far away as the
+  rolling line in the middle case and reads the same or slightly worse. It does not cut the alert
+  count, it doubles it, because it does not step back when the coin gets busy.
+- **The far line is a different trade.** About one touch a coin every six days. Both sides read
+  positive at 10 minutes, about +0.24% a trade before costs, and both lean on few days: the five
+  busiest days hold 35% of the shorts and 44% of the buys, and without the five best days the
+  averages fall to +0.047% and +0.017%. The short side is positive only around the 10-minute hold
+  (+0.013% at 5 minutes, +0.055% at 15). The worst 5% of trades average -4.8% (shorts) and -6.0%
+  (buys), so one bad trade outweighs many average ones.
+- **On the ten sandbox coins** the far line had 118 short and 189 buy touches in 170 days, under two
+  a day: shorts 61% in profit, +0.066% (-0.186% to +0.306%); buys 71%, +0.249% (-0.077% to +0.639%).
+  On $500 that is about $0.33 and $1.25 a trade before costs, neither distinguishable from zero.
+- **A minute late costs about half the short's paper result and little of the buy's** at the far
+  line (+0.125% and +0.206% against +0.238% and +0.237%). A bot's market order is about a second
+  late, not a minute; where it lands between those two is what the sandbox pair measures.
+- **Quiet against busy hours (post-hoc; split by which line is closer when the bar opens):** at the
+  rolling line, quiet hours read shorts -0.026% and buys +0.089%, busy hours shorts +0.020% and buys
+  +0.159% with a larger tail (worst 5% -3.3% and -4.1% against -2.5% and -2.0%). At the far line the
+  quiet group has 43 and 68 touches, too few to read; its 93% in profit on buys is an extreme number
+  on a tiny count, a question and not a finding.
+
+A trap removed: the script's pre-named cut (touches reached by both lines, or by one only) sorts a
+touch by what price did later in the bar, so its best-looking group is simply the touches where the
+move stopped. It is flagged in the script and not reported here.
+
+The first run of this check had daily bars from 2026-01-01 only and gave 393 and 537 far-line touches
+at +0.247% and +0.255%; the numbers above are from the re-run with daily bars from 2025-12-01, so
+the far line has its full year from the start of the window.
+
+### The three arms
+
+`spike_fade_arms.py`; every rule, and what the report will count, is in its docstring, written before
+any order. One process beside the TVB-49 runner, one sandbox account an arm, the same ten coins,
+$500, 1x, and the same market close 10 minutes after the fill:
+
+| Arm | Account | Line | Entry |
+| - | - | - | - |
+| far_limit | API Sandbox 3 | far (a quarter stress day) | a resting buy and sell at each 15m open, as the TVB-49 arm rests them |
+| far_market | API Sandbox 4 | far (a quarter stress day) | one market order when the mid of MFP's book reaches the line |
+| near_market | API Sandbox 5 | the scanner's | one market order at the alert: the twin of the TVB-49 arm |
+
+The far line is fixed in `spike_fade_far_yardstick.json` (365 days to 2026-12-18) and held for the
+run: ETH 2.92%, LINK 3.03%, SOL 3.04%, ETC 3.20%, 1000SHIB 3.27%, AVAX 3.29%, DOGE 3.38%, BCH 3.63%,
+FIL 4.49%, 1000PEPE 4.74%.
+
+A market arm trades the first touch of a line in a bar and no other: at most one order a coin, side
+and bar, none while the coin holds a position, sent once and never retried. Its size is $500 at the
+line, the size the paired limit order has.
+
+What the pairs read, touch by touch: the market fill against the line and how long it took; whether
+the resting limit on the same bar, coin and side filled; and what each made over the same 10
+minutes. Under 20 pairs every pair is listed and no average is given. The far pair runs 14 days;
+near_market stops with the TVB-49 week (2026-12-25, 22:45 ET). This reads fills and costs. It
+cannot say whether the fade has an edge: the history above rests on a few days.
+
+### Probe, code review and the first bar (2026-12-19)
+
+- **Probe (10:20 ET, "API Sandbox 5"):** one $500 market buy of ETH through the arm's own code,
+  closed 60 seconds later. MFP accepted it and answered it as already filled: 0.319 ETH at 1562.94
+  with the book at 1562.93 bid, 1562.94 ask, so the ask, half a tick above the middle. MFP settled it
+  0.18 s after the request left; the answer was back in 0.45 s. The close sold at 1563.89, the bid.
+  Fees were $0.1496 on $498.58 each way, 0.030% a fill: the sandbox charges MFP's standard rate, not
+  the owner's 0.01%.
+- **Code review against MFP's docs before the run's first order** (a read-only check): the order,
+  the fill handling and the stream handling were confirmed. It found three paths that could leave a
+  position without its timed close, all needing a dropped connection or a spent read budget at the
+  wrong moment; each is fixed and tested: a fills read MFP will not answer is asked again instead of
+  stopping the arm; an arm that fails is flattened at once while the others run on; a position
+  message replayed after a reconnect no longer changes what an arm holds. The first start (10:21 ET)
+  was stopped at 10:25 with no order placed, which also ran the stop path on three flat accounts,
+  and restarted at 10:28. The fixes sit in the shared runner file too; the TVB-49 process loaded
+  the old copy and gets them only if it is restarted.
+- **First bar (10:30 ET):** the resting arm had 20 of 20 orders accepted, the last one 17.9 s after
+  the open; the two far arms carry the same lines (ETH: buy 1519.60, sell 1611.10 from a 1565.35
+  close); the near twin's lines equal the TVB-49 arm's on all ten coins; the TVB-49 arm placed its
+  own 20 of 20 beside it.
+- **Ends:** the far pair on 2027-01-02 at 10:21 ET (14 days from the first start); the near twin
+  with the TVB-49 week on 2026-12-25 at 22:45 ET.
+- **Reading it:** `spike_fade_arms_report.py` lists every touch as a pair. Its readings were written
+  while every log still held no touch.
+- **Stopping it:** Ctrl-C in the "TVB-50 sandbox arms" tab cancels and flattens all three accounts.
+  A stop reads MFP 9 to 42 times against a budget of 30 a minute and 60 an hour shared by every
+  script on the key, so stop the two runners at least a minute apart, and if a stop says it could not
+  read an account, run `spike_fade_arms flatten` again a minute later.
+
+### Venue facts found on the way (MFP docs, read 2026-12-19)
+
+- **A resting limit needs the mark as well as the book.** The trading guide: a resting limit fills
+  "once both the opposing top of book and the mark reference reach it". The TVB-49 report's
+  definition of a reach reads the book only; the mark is logged and has to be read beside it. A mark
+  that lags a wick would skip the shortest wicks by rule, which is the question that arm asks.
+- **A market order's cost on MFP is mostly delay, not depth.** It fills off the book from the mid,
+  never better than the mid, with slippage capped by rule (under $10,000: 1.5 to 20 basis points by
+  the coin's open interest) and is "never left partly filled or rejected for lack of depth". That is
+  MFP's rule, not Hyperliquid's.
+- **Limits are per account, ids are per user.** Orders (30 a minute, 250 an hour, 20 resting, half a
+  second apart) are counted per account; reads are counted per user; a client order id is unique per
+  user across accounts, so each arm has its own tag.
+- **The sandbox's fee rate is not documented; the probe was charged 0.030% a fill.** Results are
+  stated before fees, with the fees charged, and at the owner's 0.01% a fill.
+- **"Cross-account coordination" is on MFP's list of prohibited automated trading,** with no
+  definition in the pages read. These arms trade one signal on several SANDBOX accounts (simulated
+  money, no payout), which is what sandbox accounts are for. The same layout on challenge accounts
+  is the owner's to check against the Trading Rules first; two accounts can also end up long and
+  short the same coin for a few minutes when one route filled and the other did not.
+
 ## Not counted
 
 - Costs and fills are now counted for MyFundedPerps (the deployment check above), with an estimated
@@ -424,3 +561,7 @@ touches are not valued from the sandbox log; Binance's daily archive can value t
     uv run python -m analysis.momentum.spike_fade_costs report
     uv run python -m analysis.momentum.spike_fade_sandbox check                     # reads only; needs the owner's sandbox key file
     uv run python -m analysis.momentum.spike_fade_sandbox_report                    # the wick-fill read of the sandbox logs
+    uv run python -m analysis.binance_archive --symbols ETHUSDT BCHUSDT DOGEUSDT ETCUSDT AVAXUSDT FILUSDT 1000PEPEUSDT SOLUSDT 1000SHIBUSDT LINKUSDT --interval 1d --start 2025-12-01 --end 2026-12-18 --no-funding
+    uv run python -m analysis.momentum.spike_fade_lines                             # TVB-50 line check: rolling against two fixed lines
+    uv run python -m analysis.momentum.spike_fade_arms check                        # reads only; the three TVB-50 accounts and their lines
+    uv run python -m analysis.momentum.spike_fade_arms_report                       # the TVB-50 pairs, touch by touch
