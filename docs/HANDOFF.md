@@ -146,8 +146,8 @@ tabs on the owner's machine. Committed and pushed (51ffeb7, 97af84d, plus this c
 
 - Review status: N/A (the owner's standing word, 2026-11-21: no external reviews while the work
   is exploratory; a review is requested when a line is about to become a notice field or a rule)
-- Commits to review: none requested. For the record the session is `6a85f52..PENDING` on `main`
-  (6a85f52 is the commit the session started from).
+- Commits to review: none requested. For the record the session is `6a85f52..eb95b2c` on `main`
+  (6a85f52 is the commit the session started from; eb95b2c is the close-out).
 - Scope / what changed: a desk check of three spike-line rules on history, three more sandbox
   arms with their pair report, and failure-path fixes in the shared sandbox runner. Real orders
   on MFP sandbox accounts only (simulated money). No engine change, no Pine, no prereg.
