@@ -5,6 +5,156 @@
 
 ---
 
+## Session TVB-49: the spike-fade event study (every scanner [SPIKE] alert, both venues, both directions), the scalp view, the MyFundedPerps cost check, and a week-long sandbox run measuring wick fills (COMPLETE)
+
+**Date:** 2026-12-18 to 2026-12-19
+**Status:** COMPLETE. The owner's handoff prompt (fade the hip3-scanner `[SPIKE]` alert on crypto
+perps) ran as an event study, then three asks on top of it: a scalp view, the deployment check on
+his MyFundedPerps (MFP) account, and a sandbox experiment. All committed and pushed (through
+5004bae plus this close-out). The sandbox week run is live in a terminal tab on the owner's machine.
+Suite 617 passed, 3 skipped (35 new tests); ruff clean; secret scan clean on every push. The
+handoff prompt named the ticket TVB-49; this repo has no TVB-48 entry.
+
+### The owner's asks and rulings, in his terms
+
+- The handoff prompt: an event study, not a strategy. Every alert, not hand-picked coins; both
+  directions in the same pass; the worst adverse move on every event; research in Python, not
+  Pine; alert text kept short ("VVV spike fade"); any STRAT framing designed with him first (none
+  came up).
+- He corrected the SMD version to v5.1 and attached it as Pine. He agreed to Binance perps from
+  the public archive (more liquidity, long 1m history) over TradingView data, "could be used for
+  future research as well".
+- The scalp ask: "how I would trade it myself ... a scalpel timed exit", at 1, 2, 3, 5, 10 and 15
+  minutes, split majors against alts and by liquidity. No 30-minute view: time is his only
+  profit exit.
+- The MFP account: new, with the Reduced Fees add-on (0.01% a crypto fill). "If you think there
+  is enough potential edge here even for a small strategy that is part of a bigger system then
+  yes let's go for it."
+- The sandbox: he disabled the old crypto test run, which held account "API Sandbox 1" (its
+  leftover positions and orders are not ours and are never touched), and called this "a perfect
+  sandbox experiment". He confirmed the reading: the run shows how a real strategy built on this
+  would actually be filled on the venue.
+- Before resting (2026-12-19) he gave permission to keep going, including strategy design and
+  deployment to the MFP sandbox "depending on what you find with the wick tests". Not used yet:
+  no line has been touched.
+
+### What was built and what it said
+
+- **The event study** (`spike_fade_study.py`, `spike_fade_fetch.py`, `spike_fade_report.py`,
+  `analysis/binance_archive.py`; receipt sections 1 to 3). Hyperliquid 2026-10-27 to 12-18
+  (15,022 alerts, 179 coins) and Binance 1m 2026-06-01 to 12-17 (34,985 alerts, 173 coins).
+  Shorting up-spikes: in profit an hour later 57% to 60% of the time, average +0.04%, the worst
+  5% giving back about 90% of what the rest made. Buying down-spikes: Binance 61% / +0.27%,
+  Hyperliquid's later window 54% / +0.04%. Size is the one split that separates: 3-4x spikes
+  revert, 6x-and-up continue. The alert text's "(Nx its normal range)" is 3.0x by construction.
+- **SMD v5.1 in Python** (`smd51.py`): matches TradingView on every bar of two 18-day tests. It
+  fires about four times as often with no US-open clock bias; its extra alerts fade worse.
+- **The scalp view** (`spike_fade_scalp.py`): at 1 to 5 minutes the fade is a coin flip; at 10
+  to 15 minutes $0.30 to $1.00 per $1,000 before any cost. No coin group stands apart. The risk
+  is the minute the whole market spikes at once (124 coins down together on 2026-08-22).
+- **The MFP cost check** (`spike_fade_costs.py`): MFP lists 34 of the coins (18% of the alerts)
+  and fills off the Binance book. A round trip costs 0.02% commission plus 0.02% to 0.03% spread.
+  After costs, shorting loses at every hold; buying keeps +0.01% to +0.04% a trade from 3
+  minutes on, not distinguishable from zero day to day. A resting limit at the line reads
+  better, and all of that comes from wicks that sit past the line a middle of 6 to 12 seconds.
+- **The sandbox runner** (`spike_fade_sandbox.py`, its rules fixed in the docstring before any
+  fill): ten coins, a $500 buy limit at the lower line and a $500 sell limit at the upper line
+  each 15-minute bar, 1x, expiring 2 s before the bar ends; on a fill the other order is
+  cancelled and the position closed at market 10 minutes later; MFP's best bid and ask logged
+  near a line. Checked against the MFP docs by the venue-expert agent before and after; its 8
+  defects were fixed before the first order.
+- **The report** (`spike_fade_sandbox_report.py`, definitions written before any fill): every
+  order whose line was reached, grouped by how long MFP's book stayed at the line, against how
+  many filled.
+- **The trial and the week run.** One-bar trial at 22:30 ET 2026-12-18: 20 of 20 accepted, all
+  expired on time, no line reached, account left flat. The week run started 22:45 ET. Its first
+  night, to 06:30 ET: 640 orders accepted over 32 bars, none refused, no line reached. Two
+  market-socket drops and two account-socket drops each came back within two seconds; the
+  account stream returned fresh snapshots both times (no resume), and they matched the runner's
+  state (20 orders, no positions).
+
+### Context for next session
+
+- Everything here is EXPLORATORY: no prereg, no audit, one period (June to December 2026),
+  survivor coins, alerts that overlap in broad moves.
+- **The week run** lives in the owner's terminal tab "TVB-49 sandbox week" and ends about
+  2026-12-25. To stop it: Ctrl-C in that tab (it cancels its orders and closes its own
+  positions), or `uv run python -m analysis.momentum.spike_fade_sandbox flatten`. Restarting is
+  safe; it adopts its own open positions and stops on anything it did not create.
+- **The read:** `uv run python -m analysis.momentum.spike_fade_sandbox_report` (add `--write`
+  for the results files). The log and state are in `analysis/momentum/data/spike_fade/sandbox/`
+  (gitignored).
+- **The clock:** the computer's clock was 1.95 s behind MFP at the start. Windows corrected it
+  overnight (84 ms by 01:47 ET). The runner re-measures only when the market socket reconnects,
+  so log times ran about 1.9 s ahead of MFP between the correction and 01:47. No line was
+  reached in that stretch. Orders were not affected: lines come only from bars MFP marks final,
+  and order expiry is an absolute time.
+- The sandbox key is read from `~/.mfp_test_key.txt` and never printed; the runner refuses any
+  key that is not a sandbox key and any host that is not a sandbox host.
+- Hyperliquid's 1m history only grows if `spike_fade_fetch` is re-run about every 3 days (it
+  serves the latest 5,000 candles).
+- A private chart page of the scalp view exists (pointer in the memory index); it is never
+  linked from this public repo.
+- Outside this repo: the MFP skill's `GOTCHAS.md` got a dated 2026-12-18 line (REST fills are
+  order-shaped, newest first by settlement; GTD expiry must be 1 minute to 90 days ahead; a
+  close's 201 means accepted, not closed).
+
+### Files created/modified
+
+- `analysis/momentum/`: `spike_fade_study.py`, `spike_fade_fetch.py`, `spike_fade_report.py`,
+  `smd51.py`, `spike_fade_scalp.py`, `spike_fade_chart_page.py`, `spike_fade_costs.py`,
+  `spike_fade_sandbox.py`, `spike_fade_sandbox_report.py`, `SPIKE_FADE_RECEIPT.md`, and the
+  `results/tvb49_*` tables.
+- `analysis/binance_archive.py` (the Binance public-archive fetcher, sha256-checked).
+- `tests/`: `test_spike_fade_study.py`, `test_smd51.py`, `test_spike_fade_scalp.py`,
+  `test_spike_fade_costs.py`, `test_spike_fade_sandbox.py`; real-data fixtures
+  `golden/tvb49_vvv_binance_1m.txt` and `golden/tvb49_tape_slice.txt`.
+- `.gitignore` (the private chart page's HTML), `docs/ARM_LEDGER.md` (the TVB-49 card),
+  `docs/STRATEGY_CARD.md` (row 13), `docs/HANDOFF.md`, `.session_startup_prompt.md`,
+  `docs/reviews/REVIEW_REQUEST.md`.
+
+### Open
+
+- [ ] **The week run finishes** (about 2026-12-25): read the report, write the results with
+      `--write`, add report tests on a slice of the real log, update the receipt and the ledger.
+- [ ] **Re-measure the clock against MFP every bar**, not only on a market reconnect. Change it
+      only at a restart, and say in the receipt which log stretch ran on which code.
+- [ ] **Whether the account stream's resume works** at all: 2 of 2 drops came back as fresh
+      snapshots. Harmless while the runner re-syncs from snapshots and fills.
+- [ ] **Unfilled touches:** value them from Binance's daily archive after the run (the live
+      Binance API answers 451 from this machine).
+- [ ] **Strategy design on the wick result** (the owner's permission, conditional on what the
+      wick test finds): present the design to the owner and agree it before anything runs.
+- [ ] **`docs/HANDOFF.md` is past 1,500 lines** with this entry: ask the owner before archiving
+      the oldest entries to `docs/session_archive/`.
+- [ ] Carried from TVB-47, unchanged: the paper trader goes live (other repo); the owner looks
+      at the exit-lab Pine script on a chart; the META data gap; the historical tagging pass;
+      the offered-not-run items; a room floor for the paper trader's questions; the TVB-46 carry
+      list.
+
+### External Review (for Codex / cloud review agents)
+
+> For Codex / other external review agents: review THIS session's work (range
+> below) and write a verbatim assessment to docs/reviews/tvb49-codex-audit.md.
+> See docs/EXTERNAL_REVIEW_PROTOCOL.md.
+
+- Review status: N/A (the owner's standing word, 2026-11-21: no external reviews while the work
+  is exploratory; a review is requested when a line is about to become a notice field or a rule)
+- Commits to review: none requested. For the record the session is `edcbe00..{pending push}` on
+  `main` (edcbe00 is the commit the session started from).
+- Scope / what changed: an exploratory event study with its scalp view and cost check, an SMD
+  v5.1 Python port, a Binance archive fetcher, and a sandbox runner that places real limit orders
+  on the owner's MFP sandbox account. No engine change, no Pine.
+- Focus areas (if a review is ever asked for): the alert replay against the scanner's rule (first
+  minute over the line, mid against trade prices); the cost model's spread estimate from the
+  trade tape; the sandbox runner's safety (sandbox-only key and hosts, stop on a foreign order or
+  position, flatten on every exit, the close confirmed by the position event, the 20-order cap
+  and the GET budget); whether each receipt sentence is carried by a script's printed output.
+- Reviewed by: none (the venue-expert agent checked the runner against the MFP docs in-session)
+- Findings:
+
+---
+
 ## Session TVB-47: the exit lab on monthly reversal patterns (eight simple exits, the Pine mirror, parity on the same bars); the direction moves from counts to a paper trader that records the owner's decisions (COMPLETE)
 
 **Date:** 2026-11-23

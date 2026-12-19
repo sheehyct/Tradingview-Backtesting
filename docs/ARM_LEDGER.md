@@ -996,7 +996,8 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
   only), with a market close 10 minutes after any fill. It measures how often MFP fills the line
   when its book only touches it for a few seconds, which decides whether the resting-limit
   numbers above are reachable. It is a venue test, not a test of the fade. One-bar trial: 20 of
-  20 orders accepted, no line reached.
+  20 orders accepted, no line reached. The week run started 22:45 ET the same night (ends about
+  2026-12-25); its first night placed 640 orders, none refused, and still reached no line.
 - **Not counted:** a real quote history (the spread is estimated from the trade tape on 119
   sampled alerts); latency; whether MFP fills a resting limit on a wick (being measured in the
   sandbox, above); coins that died (survivorship); the mid vs trade price.

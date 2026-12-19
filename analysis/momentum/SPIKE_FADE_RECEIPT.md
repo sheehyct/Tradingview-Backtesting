@@ -386,6 +386,15 @@ came within 0.3% of a line, so no fill could be tested. Placing 20 orders took 1
 a second between orders, and each answer takes about 0.3 s), so a spike in the first 9 to 18 seconds
 of a bar is not covered for the later coins in the list.
 
+Week run (started 22:45 ET 2026-12-18, seven days, ends about 2026-12-25). First night, to 06:30
+ET on 2026-12-19: 640 orders accepted over 32 bars, none refused, no line reached, so there is
+still no fill to read. The sockets dropped four times (twice each); each was back within two
+seconds, and the account's state on return matched (20 orders, no positions). The computer's
+clock, 1.95 s behind MFP at the start, was corrected by Windows overnight; the runner re-measures
+it only when the market socket reconnects (first at 01:47 ET), so log times before that ran about
+1.9 s ahead of MFP's. No line was reached in that stretch, and orders were not affected (lines
+come only from bars MFP marks final; order expiry is an absolute time).
+
 Known gaps: a touch shorter than about 150 ms may not be in the log (MFP sends at most one book a
 market every 150 ms) though MFP's engine saw it; such fills are counted on their own line. Unfilled
 touches are not valued from the sandbox log; Binance's daily archive can value them afterwards.
