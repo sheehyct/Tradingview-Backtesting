@@ -936,7 +936,7 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
 - **Not counted:** option prices (the shape and the holding time are most of an option trade);
   week patterns (they need an hourly chart); continuations; the rev strats.
 
-### TVB-49 the spike-fade event study (2026-12-18) -- EXPLORATORY, a count, no arm, no costs, definitions committed before the first read
+### TVB-49 the spike-fade event study (2026-12-18) -- EXPLORATORY, a count, no arm, costs added for MyFundedPerps only, definitions committed before the first read
 
 - **In trader terms:** every time the hip3-scanner `[SPIKE]` alert would have fired (a coin moves
   at least 3x its normal 15-minute range, or 0.75%, off the last 15m close), fade it: short the
@@ -975,9 +975,25 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
   average negative (small wins, large losers); buys of 6x down-spikes average +0.3% to +0.6%
   within 5 to 10 minutes on Binance, the opposite on Hyperliquid's four days. Hyperliquid's thin
   coins often do not trade at all in the next minute (37-45% of positions unchanged).
-- **Not counted:** fees, spread and fills at a spike (the median edge is the size of a round trip);
-  coins that died (survivorship); the mid vs trade price. Next is the deployment check (HL vs
-  MyFundedPerps costs and fill model, fees looked up).
+- **Deployment check on MyFundedPerps (same day, owner's ask: is there enough left to trade on
+  his MFP account with the Reduced Fees add-on; costs looked up, definitions committed before
+  any net number was read):** MFP fills crypto off the Binance book and lists 34 of the 173
+  coins, which carry 18% of the alerts (about 32 a day). A round trip there costs 0.02%
+  commission (0.06% without the add-on) plus about 0.02% to 0.03% of spread, which is one tick
+  in calm trading and 1.6 to 1.95 ticks at the alert minute. **Shorting up-spikes:** flat before
+  costs on these coins, so it loses at every hold after them (-0.03% to -0.07% a trade,
+  -$907 to -$2,032 on 2,846 trades of $1,000). **Buying down-spikes:** loses at 1 to 2 minutes,
+  then keeps +0.01% to +0.04% a trade at 3 to 15 minutes ($0.06 to $0.39 per $1,000; +$214 to
+  +$1,351 on 3,429 trades), up on 62% of days, not distinguishable from zero day to day
+  (-0.05% to +0.14%) and negative without the five best days of 194. At the standard fee it is
+  zero or below. **A resting limit at the line** reads better on paper (+0.05% to +0.09% on
+  buys) but all of that comes from wicks that snap back within the minute, a middle of 6 to 12
+  seconds past the line, where MFP's two-check fill rule is least certain; when price keeps
+  going the limit is the worse fill (-0.23%). Hyperliquid is not netted: its fee alone is 0.09%
+  a round trip.
+- **Not counted:** a real quote history (the spread is estimated from the trade tape on 119
+  sampled alerts); latency; whether MFP fills a resting limit on a wick (a week in the sandbox
+  account would measure it); coins that died (survivorship); the mid vs trade price.
 
 ## Maintenance rule
 

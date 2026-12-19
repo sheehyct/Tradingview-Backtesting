@@ -223,12 +223,141 @@ close, up to five minutes late).
 
 Tables: `results/tvb49_spike_fade_scalp_binance.md`, `results/tvb49_spike_fade_scalp_hyperliquid.md`.
 
+## Deployment check: the fade on MyFundedPerps, after costs (added 2026-12-18)
+
+The owner's question: is there enough edge left to trade, on his MyFundedPerps (MFP) account with the
+Reduced Fees add-on. This section takes the scalp view's numbers, keeps only what MFP lists, and takes
+MFP's looked-up costs off. Definitions and sources were committed (9a43a51) before the spread sample
+was measured or any net number was read; three views were added after the first read and are marked.
+It describes what the data shows; it is not a recommendation.
+
+### What was looked up
+
+- **MFP commission** (MFP docs, commissions and fees, pulled 2026-12-14; the owner's account screen):
+  crypto 0.03% per fill standard, **0.01% per fill with Reduced Fees**, so 0.02% a round trip against
+  0.06%. Limit orders pay the same rate; there is no maker discount and no post-only order.
+- **MFP holding cost**: a swap fee of 0.015% a day with Reduced Fees, charged hourly. A 15 minute hold
+  meets at most one hourly charge (0.0006%). Ignored.
+- **MFP fills come from Binance.** Every crypto perp on MFP is priced and filled off the Binance order
+  book, so the Binance leg of this study is the right data. A market order walks the Binance book from
+  the best price and never fills better than the midpoint. A resting limit fills its whole size at
+  exactly its price "once the market reaches that price on two consecutive order book checks", with no
+  queue; "a brief touch does not guarantee a fill". MFP does not publish how often it checks.
+- **MFP's list** (market catalog, 2026-12-18): 34 crypto perps: BTC, ETH, SOL, AVAX, DOGE, SUI, LINK,
+  XRP, AAVE, WLD, UNI, ADA, NEAR, ONDO, TAO, ENA, HYPE, PUMP, ZEC, LIT, XMR, PEPE, ARB, ASTER, BCH, BNB,
+  FIL, LTC, PENGU, TRUMP, TRX, XLM, ETC, SHIB. Leverage is capped at 2x on most alts.
+- **Hyperliquid fees** (Hyperliquid docs, pulled 2026-12-18): base tier taker 0.045%, maker 0.015% per
+  fill: 0.09% a round trip with market orders, 0.06% with a resting entry and a market exit.
+
+### Finding 1: MFP lists 34 of the 173 coins, and they carry 18% of the alerts
+
+6,275 of the 34,985 Binance alerts (2,846 up-spikes, 3,429 down-spikes, 194 days): about 32 alerts a
+day across the 34 coins. By the scalp view's groups: 670 in the majors, 3,718 in liquid alts, 1,887 in
+mid alts, none in thin alts. Before any cost, the listed coins fade worse than the full set on the
+short side (10 minute hold: +0.008% a trade against +0.043%) and about the same on the buy side
+(+0.084% against +0.098%).
+
+### Finding 2: what a round trip costs there
+
+- Commission 0.020%.
+- Spread. One price tick is 0.012% of price at the middle alert (0.004% to 0.018% for the middle
+  half). In calm conditions the spread is one tick: six live MFP quotes all showed exactly one tick,
+  and the trade-tape estimate reads 1.02 to 1.05 ticks half an hour before an alert, which is the check
+  that the estimate works. At the close of the alert minute the spread averages 1.6 ticks on up-spikes
+  and 1.95 on down-spikes (the middle alert is still one tick; one in ten is near three). It is back
+  to about 1.1 to 1.2 ticks five minutes later. Measured on 119 alerts in 80 sampled coin-days.
+- Total for a market entry and a market exit: about 0.04% to 0.05% of the trade ($0.40 to $0.50 per
+  $1,000). At the standard commission it would be 0.08% to 0.09%.
+
+### Finding 3: after costs, fading up-spikes loses at every hold
+
+Market entry at the close of the alert minute, market exit, $1,000 a trade, 2,846 trades:
+
+| hold | before costs | spread | commission | after costs | in profit after costs | total |
+|---|---|---|---|---|---|---|
+| 1 min | -0.011% | -0.022% | -0.020% | -0.053% | 46% | -$1,504 |
+| 2 min | -0.024% | -0.022% | -0.020% | -0.065% | 48% | -$1,862 |
+| 3 min | -0.030% | -0.021% | -0.020% | -0.071% | 49% | -$2,032 |
+| 5 min | -0.024% | -0.021% | -0.020% | -0.064% | 51% | -$1,832 |
+| 10 min | +0.008% | -0.020% | -0.020% | -0.032% | 57% | -$907 |
+| 15 min | -0.020% | -0.020% | -0.020% | -0.061% | 55% | -$1,727 |
+
+There was nothing to pay costs out of: on these coins the short fade was flat before costs. The 3 and
+5 minute ranges sit wholly below zero (-0.137% to -0.016%, -0.121% to -0.015%). A resting limit at
+the line is less bad and still negative at every hold (-0.010% at 10 minutes is its best).
+
+### Finding 4: after costs, buying down-spikes keeps a thin positive from 3 minutes on
+
+Same terms, 3,429 trades:
+
+| hold | before costs | spread | commission | after costs | in profit after costs | total |
+|---|---|---|---|---|---|---|
+| 1 min | -0.014% | -0.027% | -0.020% | -0.062% | 51% | -$2,116 |
+| 2 min | -0.021% | -0.026% | -0.020% | -0.067% | 52% | -$2,288 |
+| 3 min | +0.054% | -0.024% | -0.020% | +0.010% | 55% | +$338 |
+| 5 min | +0.050% | -0.024% | -0.020% | +0.006% | 55% | +$214 |
+| 10 min | +0.084% | -0.024% | -0.020% | +0.039% | 56% | +$1,351 |
+| 15 min | +0.078% | -0.024% | -0.020% | +0.034% | 57% | +$1,182 |
+
+That is $0.06 to $0.39 a trade on $1,000. Costs take half to nine tenths of the gross. The Reduced
+Fees add-on is the whole of it: at the standard 0.06% round trip the same trades come to -0.030%,
+-0.034%, -0.001% and -0.006% at 3, 5, 10 and 15 minutes.
+
+Day to day (added after the first read), 10 minute hold: the average is +0.039% with a range of
+-0.050% to +0.136% from resampling whole days, so it cannot be told from zero. The book is up on 62%
+of days, the middle day makes $7, the worst day lost $1,063 and the best made $938. Without the five
+best days of 194 the average is -0.031%. Five of the seven months are positive.
+
+### Finding 5: a resting limit at the line looks better, and all of that is the wicks
+
+A limit resting at the alert line before the spike pays no spread going in (MFP fills it at exactly
+its price). On paper the buy side then nets +0.058%, +0.054%, +0.087% and +0.082% at 3, 5, 10 and 15
+minutes (total +$1,860 to +$2,996; 10 minute range -0.004% to +0.179%; up on 72% of days; +0.035%
+without the five best days; six of seven months positive).
+
+Where that comes from (added after the first read; 10 minute hold, before costs):
+
+| side | the alert minute | share | limit at the line | market at the close |
+|---|---|---|---|---|
+| buy the down-spike | closed beyond the line | 38% | 46% in profit, -0.234% | 62%, +0.165% |
+| buy the down-spike | closed back inside (a wick) | 62% | 72% in profit, +0.335% | 57%, +0.033% |
+| short the up-spike | closed beyond the line | 45% | 47% in profit, -0.243% | 58%, +0.005% |
+| short the up-spike | closed back inside (a wick) | 55% | 73% in profit, +0.235% | 60%, +0.011% |
+
+When price keeps going, the limit is the worse fill: it is filled early and price runs past it. When
+price snaps back inside the minute, the limit is the far better fill. So the limit's edge is entirely
+the wick cases, and those are the cases where the fill is least certain. On the sampled tapes a wick
+sat past the line for a middle of 6 seconds on down-spikes and 12 seconds on up-spikes; 46% and 38%
+of them lasted under 5 seconds, 26% and 16% under 2 seconds. MFP needs two consecutive book checks at
+an unpublished cadence, so the limit numbers are an upper bound, not an expectation. The cases that
+are certain to fill (the minute closes beyond the line) lose on a limit.
+
+### Hyperliquid, for contrast
+
+Not netted here: the Hyperliquid leg is 3.5 days of 1m bars, three quarters of its alerts are in
+coins trading about $0.1M a day, and 37% to 45% of them had not traded a minute later, so the spread
+there is wide and unmeasured. The fee alone is 0.09% a round trip with market orders, four and a half
+times MFP's reduced rate, against a gross 10 to 15 minute edge of +0.06% to +0.17%.
+
+### What this does not cover
+
+- The spread is estimated from trades, on 119 sampled alerts, BTC and ETH left out (taken at one
+  tick). A real quote history would replace it.
+- Latency. The market entry is taken at the close of the alert minute; a hand entry is later.
+- Size. A $1,000 to $10,000 order is assumed to fit the best price level. MFP's slippage caps for a
+  market order up to $10,000 run from 0.015% of price on the largest coins to 0.2% on the smallest by
+  open interest; an order past the top of the book pays toward that cap.
+- Whether a resting limit is filled on a wick (above). A week of the sandbox account with limits
+  resting at the line would measure it; nothing in the published rules can.
+- One period, June to December 2026, and the same alerts as the scalp view: overlapping, clustered in
+  broad moves.
+
+Tables: `results/tvb49_spike_fade_costs.md`.
+
 ## Not counted
 
-- Costs and fills. Fees, the spread at the moment of a spike, and whether a resting order at the line
-  fills on a thin book. The fade's median is a few tenths of a percent, the size of a round trip on
-  thin books, so this decides everything. It is the deployment check (HL vs MyFundedPerps fees and
-  fill model, looked up, not quoted from memory).
+- Costs and fills are now counted for MyFundedPerps (the deployment check above), with an estimated
+  spread and no fill model for a resting limit on a wick. Hyperliquid is not netted.
 - Survivorship: the Binance leg is coins listed today; on Hyperliquid only one delisted coin has bars in
   the 52-day window. The study cannot see coins that died after a spike.
 - The scanner compares the venue MID; the replay uses trade highs and lows (about half a spread off).
@@ -245,3 +374,5 @@ Tables: `results/tvb49_spike_fade_scalp_binance.md`, `results/tvb49_spike_fade_s
     uv run python -m analysis.momentum.spike_fade_report --venue binance              # also: hyperliquid, compare
     uv run python -m analysis.momentum.spike_fade_scalp build --venue binance         # also: hyperliquid
     uv run python -m analysis.momentum.spike_fade_scalp report --venue binance        # also: hyperliquid
+    uv run python -m analysis.momentum.spike_fade_costs sample                        # ~0.4 GB of Binance trade tapes
+    uv run python -m analysis.momentum.spike_fade_costs report

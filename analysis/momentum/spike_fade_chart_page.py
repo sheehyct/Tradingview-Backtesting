@@ -58,6 +58,31 @@ def _side(block: dict, daily: dict) -> dict:
     }
 
 
+def _mfp(costs: dict) -> dict:
+    """The MyFundedPerps cost check: gross and net average per trade by hold, for each side and entry."""
+    reduced = costs["all"]["MFP Reduced Fees, measured spread"]
+    standard = costs["all"]["MFP standard, measured spread"]
+
+    def exact(x: float) -> float:
+        return round(x * 100, 6)  # the page rounds once, to 3 places
+
+    out: dict = {"alerts": costs["alerts"], "sample": costs["sample_alerts"]}
+    for side in ("up", "down"):
+        market = [reduced[side]["market"][str(h)] for h in HOLDS]
+        limit = [reduced[side]["limit"][str(h)] for h in HOLDS]
+        out[side] = {
+            "n": market[0]["n"],
+            "gross": [exact(c["gross"]) for c in market],
+            "spread": [exact(c["spread"]) for c in market],
+            "net": [exact(c["net"]) for c in market],
+            "win": [exact(c["net_win"]) for c in market],
+            "total": [c["net_total"] for c in market],
+            "limit": [exact(c["net"]) for c in limit],
+            "standard": [exact(standard[side]["market"][str(h)]["net"]) for h in HOLDS],
+        }
+    return out
+
+
 def build_data(results: Path = RESULTS) -> dict:
     def load(name: str) -> dict:
         return json.loads((results / name).read_text(encoding="utf-8"))
@@ -77,6 +102,7 @@ def build_data(results: Path = RESULTS) -> dict:
         "alerts": bn["alerts"],
         "bn": {s: _side(bn["all"][s], bn_day["all"][s]) for s in ("up", "down")},
         "hl": {s: _side(hl["1m bars:"][s], hl_day["1m bars:"][s]) for s in ("up", "down")},
+        "mfp": _mfp(load("tvb49_spike_fade_costs.json")),
     }
 
 
@@ -86,7 +112,7 @@ PAGE = r"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spike fade scalp view</title>
-<meta name="claude:search" content="Charts of a research event study on fading price-spike alerts on crypto perpetuals with a timed exit of 1 to 15 minutes. Line charts show average return per trade and share in profit by hold time, by coin liquidity group, by how many coins were spiking together and by spike size, plus a running equal-size book by day. A read-only research dashboard, no costs included.">
+<meta name="claude:search" content="Charts of a research event study on fading price-spike alerts on crypto perpetuals with a timed exit of 1 to 15 minutes. Line charts show average return per trade and share in profit by hold time, by coin liquidity group, by how many coins were spiking together and by spike size, plus a running equal-size book by day. A final section takes MyFundedPerps commission and spread off. A read-only research dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -146,7 +172,7 @@ footer{color:var(--muted);font-size:13px}
 <main>
 <header>
   <h1>Spike fade, scalp view</h1>
-  <p class="sub">Every scanner spike alert, faded with one exit rule: time. Entry at the close of the alert minute, out 1 to 15 minutes later. Binance perps, <span class="num" id="m-alerts"></span> alerts, June to December 2026. No fees, no spread, no funding.</p>
+  <p class="sub">Every scanner spike alert, faded with one exit rule: time. Entry at the close of the alert minute, out 1 to 15 minutes later. Binance perps, <span class="num" id="m-alerts"></span> alerts, June to December 2026. No fees, no spread, no funding, until the MyFundedPerps section near the end.</p>
 </header>
 
 <div class="facts" id="facts"></div>
@@ -202,6 +228,15 @@ footer{color:var(--muted);font-size:13px}
   <div class="pair">
     <div class="card"><h3>Short the up-spike</h3><div class="legend" id="lg-book-up"></div><div class="plot"><canvas id="c-book-up"></canvas></div><details><summary>Numbers</summary><div class="scroll" id="t-book-up"></div></details></div>
     <div class="card"><h3>Buy the down-spike</h3><div class="legend" id="lg-book-down"></div><div class="plot"><canvas id="c-book-down"></canvas></div><details><summary>Numbers</summary><div class="scroll" id="t-book-down"></div></details></div>
+  </div>
+</section>
+
+<section>
+  <h2>After MyFundedPerps costs: shorts lose at every hold, buys keep a thin positive from 3 minutes</h2>
+  <p class="sub">Only the 34 coins MyFundedPerps lists (<span class="num" id="m-mfp"></span> alerts; it fills them off the Binance book). Costs taken off: 0.02% commission a round trip with the Reduced Fees add-on, plus the spread crossed going in and out, estimated from the trade tape at each moment. The resting-limit line is an upper bound: it assumes a limit waiting at the alert line is always filled, and its advantage comes from wicks lasting a few seconds.</p>
+  <div class="pair">
+    <div class="card"><h3>Short the up-spike</h3><div class="legend" id="lg-mfp-up"></div><div class="plot"><canvas id="c-mfp-up"></canvas></div><details open><summary>Numbers</summary><div class="scroll" id="t-mfp-up"></div></details></div>
+    <div class="card"><h3>Buy the down-spike</h3><div class="legend" id="lg-mfp-down"></div><div class="plot"><canvas id="c-mfp-down"></canvas></div><details open><summary>Numbers</summary><div class="scroll" id="t-mfp-down"></div></details></div>
   </div>
 </section>
 
@@ -360,6 +395,19 @@ function build() {
     table("t-book-" + s, ["hold", "total", "days up", "middle day", "worst day", "worst minute"],
       D.bookHolds.map(h => { const x = d.day[h]; const total = d.series[h].reduce((a, r) => a + r[1], 0);
         return [h + " min", fmtUsd(total), fmtShare(x.days_up * 100), fmtUsd(x.median_day), fmtUsd(x.worst_day[1]) + " (" + x.worst_day[0] + ")", fmtUsd(x.worst_minute[1]) + " (" + x.worst_minute[0] + " UTC, " + x.worst_minute[2] + " alerts)"]; }));
+  });
+
+  document.getElementById("m-mfp").textContent = D.mfp.alerts.toLocaleString("en-US");
+  ["up", "down"].forEach(s => {
+    const d = D.mfp[s];
+    make("c-mfp-" + s, {type: "line", data: {labels: holdLabels, datasets: [
+      line("before costs", d.gross, c1, {borderDash: [5, 4]}),
+      line("after costs", d.net, c2),
+      line("limit at the line", d.limit, c3, {tipName: "after costs, limit resting at the line (upper bound)"})]},
+      options: baseOptions(v => fmtPct(v, 2), v => fmtPct(v), {xTitle: "hold", rightPad: 104, min: -0.08, max: 0.1})});
+    legend("lg-mfp-" + s, [["before costs, market entry (" + d.n.toLocaleString("en-US") + " alerts)", c1], ["after costs, market entry", c2], ["after costs, limit resting at the line (upper bound)", c3]]);
+    table("t-mfp-" + s, ["hold", "before costs", "spread", "after costs", "in profit", "total at $1,000 a trade", "at the standard fee", "limit at the line"],
+      D.holds.map((h, k) => [h + " min", fmtPct(d.gross[k]), fmtPct(-d.spread[k]), fmtPct(d.net[k]), fmtShare(d.win[k]), fmtUsd(d.total[k]), fmtPct(d.standard[k]), fmtPct(d.limit[k])]));
   });
 
   drawHold("hl-", D.hl, [c1, c2]);

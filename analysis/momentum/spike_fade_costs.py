@@ -56,6 +56,18 @@ THE COST OF A ROUND TRIP, per alert, in % of the trade
 - the study's prices are trade prints, read as mid prices. Not modeled: latency, the two-check rule,
   size beyond the best level (a $1,000 to $10,000 order is taken as fitting the top of the book).
 
+ADDED AFTER THE FIRST READ of the net tables (2026-12-18), so read them as follow-ups, not as tests:
+- day to day: the net result (MFP Reduced Fees, measured spread) by UTC day: days up, the middle day,
+  the worst and best day, the 90% range of the average from resampling whole days (1,000 draws,
+  seed 49), the average without the five best days, and by calendar month.
+- where the limit entry's advantage sits: alerts split by whether the alert minute CLOSED beyond the
+  line (price stayed through; a resting limit there is filled) or closed back inside it (a wick; the
+  fill depends on MFP's two-check rule), with the limit and the market entry beside each other, and
+  how far past the line the alert minute traded, in ticks.
+- how long a wick lasts: on the sampled tapes, the number of separate seconds, in the two minutes from
+  the start of the alert minute, in which a trade printed strictly past the line. MFP does not publish
+  how often it checks the book, so this is the raw material, not a fill rate.
+
     uv run python -m analysis.momentum.spike_fade_costs sample     # downloads ~0.4 GB of aggTrades
     uv run python -m analysis.momentum.spike_fade_costs report
 """
@@ -220,26 +232,32 @@ def multiples(sample: pd.DataFrame) -> dict:
     return out
 
 
+def net_series(
+    d: pd.DataFrame, mult: dict, side: str, entry: str, n: int, commission: float, floor: bool
+):
+    """Per-alert gross return, spread cost and net return for one side, entry and hold."""
+    r = d[f"ret_{'b' if entry == 'market' else 'a'}_{n}"].dropna()
+    k_in = 1.0 if floor else mult[side]["entry"]
+    k_out = 1.0 if floor else mult[side][f"exit_{n}"]
+    k = (k_in + k_out) / 2 if entry == "market" else k_out / 2
+    spread = d.loc[r.index, "tick_pct"] * k
+    return r, spread, r - spread - commission
+
+
 def net_rows(df: pd.DataFrame, mult: dict, commission: float, floor: bool) -> dict:
     """side -> entry -> hold -> gross, cost and net cells."""
     out = {}
     for side in SIDES:
         d = df[df["side"] == side]
         out[side] = {}
-        for entry, basis in (("market", "b"), ("limit", "a")):
+        for entry in ("market", "limit"):
             cells = {}
             for n in HOLDS:
-                r = d[f"ret_{basis}_{n}"]
-                ok = r.notna()
-                k_in = 1.0 if floor else mult[side]["entry"]
-                k_out = 1.0 if floor else mult[side][f"exit_{n}"]
-                k = (k_in + k_out) / 2 if entry == "market" else k_out / 2
-                spread = d.loc[ok, "tick_pct"] * k
-                net = r[ok] - spread - commission
+                r, spread, net = net_series(d, mult, side, entry, n, commission, floor)
                 cells[n] = {
-                    "n": int(ok.sum()),
-                    "gross": float(r[ok].mean()),
-                    "gross_win": float((r[ok] > 0).mean()),
+                    "n": int(len(r)),
+                    "gross": float(r.mean()),
+                    "gross_win": float((r > 0).mean()),
                     "spread": float(spread.mean()),
                     "commission": commission,
                     "net": float(net.mean()),
@@ -248,6 +266,162 @@ def net_rows(df: pd.DataFrame, mult: dict, commission: float, floor: bool) -> di
                 }
             out[side][entry] = cells
     return out
+
+
+def alert_minute_extremes(df: pd.DataFrame) -> pd.Series:
+    """How far past the line the alert minute traded, in ticks (its low for a down spike, high for up)."""
+    out = pd.Series(np.nan, index=df.index)
+    for sym, g in df.groupby("symbol"):
+        k = load_klines(sym, "1m").set_index("t")
+        bars = k.reindex(g["t_trig"].to_numpy())
+        down = (g["side"] == "down").to_numpy()
+        past = np.where(
+            down,
+            g["line"].to_numpy() - bars["l"].to_numpy(),
+            bars["h"].to_numpy() - g["line"].to_numpy(),
+        )
+        out.loc[g.index] = past / g["tick"].to_numpy()
+    return out
+
+
+def seconds_past_line(sample: pd.DataFrame, df: pd.DataFrame) -> pd.DataFrame:
+    """Per sampled alert: separate seconds with a trade strictly past the line, in the 2 minutes from t_trig."""
+    ev = df.set_index(["symbol", "t_trig", "side"])
+    rows = []
+    for (sym, day), g in sample.groupby(["symbol", "day"]):
+        tape = pd.read_parquet(ROOT / "aggTrades" / sym / f"{day}.parquet")
+        t, px = tape["t"].to_numpy(), tape["p"].to_numpy()
+        for _, r in g.iterrows():
+            e = ev.loc[(sym, r["t_trig"], r["side"])]
+            lo, hi = np.searchsorted(t, r["t_trig"]), np.searchsorted(t, r["t_trig"] + 2 * MIN)
+            w = px[lo:hi]
+            past = (
+                w < e["line"] - e["tick"] / 2
+                if r["side"] == "down"
+                else w > e["line"] + e["tick"] / 2
+            )
+            secs = np.unique((t[lo:hi][past] - r["t_trig"]) // 1000)
+            wick = e["entry_b"] > e["line"] if r["side"] == "down" else e["entry_b"] < e["line"]
+            rows.append({"side": r["side"], "wick": bool(wick), "seconds": int(len(secs))})
+    return pd.DataFrame(rows)
+
+
+def follow_ups(df: pd.DataFrame, mult: dict, sample: pd.DataFrame) -> tuple[list[str], dict]:
+    """The views added after the first read: day to day, and where the limit entry's advantage sits."""
+    commission = COMMISSION["MFP Reduced Fees"]
+    rng = np.random.default_rng(SEED)
+    day = pd.to_datetime(df["t_trig"], unit="ms", utc=True).dt.strftime("%Y-%m-%d")
+    md = [
+        "## Added after the first read: day to day (MFP Reduced Fees, measured spread, $1,000 a trade)",
+        "",
+        "| side | entry | hold | NET avg / trade | 90% range (whole days resampled) | days | days up | middle day |"
+        " worst day | best day | avg without the 5 best days | months up |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    js: dict = {"by_day": {}, "limit_split": {}}
+    for side, side_name in SIDES.items():
+        d = df[df["side"] == side]
+        for entry in ("market", "limit"):
+            for n in (3, 5, 10, 15):
+                _, _, net = net_series(d, mult, side, entry, n, commission, False)
+                g = net.groupby(day.loc[net.index])
+                sums, counts = g.sum().to_numpy(), g.count().to_numpy()
+                pick = rng.integers(0, len(sums), size=(1000, len(sums)))
+                boot = sums[pick].sum(axis=1) / counts[pick].sum(axis=1)
+                lo, hi = np.quantile(boot, [0.05, 0.95])
+                daily = sums * STAKE
+                keep = np.argsort(sums)[:-5]
+                no_best = sums[keep].sum() / counts[keep].sum()
+                month = net.groupby(day.loc[net.index].str[:7]).mean()
+                cell = {
+                    "net": float(net.mean()),
+                    "lo": float(lo),
+                    "hi": float(hi),
+                    "days": int(len(sums)),
+                    "days_up": float((sums > 0).mean()),
+                    "mid_day": float(np.median(daily)),
+                    "worst_day": float(daily.min()),
+                    "best_day": float(daily.max()),
+                    "no_best5": float(no_best),
+                    "months": {m: float(v) for m, v in month.items()},
+                }
+                js["by_day"][f"{side}_{entry}_{n}"] = cell
+                md.append(
+                    f"| {side_name} | {entry} | {n} min | {p(cell['net'])} | {p(lo)} to {p(hi)} | {cell['days']} |"
+                    f" {p(cell['days_up'], 0, False)} | ${cell['mid_day']:+,.0f} | ${cell['worst_day']:+,.0f} |"
+                    f" ${cell['best_day']:+,.0f} | {p(no_best)} | {int((month > 0).sum())} of {len(month)} |"
+                )
+    past = alert_minute_extremes(df)
+    stayed = np.where(
+        df["side"] == "down", df["entry_b"] <= df["line"], df["entry_b"] >= df["line"]
+    )
+    md += [
+        "",
+        "## Added after the first read: where the limit entry's advantage sits (10 minute hold, before costs)",
+        "",
+        "A resting limit at the line is certain to be filled when the alert minute closes beyond the line. When"
+        " the minute closes back inside it, the move was a wick and MFP's two-check rule decides the fill.",
+        "",
+        "| side | the alert minute | alerts | share | traded past the line by (middle, ticks) | limit at the line:"
+        " in profit | avg | market at the close: in profit | avg |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for side, side_name in SIDES.items():
+        m = (df["side"] == side).to_numpy()
+        for label, sel in (
+            ("closed beyond the line", stayed & m),
+            ("closed back inside (a wick)", ~stayed & m),
+        ):
+            g = df[sel]
+            a, b = g["ret_a_10"].dropna(), g["ret_b_10"].dropna()
+            cell = {
+                "n": int(len(g)),
+                "share": float(len(g) / m.sum()),
+                "past_ticks": float(past[sel].median()),
+                "limit_win": float((a > 0).mean()),
+                "limit": float(a.mean()),
+                "market_win": float((b > 0).mean()),
+                "market": float(b.mean()),
+            }
+            js["limit_split"][f"{side}_{label}"] = cell
+            md.append(
+                f"| {side_name} | {label} | {cell['n']} | {p(cell['share'], 0, False)} | {cell['past_ticks']:.0f} |"
+                f" {p(cell['limit_win'], 0, False)} | {p(cell['limit'])} | {p(cell['market_win'], 0, False)} |"
+                f" {p(cell['market'])} |"
+            )
+    sec = seconds_past_line(sample, df)
+    md += [
+        "",
+        "## Added after the first read: how long price sat past the line (sampled tapes)",
+        "",
+        "Separate seconds, in the two minutes from the start of the alert minute, with a trade strictly past the"
+        " line. MFP fills a resting limit after two consecutive book checks; it does not publish how often it checks.",
+        "",
+        "| side | the alert minute | alerts | middle (seconds) | under 2 s | under 5 s | under 10 s | 30 s or more |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    js["seconds_past_line"] = {}
+    for side, side_name in SIDES.items():
+        for wick, label in (
+            (False, "closed beyond the line"),
+            (True, "closed back inside (a wick)"),
+        ):
+            x = sec.loc[(sec["side"] == side) & (sec["wick"] == wick), "seconds"]
+            cell = {
+                "n": int(len(x)),
+                "median": float(x.median()),
+                "under_2": float((x < 2).mean()),
+                "under_5": float((x < 5).mean()),
+                "under_10": float((x < 10).mean()),
+                "over_30": float((x >= 30).mean()),
+            }
+            js["seconds_past_line"][f"{side}_{label}"] = cell
+            md.append(
+                f"| {side_name} | {label} | {cell['n']} | {cell['median']:.0f} | {p(cell['under_2'], 0, False)} |"
+                f" {p(cell['under_5'], 0, False)} | {p(cell['under_10'], 0, False)} | {p(cell['over_30'], 0, False)} |"
+            )
+    md.append("")
+    return md, js
 
 
 def report() -> None:
@@ -323,6 +497,9 @@ def report() -> None:
                             f" {p(b['gross'])} | {p(-b['spread'])} | {p(b['net'])} | {p(b['net_win'], 0, False)} |"
                         )
                     md.append("")
+    more_md, more_js = follow_ups(df, mult, sample)
+    md += more_md
+    js["follow_ups"] = more_js
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / "tvb49_spike_fade_costs.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     (RESULTS / "tvb49_spike_fade_costs.json").write_text(json.dumps(js, indent=1), encoding="utf-8")
