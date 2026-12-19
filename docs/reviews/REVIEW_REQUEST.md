@@ -26,7 +26,7 @@
 
 | Repo | Local path | Range / commits |
 |------|------------|-----------------|
-| tradingview-backtesting (this repo, `main`) | `C:/Strat_Trading_Bot/tradingview-backtesting` | `edcbe00..{pending push}` (edcbe00 is the commit the session started from). |
+| tradingview-backtesting (this repo, `main`) | `C:/Strat_Trading_Bot/tradingview-backtesting` | `edcbe00..43cfdf1` (edcbe00 is the commit the session started from; 43cfdf1 is the close-out; `git diff --name-status` over it lists all 37 files). |
 
 Raw bars, trade tapes and the sandbox logs are gitignored and re-fetchable or re-recordable; the
 run commands are at the end of the receipt.

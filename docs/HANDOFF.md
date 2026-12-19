@@ -140,8 +140,8 @@ handoff prompt named the ticket TVB-49; this repo has no TVB-48 entry.
 
 - Review status: N/A (the owner's standing word, 2026-11-21: no external reviews while the work
   is exploratory; a review is requested when a line is about to become a notice field or a rule)
-- Commits to review: none requested. For the record the session is `edcbe00..{pending push}` on
-  `main` (edcbe00 is the commit the session started from).
+- Commits to review: none requested. For the record the session is `edcbe00..43cfdf1` on `main`
+  (edcbe00 is the commit the session started from; 43cfdf1 is the close-out).
 - Scope / what changed: an exploratory event study with its scalp view and cost check, an SMD
   v5.1 Python port, a Binance archive fetcher, and a sandbox runner that places real limit orders
   on the owner's MFP sandbox account. No engine change, no Pine.
