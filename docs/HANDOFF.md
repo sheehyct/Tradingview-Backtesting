@@ -5,6 +5,163 @@
 
 ---
 
+## Session TVB-50: deploy first on sandboxes; the spike line checked against two fixed lines; three more sandbox arms on MyFundedPerps (the far line by resting limit and by market order, a market twin of the wick-fill arm) with a pair report (COMPLETE)
+
+**Date:** 2026-12-19
+**Status:** COMPLETE. A direction talk, a desk check on history, then three sandbox arms built,
+trialled and started the same day on the owner's go. Both sandbox programs are live in terminal
+tabs on the owner's machine. Committed and pushed (51ffeb7, 97af84d, plus this close-out). Suite
+643 passed, 3 skipped (26 new tests); ruff clean; secret scan clean on every push.
+
+### The owner's asks and rulings, in his terms
+
+- **Deploy first.** "We take forever before deploying testing every little component for
+  perfection when these components could still potentially fail." With several sandbox accounts
+  he sees no downside to deploying and deciding from the data. After that: live with extremely
+  small capital (it captures the % return, not a real gain), and only then scale.
+- **The line logic holds.** He trades the alert with a market order when it fires; he cannot
+  manage orders every 15 minutes, so a resting order at the line is fine for a bot.
+- **A fixed percentage per ticker** is the thing he wanted explored, because "3x the distance"
+  alone moves with recent price action. He attached his Burst vs Grind note (the fixed stress
+  yardstick) as context, "not saying we need to use it".
+- He agreed to a quick desk check of 15-minute against daily yardsticks before deploying.
+- "Yes write up the far-line arm design", then: should the market order be run too, "so that we
+  can compare the limit vs real market order". Then: "Yes to all of these", and he created the
+  sandbox accounts 3, 4 and 5 himself (one key covers every sandbox account).
+- A passing thought, not an ask: this work might later help tune the hip3-mobile alerts, where he
+  is swamped. Nothing was started on it.
+
+### What was built and what it said
+
+- **Desk check** (`spike_fade_lines.py`; exploratory, definitions fixed before any outcome was
+  read; it first reproduces the receipt's 6,275 touches). Three lines from the last 15m close,
+  the same 10-minute fade, 34 MFP coins, 170 days, before costs. The scanner's rolling line
+  (about 1.45% away): shorts 60% in profit, -0.007% a trade; buys 62%, +0.117%. A near fixed line
+  (one stress 15-minute bar): the same trade with twice the touches, no better. The far line (a
+  quarter of a stress day, about 3.6% away): one touch a coin every six days; shorts 62%,
+  +0.238%; buys 66%, +0.237%. That reading rests on few days (the five busiest hold 35% and 44% of
+  the trades; without the five best days +0.047% and +0.017%), the short is positive only
+  around the 10-minute hold, and the worst 5% of trades average -4.8% and -6.0%. On the ten
+  sandbox coins: about $0.33 a short and $1.25 a buy on $500, neither distinguishable from zero.
+  A hindsight-sorted cut in the script (touched by both lines or by one) is flagged there and not
+  reported.
+- **The three arms** (`spike_fade_arms.py`; every rule and what the report counts is in its
+  docstring, written before any order). One program, one market connection, one sandbox account
+  an arm, the TVB-49 arm's ten coins, $500, 1x and 10-minute market exit. far_limit ("API
+  Sandbox 3") rests a buy and a sell at the far line each bar. far_market ("API Sandbox 4")
+  sends one market order when the middle of MFP's book reaches the far line. near_market ("API
+  Sandbox 5") does the same at the scanner's line: the twin of the TVB-49 arm. The far line is
+  fixed in `spike_fade_far_yardstick.json` (ETH 2.92% up to 1000PEPE 4.74%).
+- **The shared runner** (`spike_fade_sandbox.py`) was parameterised (account name, order tag,
+  line rule, a single-try send) without changing what the TVB-49 arm does; its 12 tests still
+  pass. The running TVB-49 program loaded the old copy and was not touched.
+- **The pair report** (`spike_fade_arms_report.py`): each touch read two ways. The market fill
+  against the line and how late it was; whether the resting limit on the same bar, coin and side
+  was resting, filled, or missed with or without the mark reaching it; what each made, before
+  fees, with the fees charged and at 0.01% a fill. Under 20 pairs it lists every pair and gives
+  no average. Its readings were written while every log held no touch.
+- **Probe** (10:20 ET, "API Sandbox 5", through the arm's own code): a $500 market buy of ETH
+  filled at the ask, half a tick above the middle, 0.18 s after it left; closed at the bid 60 s
+  later. Fees 0.030% a fill: the sandbox charges MFP's standard rate, not the owner's 0.01%.
+- **Code review against MFP's docs** (the venue-expert agent, read-only). The order, the fill
+  handling and the stream handling were confirmed. It found three paths that could leave a
+  position without its timed close; all three are fixed with tests: a fills read MFP will not
+  answer is asked again every two minutes instead of stopping the arm; an arm that fails is
+  stood down at once (orders cancelled, its own positions closed, nothing read) while the others
+  run on; a position message replayed after a reconnect no longer changes what an arm holds.
+- **Order of events, stated plainly:** the probe and a first start (10:21 ET) went out before
+  the review had reported, against what was said at the time. The review then found no fault in
+  the order. The first start was stopped at 10:25 with no order placed (which also ran the stop
+  path on three flat accounts) and the program restarted at 10:28 with the fixes.
+- **First two bars** (10:30 and 10:45 ET): far_limit 20 of 20 accepted each bar and the first
+  bar's 20 expired on their own; the two far arms carry the same lines; the near twin's lines
+  equal the TVB-49 arm's on all ten coins; no touch, no error. The TVB-49 arm placed its own
+  orders beside them undisturbed (980 accepted, none refused, no line reached since its start).
+
+### Context for next session
+
+- Everything here is EXPLORATORY: no prereg, one period, survivor coins. The arms measure fills
+  and costs. They cannot say whether the fade has an edge.
+- **Ends:** the far pair on 2027-01-02 at 10:21 ET (14 days from the first start, kept in
+  `data/spike_fade/sandbox_arms/run.json`); the near twin with the TVB-49 week on 2026-12-25 at
+  22:45 ET.
+- **Expect few far touches:** history gives under two a day across the ten coins.
+- **The reads:** `spike_fade_arms_report` and `spike_fade_sandbox_report`. Logs are under
+  `analysis/momentum/data/spike_fade/sandbox_arms/<arm>/` and `.../sandbox/` (gitignored).
+- **Stopping:** Ctrl-C in a program's tab cancels and flattens its accounts. MFP's read budget
+  (30 a minute, 60 an hour) and its bar-history budget (30 requests a minute, 10 per start) are
+  shared by everything on the key, so stop the two programs a minute apart and do not run a
+  check, a probe and a start inside one minute.
+- **MFP facts found on the way:** a resting limit fills only once both the opposing top of book
+  and the mark reach it, so the TVB-49 report's book-only "reach" has to be read beside the
+  logged mark; a market order fills off the book from the mid with slippage capped by rule, so
+  its cost is mostly delay; order limits are per account, read budgets per user, client order ids
+  unique per user; ten sandbox accounts for life, five used.
+- **"Cross-account coordination"** is on MFP's list of prohibited automated trading, undefined
+  in the pages read. The arms run one signal on several sandbox accounts, which is what sandbox
+  accounts are for. The owner was told to check the Trading Rules before challenge accounts.
+- The desk check's first run had daily bars from 2026-01-01 only (393 and 537 far touches,
+  +0.247% and +0.255%); the receipt carries the re-run with bars from 2025-12-01.
+
+### Files created/modified
+
+- `analysis/momentum/`: `spike_fade_arms.py`, `spike_fade_arms_report.py`, `spike_fade_lines.py`,
+  `spike_fade_far_yardstick.json` (new); `spike_fade_sandbox.py`, `SPIKE_FADE_RECEIPT.md`
+  (changed).
+- `tests/`: `test_spike_fade_arms.py` (20 tests), `test_spike_fade_arms_report.py` (6 tests),
+  the real-data fixture `golden/tvb50_eth_binance_1d.txt`.
+- `docs/ARM_LEDGER.md` (two TVB-50 paragraphs in the TVB-49 card), `docs/STRATEGY_CARD.md`
+  (row 13), `docs/HANDOFF.md`, `.session_startup_prompt.md`, `docs/reviews/REVIEW_REQUEST.md`.
+
+### Open
+
+- [ ] **2026-12-25, 22:45 ET: the TVB-49 week and the near twin end.** Read both reports, write
+      them with `--write`, add report tests on a slice of the real logs, update the receipt, the
+      ledger and the strategy card.
+- [ ] **2027-01-02, 10:21 ET: the far pair ends.** The same close-out for the far pair.
+- [ ] **The TVB-49 program still runs the old runner code.** The two shared fixes (a refused
+      fills read is retried; replayed position messages are ignored) reach it only at a restart.
+      The every-bar clock check exists only in the three-arm program, so the TVB-49 item on the
+      clock stays open for that program.
+- [ ] **A stop when MFP's read budget is spent** still leaves positions for a second `flatten` a
+      minute later (it says so on screen). Only an arm that fails mid-run is flattened without
+      reading.
+- [ ] **Trading Rules check by the owner** on "cross-account coordination" before the same
+      layout runs on challenge accounts.
+- [ ] **The live steps** (very small capital, then scale) are the owner's to start; nothing is
+      designed for them.
+- [ ] **A note for the mfp-api skill** proposed by the review (never apply replayed position
+      messages to state kept by coin) is not added; the skill sits outside this repo.
+- [ ] Carried from TVB-49, unchanged: value unfilled touches from Binance's daily archive after
+      the runs; whether the account stream's resume works; strategy design on the wick result,
+      agreed with the owner before anything runs.
+- [ ] Carried from TVB-47 and the archived TVB-41 entry, unchanged: see the TVB-49 entry's last
+      two items.
+
+### External Review (for Codex / cloud review agents)
+
+> For Codex / other external review agents: review THIS session's work (range
+> below) and write a verbatim assessment to docs/reviews/tvb50-codex-audit.md.
+> See docs/EXTERNAL_REVIEW_PROTOCOL.md.
+
+- Review status: N/A (the owner's standing word, 2026-11-21: no external reviews while the work
+  is exploratory; a review is requested when a line is about to become a notice field or a rule)
+- Commits to review: none requested. For the record the session is `6a85f52..PENDING` on `main`
+  (6a85f52 is the commit the session started from).
+- Scope / what changed: a desk check of three spike-line rules on history, three more sandbox
+  arms with their pair report, and failure-path fixes in the shared sandbox runner. Real orders
+  on MFP sandbox accounts only (simulated money). No engine change, no Pine, no prereg.
+- Focus areas (if a review is asked for later): the market arm's touch rule against the
+  scanner's (first book whose middle is at or beyond the line, once per coin, side and bar); the
+  pairing of a market touch with the limit order of the same bar, coin and side; the three
+  failure paths and their fixes (deferred adoption, stand-down, replayed frames); the shared
+  read budgets across two programs; whether every receipt sentence is carried by a script's
+  printed output and both directions are stated with equal weight.
+- Reviewed by: pending (none requested)
+- Findings:
+
+---
+
 ## Session TVB-49: the spike-fade event study (every scanner [SPIKE] alert, both venues, both directions), the scalp view, the MyFundedPerps cost check, and a week-long sandbox run measuring wick fills (COMPLETE)
 
 **Date:** 2026-12-18 to 2026-12-19
