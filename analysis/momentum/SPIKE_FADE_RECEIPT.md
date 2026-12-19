@@ -354,10 +354,47 @@ times MFP's reduced rate, against a gross 10 to 15 minute edge of +0.06% to +0.1
 
 Tables: `results/tvb49_spike_fade_costs.md`.
 
+## Sandbox experiment: does MFP fill a limit resting at the line on a wick? (started 2026-12-18)
+
+The deployment check left one question no published rule answers: the resting-limit entry only beats
+a market entry on wicks that snap back within seconds, and MFP fills a resting limit only once its
+book reaches the price "on two consecutive order book checks", at a cadence it does not publish. So
+the owner's sandbox account now holds real limit orders at the line and records what MFP's own book
+showed beside what its engine did. This measures the venue, not the fade: a week of trades is far too
+few to say anything about edge.
+
+What it does (`spike_fade_sandbox.py`; every rule in its docstring was fixed before any fill):
+
+- Account "API Sandbox 2" only (simulated money; the same engine, order types and live Binance books as
+  a challenge account, per MFP). It stops if it finds an order or position it did not create.
+- Ten coins, the MFP-listed ones with the most alerts in the study: ETH, BCH, DOGE, ETC, AVAX, FIL,
+  1000PEPE, SOL, 1000SHIB, LINK. Ten because the account allows 20 resting orders.
+- At each 15-minute bar open: the scanner's lines, from the study's own `scanner_lines()` on MFP's
+  Binance 15m bars; a buy limit at the lower line and a sell limit at the upper line, $500 each, 1x,
+  good till 2 seconds before the bar ends.
+- On a fill: the coin's other order is cancelled, and the position is closed at market 10 minutes
+  later (so the exit's real spread is measured too). No stop, no target.
+- Recorded: MFP's best bid and ask whenever a coin is within 0.3% of a line or holds a position,
+  every order, fill and close, and the bid and ask when each close was sent.
+
+The read: `spike_fade_sandbox_report.py` (definitions written after the one-bar trial, which reached
+no line, and before any fill) groups every order whose line was reached by how long the touch lasted
+on MFP's book (under 0.5 s, 0.5 to 2, 2 to 5, 5 to 15, 15 to 60, over 60 s) and counts how many filled.
+
+One-bar trial (22:30 ET bar, 2026-12-18): all 20 orders accepted and resting, none refused; no coin
+came within 0.3% of a line, so no fill could be tested. Placing 20 orders took 18 seconds (MFP wants half
+a second between orders, and each answer takes about 0.3 s), so a spike in the first 9 to 18 seconds
+of a bar is not covered for the later coins in the list.
+
+Known gaps: a touch shorter than about 150 ms may not be in the log (MFP sends at most one book a
+market every 150 ms) though MFP's engine saw it; such fills are counted on their own line. Unfilled
+touches are not valued from the sandbox log; Binance's daily archive can value them afterwards.
+
 ## Not counted
 
 - Costs and fills are now counted for MyFundedPerps (the deployment check above), with an estimated
-  spread and no fill model for a resting limit on a wick. Hyperliquid is not netted.
+  spread. The fill of a resting limit on a wick is being measured in the sandbox (above), not yet
+  modelled. Hyperliquid is not netted.
 - Survivorship: the Binance leg is coins listed today; on Hyperliquid only one delisted coin has bars in
   the 52-day window. The study cannot see coins that died after a spike.
 - The scanner compares the venue MID; the replay uses trade highs and lows (about half a spread off).
@@ -376,3 +413,5 @@ Tables: `results/tvb49_spike_fade_costs.md`.
     uv run python -m analysis.momentum.spike_fade_scalp report --venue binance        # also: hyperliquid
     uv run python -m analysis.momentum.spike_fade_costs sample                        # ~0.4 GB of Binance trade tapes
     uv run python -m analysis.momentum.spike_fade_costs report
+    uv run python -m analysis.momentum.spike_fade_sandbox check                     # reads only; needs the owner's sandbox key file
+    uv run python -m analysis.momentum.spike_fade_sandbox_report                    # the wick-fill read of the sandbox logs

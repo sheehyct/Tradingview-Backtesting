@@ -991,9 +991,15 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
   seconds past the line, where MFP's two-check fill rule is least certain; when price keeps
   going the limit is the worse fill (-0.23%). Hyperliquid is not netted: its fee alone is 0.09%
   a round trip.
+- **Sandbox wick-fill experiment (started 2026-12-18, owner's go):** real limit orders rest at
+  both alert lines on ten MFP coins every 15 minutes ($500, 1x, the owner's sandbox account
+  only), with a market close 10 minutes after any fill. It measures how often MFP fills the line
+  when its book only touches it for a few seconds, which decides whether the resting-limit
+  numbers above are reachable. It is a venue test, not a test of the fade. One-bar trial: 20 of
+  20 orders accepted, no line reached.
 - **Not counted:** a real quote history (the spread is estimated from the trade tape on 119
-  sampled alerts); latency; whether MFP fills a resting limit on a wick (a week in the sandbox
-  account would measure it); coins that died (survivorship); the mid vs trade price.
+  sampled alerts); latency; whether MFP fills a resting limit on a wick (being measured in the
+  sandbox, above); coins that died (survivorship); the mid vs trade price.
 
 ## Maintenance rule
 
