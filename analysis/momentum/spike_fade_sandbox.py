@@ -76,6 +76,7 @@ GTD_MARGIN_MS = 2_000
 SPACING_S = 0.6  # MFP: orders at least half a second apart
 GATE = 0.003  # record the book while the mid is within 0.3% of a line
 MAX_LOSS = 2_000.0
+ADOPT_RETRY_S = 120.0  # between tries to read the fills when MFP would not answer
 DAYS = 7
 PREFIX = "tvb49"
 OUT = Path(__file__).parent / "data" / "spike_fade" / "sandbox"
@@ -111,9 +112,9 @@ def order_size(
     return size
 
 
-def order_id_for(k: int, symbol: str, side: str) -> str:
+def order_id_for(k: int, symbol: str, side: str, prefix: str = PREFIX) -> str:
     """The caller-side identity of one entry: one per bar, coin and side, so a restart cannot double up."""
-    return f"{PREFIX}-{k}-{symbol}-{'b' if side == 'buy' else 's'}"
+    return f"{prefix}-{k}-{symbol}-{'b' if side == 'buy' else 's'}"
 
 
 def limit_price(line: float) -> float:
@@ -131,6 +132,7 @@ def plan_bar(
     tops: dict[str, tuple[float, float]],
     busy: set[str],
     markets: dict,
+    prefix: str = PREFIX,
 ) -> tuple[list[dict], list[dict]]:
     """The entry orders for the bar opening at k, and the reasons for each one not sent."""
     orders, skips = [], []
@@ -153,7 +155,7 @@ def plan_bar(
                 continue
             orders.append(
                 {
-                    "client_order_id": order_id_for(k, symbol, side),
+                    "client_order_id": order_id_for(k, symbol, side, prefix),
                     "type": "limit",
                     "market_id": m["market_id"],
                     "side": side,
@@ -196,11 +198,17 @@ class Fatal(Exception):
     """A condition the runner must not work past (bad key, a foreign order or position)."""
 
 
+class Busy(Exception):
+    """A read MFP would not answer for now (its request budget, or a server error): ask again later."""
+
+
 class Runner:
     def __init__(self, key: str, days: float, max_bars: int | None, out: Path = OUT):
         self.auth = {"Authorization": f"Bearer {key}"}
         self.symbols = [c + "USDT" for c in COINS]
         self.out = out
+        self.account_name = ACCOUNT_NAME
+        self.prefix = PREFIX
         self.max_bars = max_bars
         self.end_ms = now_ms() + int(days * 86_400_000)
         self.http: httpx.AsyncClient | None = None
@@ -231,6 +239,7 @@ class Runner:
         self.bars_done = 0
         self.ws_market = None
         self.unverified: set[str] = set()
+        self.readopt: asyncio.Task | None = None
         self.resume: dict = {}
 
     # ---- files
@@ -264,16 +273,24 @@ class Runner:
 
     # ---- REST
 
-    async def send(self, method: str, path: str, body: dict | None = None, idem: str | None = None):
+    async def send(
+        self,
+        method: str,
+        path: str,
+        body=None,
+        idem: str | None = None,
+        tries: int = 3,
+    ):
         """One REST call, spaced from the last, retried only where MFP says a retry is safe."""
         headers = {"Idempotency-Key": idem} if idem else {}
-        for attempt in range(3):
+        for attempt in range(tries):
             async with self.send_lock:
                 wait = SPACING_S - (time.monotonic() - self.last_send)
                 if wait > 0:
                     await asyncio.sleep(wait)
                 try:
-                    r = await self.http.request(method, path, json=body, headers=headers)
+                    payload = body() if callable(body) else body  # built when it is sent
+                    r = await self.http.request(method, path, json=payload, headers=headers)
                 except httpx.HTTPError as e:
                     r, err = None, type(e).__name__
                 self.last_send = time.monotonic()
@@ -284,7 +301,7 @@ class Runner:
             if r.status_code in (401, 403):
                 self.fail(f"MFP refused the key ({r.status_code}) on {method} {path}")
                 return r.status_code, {}
-            if r.status_code in (429, 500, 503) and attempt < 2:
+            if r.status_code in (429, 500, 503) and attempt < tries - 1:
                 pause = float(r.headers.get("Retry-After", 60 if r.status_code == 429 else 2))
                 if r.status_code == 429 and method == "GET":
                     pause = max(pause, 60.0)  # MFP: an hourly GET cooldown is at least a minute
@@ -302,9 +319,9 @@ class Runner:
         status, body = await self.send("GET", "/v1/accounts")
         if status != 200:
             raise Fatal(f"could not list sandbox accounts ({status})")
-        named = [a for a in body.get("data", []) if a.get("name") == ACCOUNT_NAME]
+        named = [a for a in body.get("data", []) if a.get("name") == self.account_name]
         if len(named) != 1 or named[0].get("status") != "active":
-            raise Fatal(f'expected exactly one active sandbox account named "{ACCOUNT_NAME}"')
+            raise Fatal(f'expected exactly one active sandbox account named "{self.account_name}"')
         self.account_id = named[0]["id"]
         status, body = await self.send("GET", "/v1/markets")
         if status != 200:
@@ -473,16 +490,18 @@ class Runner:
         self.positions.clear()
         for o in frame.get("orders", []):
             cid = o.get("client_order_id") or ""
-            if not cid.startswith(PREFIX):
+            if not cid.startswith(self.prefix):
                 raise Fatal(
-                    f"an order this runner did not create rests on {ACCOUNT_NAME} ({o.get('symbol')})"
+                    f"an order this runner did not create rests on {self.account_name}"
+                    f" ({o.get('symbol')})"
                 )
             self.track_order(o)
         for p in frame.get("positions", []):
             s = self.symbol_of.get(p.get("market_id"))
             if s is None:
                 raise Fatal(
-                    f"a position this runner did not open is on {ACCOUNT_NAME} ({p.get('symbol')})"
+                    f"a position this runner did not open is on {self.account_name}"
+                    f" ({p.get('symbol')})"
                 )
             if s not in self.held:  # filled while the runner or its stream was away
                 self.unverified.add(s)
@@ -549,7 +568,7 @@ class Runner:
             self.log("fill", t=frame.get("time"), replay=frame.get("replay", False), **f)
             cid = f.get("client_order_id") or ""
             s = self.symbol_of.get(f.get("market_id"))
-            opening = cid.startswith(PREFIX + "-") and not f.get("reduce_only")
+            opening = cid.startswith(self.prefix + "-") and not f.get("reduce_only")
             if s and opening and not frame.get("replay") and s not in self.held:
                 self.on_entry_fill(s, f)
         elif kind == "position":
@@ -572,7 +591,9 @@ class Runner:
                 t=frame.get("time"),
                 **{x: p.get(x) for x in keep},
             )
-            if s and frame.get("event") in ("opened", "changed"):
+            if frame.get("replay"):
+                pass  # after a reconnect the snapshot is the state; a replayed frame can be older
+            elif s and frame.get("event") in ("opened", "changed"):
                 self.positions[s] = p
             elif s:
                 self.positions.pop(s, None)
@@ -589,6 +610,8 @@ class Runner:
     async def our_entry_fills(self) -> dict[str, dict]:
         """symbol -> its newest opening fill, kept only when that fill came from one of this runner's entries."""
         status, body = await self.send("GET", f"/v1/fills?account_id={self.account_id}&limit=100")
+        if status in (0, 429) or status >= 500:
+            raise Busy(f"could not read the fills of {self.account_name} ({status})")
         if status != 200:
             raise Fatal(f"could not read the account's fills ({status})")
         newest: dict[str, dict] = {}
@@ -599,20 +622,25 @@ class Runner:
         return {
             s: x
             for s, x in newest.items()
-            if (x.get("client_order_id") or "").startswith(PREFIX + "-")
+            if (x.get("client_order_id") or "").startswith(self.prefix + "-")
         }
 
     async def after_snapshot(self) -> None:
         """Adopt positions the runner's own entries opened while it was away; anything else is fatal."""
         try:
+            ours = None
             if self.unverified:
-                ours = await self.our_entry_fills()
+                try:
+                    ours = await self.our_entry_fills()
+                except Busy as e:
+                    self.adopt_later(str(e))
+            if ours is not None:
                 for s in sorted(self.unverified):
                     if s not in self.positions or s in self.held:
                         continue
                     if s not in ours:
                         raise Fatal(
-                            f"a position this runner did not open is on {ACCOUNT_NAME} ({s})"
+                            f"a position this runner did not open is on {self.account_name} ({s})"
                         )
                     self.log("adopted", s=s, fill=ours[s].get("id"))
                     self.on_entry_fill(s, ours[s])
@@ -623,6 +651,23 @@ class Runner:
             self.ready.set()
         except Fatal as e:
             self.fail(str(e))
+
+    def adopt_later(self, why: str) -> None:
+        """The fills could not be read now: those coins stay untraded and unclosed until a read works."""
+        coins = sorted(self.unverified)
+        self.log("adopt_deferred", why=why, coins=coins)
+        print(
+            f"{why}: asking again every {ADOPT_RETRY_S:.0f} s; until then {coins} on"
+            f" {self.account_name} has a position with no timed close.",
+            flush=True,
+        )
+        if self.readopt is None or self.readopt.done():
+            self.readopt = asyncio.create_task(self.readopt_loop())
+
+    async def readopt_loop(self) -> None:
+        while self.unverified and not self.done.is_set():
+            await asyncio.sleep(ADOPT_RETRY_S)
+            await self.after_snapshot()
 
     def on_entry_fill(self, s: str, f: dict) -> None:
         fill_time = int(f.get("time") or now_ms())
@@ -667,7 +712,7 @@ class Runner:
             body = {
                 "type": "market",
                 "expected_price": limit_price((top[0] + top[1]) / 2),
-                "client_order_id": f"{PREFIX}x{attempt}-{now_ms()}-{cid}"[:128],
+                "client_order_id": f"{self.prefix}x{attempt}-{now_ms()}-{cid}"[:128],
             }
             sent = now_ms()
             status, answer = await self.send(
@@ -693,7 +738,7 @@ class Runner:
             self.log("close_unconfirmed", s=s, status=status, order_status=order_status)
             await asyncio.sleep(2.0)
         self.log("close_failed", s=s)
-        print(f"Could not close {s}: close it by hand on {ACCOUNT_NAME}.", flush=True)
+        print(f"Could not close {s}: close it by hand on {self.account_name}.", flush=True)
 
     async def account_loop(self) -> None:
         delay = 1.0
@@ -748,6 +793,10 @@ class Runner:
 
     # ---- the bar clock
 
+    def lines_for(self, s: str, k: int) -> dict | None:
+        """The lines of one coin for the bar opening at k: the scanner rule."""
+        return next_lines(self.closed[s], k)
+
     async def place_bar(self, k: int) -> None:
         deadline = k + 4_000
         while now_ms() < deadline and any((k - BAR) not in self.closed[s] for s in self.symbols):
@@ -762,13 +811,11 @@ class Runner:
             await asyncio.sleep(0.2)
         if self.orders:
             self.log("still_resting", k=k, n=len(self.orders))
-        self.lines = {
-            s: ln for s in self.symbols if (ln := next_lines(self.closed[s], k)) is not None
-        }
+        self.lines = {s: ln for s in self.symbols if (ln := self.lines_for(s, k)) is not None}
         self.log("lines", k=k, lines=self.lines)
         lines = {s: self.lines.get(s) for s in self.symbols}
         orders, skips = plan_bar(
-            k, lines, self.top, set(self.held) | set(self.positions), self.markets
+            k, lines, self.top, set(self.held) | set(self.positions), self.markets, self.prefix
         )
         for skip in skips:
             self.log("skip", k=k, **skip)
@@ -826,7 +873,11 @@ class Runner:
             await self.http.aclose()
             raise SystemExit(f"STOPPED: {e}") from None
         self.log(
-            "start", account=ACCOUNT_NAME, coins=list(COINS), notional=NOTIONAL, hold_min=HOLD_MIN
+            "start",
+            account=self.account_name,
+            coins=list(COINS),
+            notional=NOTIONAL,
+            hold_min=HOLD_MIN,
         )
         tasks = [
             asyncio.create_task(t()) for t in (self.account_loop, self.market_loop, self.bar_loop)
@@ -844,19 +895,19 @@ class Runner:
 # ---------------------------------------------------------------- one-shot commands
 
 
-async def flatten(key: str) -> None:
+async def flatten(key: str, r: Runner | None = None) -> None:
     """Cancel the runner's resting orders and close the positions its entries opened."""
-    r = Runner(key, 0, 0)
+    r = r or Runner(key, 0, 0)
     try:
         await r.start_rest()
         status, body = await r.send("GET", f"/v1/orders?account_id={r.account_id}&status=working")
         for o in body.get("data", []) if status == 200 else []:
-            if (o.get("client_order_id") or "").startswith(PREFIX):
+            if (o.get("client_order_id") or "").startswith(r.prefix):
                 await r.cancel(o["id"])
                 print("cancelled", o.get("symbol"), o.get("side"))
         status, body = await r.send("GET", f"/v1/positions?account_id={r.account_id}")
         if status != 200:
-            print(f"Could not read positions ({status}): check {ACCOUNT_NAME} by hand.")
+            print(f"Could not read positions ({status}): check {r.account_name} by hand.")
         positions = body.get("data", []) if status == 200 else []
         ours = await r.our_entry_fills() if positions else {}
         for p in positions:
@@ -873,7 +924,7 @@ async def flatten(key: str) -> None:
             body = {
                 "type": "market",
                 "expected_price": mid,
-                "client_order_id": f"{PREFIX}f-{now_ms()}-{s}",
+                "client_order_id": f"{r.prefix}f-{now_ms()}-{s}",
             }
             path = f"/v1/positions/{p['id']}/close"
             status, answer = await r.send("POST", path, body, idem=body["client_order_id"])

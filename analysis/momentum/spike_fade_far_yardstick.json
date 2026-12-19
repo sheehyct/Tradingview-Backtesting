@@ -1,0 +1,56 @@
+{
+ "rule": "line = last 15m close x (1 +/- 0.25 x stress day); stress day = mean of the top 10% of daily true ranges (%), Binance USDT perp, completed UTC days, at most 365",
+ "days_before": "2026-12-19",
+ "coins": {
+  "ETH": {
+   "stress_day_pct": 11.6909,
+   "line_pct": 2.9227,
+   "days": 365
+  },
+  "BCH": {
+   "stress_day_pct": 14.5025,
+   "line_pct": 3.6256,
+   "days": 365
+  },
+  "DOGE": {
+   "stress_day_pct": 13.509,
+   "line_pct": 3.3773,
+   "days": 365
+  },
+  "ETC": {
+   "stress_day_pct": 12.7917,
+   "line_pct": 3.1979,
+   "days": 365
+  },
+  "AVAX": {
+   "stress_day_pct": 13.1511,
+   "line_pct": 3.2878,
+   "days": 365
+  },
+  "FIL": {
+   "stress_day_pct": 17.9658,
+   "line_pct": 4.4915,
+   "days": 365
+  },
+  "1000PEPE": {
+   "stress_day_pct": 18.9765,
+   "line_pct": 4.7441,
+   "days": 365
+  },
+  "SOL": {
+   "stress_day_pct": 12.1555,
+   "line_pct": 3.0389,
+   "days": 365
+  },
+  "1000SHIB": {
+   "stress_day_pct": 13.0925,
+   "line_pct": 3.2731,
+   "days": 365
+  },
+  "LINK": {
+   "stress_day_pct": 12.1272,
+   "line_pct": 3.0318,
+   "days": 365
+  }
+ }
+}
