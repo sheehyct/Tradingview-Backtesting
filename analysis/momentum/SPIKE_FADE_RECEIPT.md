@@ -536,6 +536,72 @@ cannot say whether the fade has an edge: the history above rests on a few days.
   is the owner's to check against the Trading Rules first; two accounts can also end up long and
   short the same coin for a few minutes when one route filled and the other did not.
 
+## First trades, the exit question and a walk-forward what-if (TVB-51, 2026-12-20)
+
+Exploratory, no prereg. Two scripts, each with its rules written in its docstring: the exit rules
+after the first 32 trades had been read with that same list, the walk-forward rules before any of
+its outcomes were read.
+
+### The first 27 hours on the sandbox (both reports, 12:52 ET 2026-12-20)
+
+Coins spike together: the 33 market-order trades came from 5 moments (a moment = one 15-minute
+bar and side), so the count that matters is 5.
+
+- Scanner line by market order (near_market): 32 trades (22 buys, 10 sells), 18 in profit,
+  +0.143% a trade before fees ($0.72 on $500); buys +0.222%, sells -0.029%.
+- Scanner line by resting limit (the TVB-49 arm): 28 trades, 12 in profit, +0.004% ($0.02). On the
+  28 trades both routes took, the limit made $0.61 less: in the fast spikes the market order filled
+  2 to 6 seconds late, after price had run further through the line.
+- Four resting buys were refused at 14:00 UTC (`marketable-limit-confirmation-required`): price was
+  already through the line when the order was sent. The market route traded all four.
+- Far line: one touch (ETH buy), +$6.46 by market and +$6.36 by limit before fees.
+- The wick-fill account is $15.58 down after the sandbox's 0.03% a fill.
+
+### Best and worst point inside the hold (`spike_fade_exit_replay.py`)
+
+From the book the runners log on every change while a position is open; a buy valued at the bid, a
+sell at the ask. near_market, 32 trades: best point +0.465% on average at about 170 s, worst
+-0.707% at about 10 s, 0.322% given back between the best point and the timed exit (buys 0.253%,
+sells 0.472%). The worst point came before the best on 25 of 32. The best point reached +0.2% on
+23, +0.3% on 20, +0.5% on 12.
+
+Exit rules added to the timed exit (a rule's exit is a market order at the first logged price at or
+through its level). On these 32 trades none beat the 10-minute exit alone (+0.143%): a stop at
++0.2% once +0.3% is reached, +0.047%; a 0.15% trail from +0.3%, +0.106%; a target at +0.3%,
++0.086%; a stop-loss at -0.75%, -0.063%. On the 10 sells, one moment, every lock, trail or target
+from +0.3% read 0.00% to +0.09% against -0.029%. Five moments carry no weight either way; the
+report lists each rule's change moment by moment and is re-read at each close-out.
+
+### Walk-forward what-if on history (`spike_fade_walkforward.py`)
+
+The owner's question: would a rule that learns as alerts arrive have traded differently, with no
+future data leaking in. 34,985 replayed alerts (Binance 1m, 173 coins, June to mid-December), the
+sandbox's trade (fade at the line, out after 10 minutes), a 0.032% cost a trade, $500 a trade.
+Every method is frozen at 00:00 UTC and may learn only from alerts whose holds had closed before
+then; nothing was tuned; the first 45 days only teach. A test changes every outcome after a date
+and checks that no earlier decision moves. Scored on 26,323 alerts, 155 days.
+
+| Method | Traded | Avg a trade after cost | Total after cost | Against taking every alert (90% range, whole days resampled) |
+| - | - | - | - | - |
+| Every alert, 10-minute exit | 26,323 | +0.028% | +$3,745 | |
+| Trade a side only if it paid over the last 14 days | 16,479 | +0.026% | +$2,134 | -$1,611 (-$6,212 to +$3,531) |
+| Online straight-line model | 20,571 | +0.034% | +$3,511 | -$234 (-$3,027 to +$2,599) |
+| Tree model rebuilt weekly on all history | 19,300 | +0.071% | +$6,835 | +$3,090 (-$1,203 to +$7,895) |
+| Tree model rebuilt weekly on the last 45 days | 17,995 | +0.086% | +$7,702 | +$3,957 (-$254 to +$8,859) |
+| Pick the hold that has been working, per side | 19,957 | -0.007% | -$649 | -$4,394 (-$9,138 to +$214) |
+
+- The two tree models' forecasts sorted alerts they had not seen: lowest fifth of forecast -0.04%
+  and -0.09% before costs, highest fifth +0.23% and +0.24%, rising in between. The straight-line
+  model's did not. Every range against "every alert" includes zero.
+- The two plain "follow what has been working" rules (by side, by hold) did worse than not
+  adapting. The hold chooser moved from 15 minutes in July to 1 and 10 minutes by October and
+  stood aside on all shorts in October and December.
+- On the 34 MFP coins alone: every alert +$323, the tree models +$982 and +$956, ranges through
+  zero.
+- Not counted: fills (1m bars, a perfect fill at the line), the wider spread in fast moves, coins
+  that died. One period. No setting was searched; searching them now on these results would be
+  the overfit. Nothing here changes what the sandbox arms do.
+
 ## Not counted
 
 - Costs and fills are now counted for MyFundedPerps (the deployment check above), with an estimated
@@ -565,3 +631,5 @@ cannot say whether the fade has an edge: the history above rests on a few days.
     uv run python -m analysis.momentum.spike_fade_lines                             # TVB-50 line check: rolling against two fixed lines
     uv run python -m analysis.momentum.spike_fade_arms check                        # reads only; the three TVB-50 accounts and their lines
     uv run python -m analysis.momentum.spike_fade_arms_report                       # the TVB-50 pairs, touch by touch
+    uv run python -m analysis.momentum.spike_fade_exit_replay                       # TVB-51 best and worst point, exit rules on the logged book, drift by moment
+    uv run python -m analysis.momentum.spike_fade_walkforward --write               # TVB-51 walk-forward what-if on the replayed alerts

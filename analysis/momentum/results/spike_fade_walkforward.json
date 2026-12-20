@@ -1,0 +1,2397 @@
+{
+ "window": [
+  20650,
+  20804
+ ],
+ "methods": {
+  "ALWAYS": {
+   "alerts": 26323,
+   "traded": 26323,
+   "avg_before": 0.060453513519322065,
+   "avg_after": 0.028453513519322064,
+   "in_profit": 0.6176347680735479,
+   "total_before_usd": 7956.589181845573,
+   "total_after_usd": 3744.9091818455713,
+   "days": 155,
+   "days_traded": 155,
+   "days_up": 103,
+   "days_down": 52,
+   "worst_day_usd": -2451.7804884324287,
+   "best_day_usd": 1088.469571710447,
+   "shorts": 11953,
+   "buys": 14370,
+   "short_avg_before": -0.016712408012873086,
+   "buy_avg_before": 0.12464030962748687,
+   "by_month": {
+    "2026-07": [
+     2697,
+     1254.70664786126
+    ],
+    "2026-08": [
+     5587,
+     -240.55227141303882
+    ],
+    "2026-09": [
+     4691,
+     1077.42734369165
+    ],
+    "2026-10": [
+     5445,
+     -2149.6460706184453
+    ],
+    "2026-11": [
+     5377,
+     1522.0966804987777
+    ],
+    "2026-12": [
+     2526,
+     2280.8768518253673
+    ]
+   },
+   "sides_by_month": {
+    "2026-07": {
+     "alerts": 2697,
+     "shorts_traded": 1.0,
+     "buys_traded": 1.0
+    },
+    "2026-08": {
+     "alerts": 5587,
+     "shorts_traded": 1.0,
+     "buys_traded": 1.0
+    },
+    "2026-09": {
+     "alerts": 4691,
+     "shorts_traded": 1.0,
+     "buys_traded": 1.0
+    },
+    "2026-10": {
+     "alerts": 5445,
+     "shorts_traded": 1.0,
+     "buys_traded": 1.0
+    },
+    "2026-11": {
+     "alerts": 5377,
+     "shorts_traded": 1.0,
+     "buys_traded": 1.0
+    },
+    "2026-12": {
+     "alerts": 2526,
+     "shorts_traded": 1.0,
+     "buys_traded": 1.0
+    }
+   }
+  },
+  "FOLLOW": {
+   "alerts": 26323,
+   "traded": 16479,
+   "avg_before": 0.057901340615623076,
+   "avg_after": 0.025901340615623075,
+   "in_profit": 0.6104739365252746,
+   "total_before_usd": 4770.780960024263,
+   "total_after_usd": 2134.1409600242628,
+   "days": 155,
+   "days_traded": 123,
+   "days_up": 88,
+   "days_down": 35,
+   "worst_day_usd": -2538.167084431033,
+   "best_day_usd": 1012.7893497372881,
+   "shorts": 5885,
+   "buys": 10594,
+   "short_avg_before": -0.03426684250419672,
+   "buy_avg_before": 0.10910105343987637,
+   "by_month": {
+    "2026-07": [
+     2697,
+     1254.70664786126
+    ],
+    "2026-08": [
+     3648,
+     -2361.1788636426077
+    ],
+    "2026-09": [
+     2789,
+     1000.9729833282315
+    ],
+    "2026-10": [
+     1794,
+     -1220.3617716441868
+    ],
+    "2026-11": [
+     3642,
+     897.5478748194043
+    ],
+    "2026-12": [
+     1909,
+     2562.4540893021604
+    ]
+   },
+   "sides_by_month": {
+    "2026-07": {
+     "alerts": 2697,
+     "shorts_traded": 1.0,
+     "buys_traded": 1.0
+    },
+    "2026-08": {
+     "alerts": 5587,
+     "shorts_traded": 0.621042216358839,
+     "buys_traded": 0.6908023483365949
+    },
+    "2026-09": {
+     "alerts": 4691,
+     "shorts_traded": 0.3914515446466356,
+     "buys_traded": 0.8006872852233677
+    },
+    "2026-10": {
+     "alerts": 5445,
+     "shorts_traded": 0.03890274314214464,
+     "buys_traded": 0.49883720930232556
+    },
+    "2026-11": {
+     "alerts": 5377,
+     "shorts_traded": 0.5300902708124373,
+     "buys_traded": 0.7641146911025717
+    },
+    "2026-12": {
+     "alerts": 2526,
+     "shorts_traded": 0.48754152823920266,
+     "buys_traded": 1.0
+    }
+   },
+   "vs_always_usd": [
+    -1610.76822182131,
+    -6211.719839786341,
+    3530.625698773995
+   ]
+  },
+  "ONLINE": {
+   "alerts": 26323,
+   "traded": 20571,
+   "avg_before": 0.06613449635193207,
+   "avg_after": 0.03413449635193207,
+   "in_profit": 0.6160128336007,
+   "total_before_usd": 6802.263622277973,
+   "total_after_usd": 3510.903622277971,
+   "days": 155,
+   "days_traded": 155,
+   "days_up": 110,
+   "days_down": 45,
+   "worst_day_usd": -2451.7804884324287,
+   "best_day_usd": 1075.1967516866216,
+   "shorts": 8675,
+   "buys": 11896,
+   "short_avg_before": -0.0005643533620385075,
+   "buy_avg_before": 0.11477374662670466,
+   "by_month": {
+    "2026-07": [
+     2347,
+     1147.3037237886585
+    ],
+    "2026-08": [
+     4543,
+     -1235.7698505920955
+    ],
+    "2026-09": [
+     3865,
+     446.9178021892774
+    ],
+    "2026-10": [
+     3941,
+     -891.5316390628711
+    ],
+    "2026-11": [
+     3835,
+     1709.655522360916
+    ],
+    "2026-12": [
+     2040,
+     2334.3280635940855
+    ]
+   },
+   "sides_by_month": {
+    "2026-07": {
+     "alerts": 2697,
+     "shorts_traded": 0.8745387453874539,
+     "buys_traded": 0.8658718330849479
+    },
+    "2026-08": {
+     "alerts": 5587,
+     "shorts_traded": 0.7819920844327177,
+     "buys_traded": 0.8500978473581213
+    },
+    "2026-09": {
+     "alerts": 4691,
+     "shorts_traded": 0.7346593313584426,
+     "buys_traded": 0.9145189003436426
+    },
+    "2026-10": {
+     "alerts": 5445,
+     "shorts_traded": 0.6773067331670823,
+     "buys_traded": 0.7508720930232559
+    },
+    "2026-11": {
+     "alerts": 5377,
+     "shorts_traded": 0.5762286860581746,
+     "buys_traded": 0.7939698492462312
+    },
+    "2026-12": {
+     "alerts": 2526,
+     "shorts_traded": 0.7275747508305648,
+     "buys_traded": 0.8804841149773072
+    }
+   },
+   "fifths": [
+    [
+     -0.18550485746476497,
+     0.05141883153336311,
+     5265
+    ],
+    [
+     0.10001392390964482,
+     0.029412526836705283,
+     5264
+    ],
+    [
+     0.2478087538526631,
+     0.05353594385435629,
+     5265
+    ],
+    [
+     0.41012079337086077,
+     0.016649273924576328,
+     5264
+    ],
+    [
+     0.9096376611372936,
+     0.15123677583008271,
+     5265
+    ]
+   ],
+   "weights": {
+    "2026-06": {
+     "side is up": 0.05386739174142812,
+     "line distance %": 0.15650240624331385,
+     "normal 15m range %": 0.15560762911466575,
+     "minutes into the bar": -0.1494513384385537,
+     "coins already alerting this bar": -0.014544227842249933,
+     "alerts last hour, same way": 0.024679075786191856,
+     "alerts last hour, other way": -0.017102827212265602,
+     "same coin alerted last bar": 0.06887165324390274,
+     "funding with the spike": -0.025593292724618973,
+     "liquidity rank": -0.075730468506287,
+     "weekend": -0.02919772155197988,
+     "US-open hour": -0.24549255501082073,
+     "hour (sin)": 0.029800621961394828,
+     "hour (cos)": 0.020705625290485592,
+     "opened beyond the line": 0.0008007325673841039,
+     "floor set the line": 0.017300056383970593,
+     "line into the prior day extreme": -0.02042719504673015,
+     "line under the prior day extreme": -0.01562401884479936,
+     "line through the prior day extreme": 0.02370484232502843,
+     "line into the prior week extreme": 0.011342985836606782,
+     "line under the prior week extreme": -0.012026596727819899,
+     "line through the prior week extreme": 0.007774587304868591,
+     "line into the prior month extreme": -0.00570327228386379,
+     "line under the prior month extreme": 0.03003966975751835,
+     "line through the prior month extreme": -0.026063874024057878
+    },
+    "2026-07": {
+     "side is up": 0.005846552828221454,
+     "line distance %": 0.13225996848228527,
+     "normal 15m range %": 0.13137671171432716,
+     "minutes into the bar": -0.05944715286510273,
+     "coins already alerting this bar": 0.02141034353832333,
+     "alerts last hour, same way": -0.005431761352127405,
+     "alerts last hour, other way": -0.09442184875562541,
+     "same coin alerted last bar": 0.03381083692929053,
+     "funding with the spike": 0.019546217981845162,
+     "liquidity rank": 0.04256512885508035,
+     "weekend": -0.002826227578235539,
+     "US-open hour": -0.02780869961887951,
+     "hour (sin)": 0.03535154649922487,
+     "hour (cos)": -0.06191489999301676,
+     "opened beyond the line": -0.026284039472077622,
+     "floor set the line": 0.011820306874932894,
+     "line into the prior day extreme": -0.002886860160857156,
+     "line under the prior day extreme": 0.01826039572907771,
+     "line through the prior day extreme": -0.024412490289027457,
+     "line into the prior week extreme": -0.03770499361875834,
+     "line under the prior week extreme": -0.006304624735643073,
+     "line through the prior week extreme": 0.023287918679578058,
+     "line into the prior month extreme": -0.0059656864347768955,
+     "line under the prior month extreme": 0.00787309741474236,
+     "line through the prior month extreme": -0.0037472247901757265
+    },
+    "2026-08": {
+     "side is up": -0.028082783697854174,
+     "line distance %": 0.04668966404017521,
+     "normal 15m range %": 0.046296225070477016,
+     "minutes into the bar": -0.10595176892194456,
+     "coins already alerting this bar": -0.0487312628313939,
+     "alerts last hour, same way": -0.0768848749637152,
+     "alerts last hour, other way": -0.09607525303447242,
+     "same coin alerted last bar": 0.07097716768699149,
+     "funding with the spike": 0.018520912808961086,
+     "liquidity rank": -0.010803186655255653,
+     "weekend": -0.10773585563496418,
+     "US-open hour": -0.014227692150065592,
+     "hour (sin)": -0.09616314291192195,
+     "hour (cos)": -0.13105105829807312,
+     "opened beyond the line": 0.007515488529767934,
+     "floor set the line": -0.006029999993286115,
+     "line into the prior day extreme": -0.0028366944994936538,
+     "line under the prior day extreme": 0.030332445994602636,
+     "line through the prior day extreme": -0.03679829277627575,
+     "line into the prior week extreme": -0.0032172453813762536,
+     "line under the prior week extreme": 0.014803654165604361,
+     "line through the prior week extreme": -0.014603585973774157,
+     "line into the prior month extreme": 0.010615589877608578,
+     "line under the prior month extreme": -0.026784227293263737,
+     "line through the prior month extreme": 0.02747500449802761
+    },
+    "2026-09": {
+     "side is up": -0.005656195503572772,
+     "line distance %": 0.10517736024624637,
+     "normal 15m range %": 0.10495816947283686,
+     "minutes into the bar": -0.015739749815141875,
+     "coins already alerting this bar": -0.04779288944939846,
+     "alerts last hour, same way": 0.11974752425072488,
+     "alerts last hour, other way": 0.10212717603010654,
+     "same coin alerted last bar": 0.09188671397746558,
+     "funding with the spike": -0.0254799399283666,
+     "liquidity rank": 0.045494906754792404,
+     "weekend": -0.019328772532252746,
+     "US-open hour": -0.1366022701599608,
+     "hour (sin)": 0.004368411154015367,
+     "hour (cos)": 0.04758196480549948,
+     "opened beyond the line": -0.029846961530660514,
+     "floor set the line": -0.022608044141412327,
+     "line into the prior day extreme": -0.062225577990455534,
+     "line under the prior day extreme": 0.04538925024836909,
+     "line through the prior day extreme": -0.011098795555096592,
+     "line into the prior week extreme": -0.012928183262043839,
+     "line under the prior week extreme": -0.0008825230438348928,
+     "line through the prior week extreme": 0.009199378139488767,
+     "line into the prior month extreme": -0.026356537139462167,
+     "line under the prior month extreme": 0.011871988265767477,
+     "line through the prior month extreme": 0.0034015832913732273
+    },
+    "2026-10": {
+     "side is up": 0.017560671643558824,
+     "line distance %": 0.11615013950639486,
+     "normal 15m range %": 0.1151308816708149,
+     "minutes into the bar": -0.2292484587295106,
+     "coins already alerting this bar": -0.0537225262561918,
+     "alerts last hour, same way": 0.14601102269896546,
+     "alerts last hour, other way": -0.06934753218279245,
+     "same coin alerted last bar": 0.22312014218587145,
+     "funding with the spike": 0.040445144128041184,
+     "liquidity rank": 0.0372207053783141,
+     "weekend": 0.05654548374158331,
+     "US-open hour": -0.03521940795935241,
+     "hour (sin)": 0.056622739700351025,
+     "hour (cos)": -0.03169620701811774,
+     "opened beyond the line": -0.02300542645568321,
+     "floor set the line": 0.013201738750991924,
+     "line into the prior day extreme": 0.002153924051513617,
+     "line under the prior day extreme": 0.03574135168123145,
+     "line through the prior day extreme": -0.0458540861941739,
+     "line into the prior week extreme": -0.08812149343925366,
+     "line under the prior week extreme": 0.006234709035157434,
+     "line through the prior week extreme": 0.03782603817900498,
+     "line into the prior month extreme": 0.05380908403729408,
+     "line under the prior month extreme": 0.01157998905490432,
+     "line through the prior month extreme": -0.007645000902777136
+    },
+    "2026-11": {
+     "side is up": -0.017645818045160126,
+     "line distance %": 0.15614477631088108,
+     "normal 15m range %": 0.15447505884688564,
+     "minutes into the bar": -0.11020784110825003,
+     "coins already alerting this bar": -0.11167876784013293,
+     "alerts last hour, same way": 0.14536674452176984,
+     "alerts last hour, other way": -0.010450159000508953,
+     "same coin alerted last bar": 0.04339386897570264,
+     "funding with the spike": 0.052184062359847315,
+     "liquidity rank": 0.04210631986576868,
+     "weekend": 0.08774935139692201,
+     "US-open hour": -0.15220601608648252,
+     "hour (sin)": 0.15532408772873224,
+     "hour (cos)": 0.07858277429209634,
+     "opened beyond the line": -0.02456725425355811,
+     "floor set the line": 0.018899855247737796,
+     "line into the prior day extreme": -0.03793786953434333,
+     "line under the prior day extreme": -0.0055131535648262,
+     "line through the prior day extreme": 0.024333493418477653,
+     "line into the prior week extreme": 0.018522639529484013,
+     "line under the prior week extreme": -0.02515647433381978,
+     "line through the prior week extreme": 0.020152304882758872,
+     "line into the prior month extreme": 0.01051782525772646,
+     "line under the prior month extreme": -0.026249033060510022,
+     "line through the prior month extreme": 0.046421652189848346
+    },
+    "2026-12": {
+     "side is up": -0.0776576507854939,
+     "line distance %": 0.11891405840894197,
+     "normal 15m range %": 0.11731590239256202,
+     "minutes into the bar": -0.036933325335307285,
+     "coins already alerting this bar": -0.1917297590814378,
+     "alerts last hour, same way": 0.16478040940104483,
+     "alerts last hour, other way": -0.062354094610029234,
+     "same coin alerted last bar": 0.2593308456341283,
+     "funding with the spike": 0.04227914393388376,
+     "liquidity rank": 0.00825753097857393,
+     "weekend": -0.027953945767231092,
+     "US-open hour": -0.1157022647341493,
+     "hour (sin)": 0.04746885700413983,
+     "hour (cos)": -0.023542302540538126,
+     "opened beyond the line": -0.007526792699397075,
+     "floor set the line": 0.008101377675345594,
+     "line into the prior day extreme": -0.03530724582700169,
+     "line under the prior day extreme": -0.00873425312778595,
+     "line through the prior day extreme": 0.026014135378247264,
+     "line into the prior week extreme": 0.001729411595650885,
+     "line under the prior week extreme": -0.0008429193596538508,
+     "line through the prior week extreme": 0.002409840256841281,
+     "line into the prior month extreme": 0.0050750511633067255,
+     "line under the prior month extreme": -0.04500056879125602,
+     "line through the prior month extreme": 0.0680611194570955
+    }
+   },
+   "vs_always_usd": [
+    -234.0055595675999,
+    -3026.6506182040507,
+    2599.168371302974
+   ]
+  },
+  "RETRAIN": {
+   "alerts": 26323,
+   "traded": 19300,
+   "avg_before": 0.10283229201643934,
+   "avg_after": 0.07083229201643934,
+   "in_profit": 0.6305699481865285,
+   "total_before_usd": 9923.316179586398,
+   "total_after_usd": 6835.316179586396,
+   "days": 155,
+   "days_traded": 155,
+   "days_up": 107,
+   "days_down": 48,
+   "worst_day_usd": -2338.6331175237983,
+   "best_day_usd": 958.8391928603735,
+   "shorts": 8964,
+   "buys": 10336,
+   "short_avg_before": 0.031182857662742182,
+   "buy_avg_before": 0.16497098489052422,
+   "by_month": {
+    "2026-07": [
+     2074,
+     896.4441105258664
+    ],
+    "2026-08": [
+     4481,
+     -301.9566003408844
+    ],
+    "2026-09": [
+     3792,
+     1086.5846600771697
+    ],
+    "2026-10": [
+     4182,
+     242.53279902313835
+    ],
+    "2026-11": [
+     2858,
+     3377.0045091177944
+    ],
+    "2026-12": [
+     1913,
+     1534.7067011833115
+    ]
+   },
+   "sides_by_month": {
+    "2026-07": {
+     "alerts": 2697,
+     "shorts_traded": 0.8214022140221402,
+     "buys_traded": 0.7160953800298062
+    },
+    "2026-08": {
+     "alerts": 5587,
+     "shorts_traded": 0.8054089709762533,
+     "buys_traded": 0.7980430528375734
+    },
+    "2026-09": {
+     "alerts": 4691,
+     "shorts_traded": 0.8154887854422345,
+     "buys_traded": 0.8011168384879725
+    },
+    "2026-10": {
+     "alerts": 5445,
+     "shorts_traded": 0.7206982543640897,
+     "buys_traded": 0.795639534883721
+    },
+    "2026-11": {
+     "alerts": 5377,
+     "shorts_traded": 0.6078234704112337,
+     "buys_traded": 0.486550399054094
+    },
+    "2026-12": {
+     "alerts": 2526,
+     "shorts_traded": 0.6852159468438538,
+     "buys_traded": 0.8229954614220878
+    }
+   },
+   "fifths": [
+    [
+     -0.20149650247405324,
+     -0.039294522565758695,
+     5265
+    ],
+    [
+     0.04969369248462618,
+     -0.01028793110360691,
+     5264
+    ],
+    [
+     0.15604934824607888,
+     0.040637128156325954,
+     5265
+    ],
+    [
+     0.27009120358462285,
+     0.08247262540038215,
+     5264
+    ],
+    [
+     0.6374235784277948,
+     0.22873101370494836,
+     5265
+    ]
+   ],
+   "used": {
+    "2026-07-16": {
+     "side is up": 0.027172962222640533,
+     "line distance %": 0.09889817725415892,
+     "normal 15m range %": 0.09588479278665633,
+     "minutes into the bar": 0.059224570873346996,
+     "coins already alerting this bar": 0.09642974630103228,
+     "alerts last hour, same way": 0.09694791986208542,
+     "alerts last hour, other way": 0.08673764921101658,
+     "same coin alerted last bar": 0.0051158466093176634,
+     "funding with the spike": 0.02842050853528238,
+     "liquidity rank": 0.02921105033072445,
+     "weekend": 0.017119730744709082,
+     "US-open hour": 0.07645821403365986,
+     "hour (sin)": 0.04453589061833895,
+     "hour (cos)": 0.05582806765309747,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0002618207344381158,
+     "line under the prior day extreme": 0.023091580865181677,
+     "line through the prior day extreme": 0.02754180442276742,
+     "line into the prior week extreme": 0.0004099211436438752,
+     "line under the prior week extreme": 0.026381179168411567,
+     "line through the prior week extreme": 0.030258925142670832,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.052410012035654104,
+     "line through the prior month extreme": 0.021659629451165487
+    },
+    "2026-07-23": {
+     "side is up": 0.023431360684926312,
+     "line distance %": 0.12293196831983307,
+     "normal 15m range %": 0.07122986247345987,
+     "minutes into the bar": 0.06480028937809297,
+     "coins already alerting this bar": 0.11312692155789421,
+     "alerts last hour, same way": 0.09582772507581667,
+     "alerts last hour, other way": 0.06849371753372197,
+     "same coin alerted last bar": 0.003567595753875123,
+     "funding with the spike": 0.03099065578731315,
+     "liquidity rank": 0.030725306518919887,
+     "weekend": 0.017868049387438755,
+     "US-open hour": 0.07369832119069554,
+     "hour (sin)": 0.05351603094127435,
+     "hour (cos)": 0.055384525479065805,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0,
+     "line under the prior day extreme": 0.01866040551027436,
+     "line through the prior day extreme": 0.033842763440644644,
+     "line into the prior week extreme": 0.0009920388894932171,
+     "line under the prior week extreme": 0.019719882321572912,
+     "line through the prior week extreme": 0.030058379592959,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.03906970445719918,
+     "line through the prior month extreme": 0.032064495705528995
+    },
+    "2026-07-30": {
+     "side is up": 0.022377166513544617,
+     "line distance %": 0.10562169729022423,
+     "normal 15m range %": 0.08042717799825597,
+     "minutes into the bar": 0.0765542859734635,
+     "coins already alerting this bar": 0.1060504551884997,
+     "alerts last hour, same way": 0.10516084660652718,
+     "alerts last hour, other way": 0.0972839092401517,
+     "same coin alerted last bar": 0.0023046300878041613,
+     "funding with the spike": 0.028632107131835473,
+     "liquidity rank": 0.028039921929716112,
+     "weekend": 0.014893858151463227,
+     "US-open hour": 0.07497860180353239,
+     "hour (sin)": 0.04495997355689375,
+     "hour (cos)": 0.05750578134527414,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.00035764433347140333,
+     "line under the prior day extreme": 0.02395425137643057,
+     "line through the prior day extreme": 0.02910144216154689,
+     "line into the prior week extreme": 0.0011532559479511897,
+     "line under the prior week extreme": 0.012959184836317268,
+     "line through the prior week extreme": 0.021193468974104023,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.037655422141548336,
+     "line through the prior month extreme": 0.028834917411444175
+    },
+    "2026-08-06": {
+     "side is up": 0.023033474392618353,
+     "line distance %": 0.09224210978859607,
+     "normal 15m range %": 0.09390480696038092,
+     "minutes into the bar": 0.07190723208389736,
+     "coins already alerting this bar": 0.09906453509562897,
+     "alerts last hour, same way": 0.13808178728387444,
+     "alerts last hour, other way": 0.10002180951201199,
+     "same coin alerted last bar": 0.002825797191411393,
+     "funding with the spike": 0.02909211292905907,
+     "liquidity rank": 0.029035849674693862,
+     "weekend": 0.018005523477813767,
+     "US-open hour": 0.06233675507744372,
+     "hour (sin)": 0.05085151355235363,
+     "hour (cos)": 0.04978470375567899,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.00024458679360168527,
+     "line under the prior day extreme": 0.028067214297214246,
+     "line through the prior day extreme": 0.022731665382250476,
+     "line into the prior week extreme": 0.000999168769306943,
+     "line under the prior week extreme": 0.01223693537364909,
+     "line through the prior week extreme": 0.021430523574472116,
+     "line into the prior month extreme": 4.390579649830825e-05,
+     "line under the prior month extreme": 0.029811616281210887,
+     "line through the prior month extreme": 0.02424637295633371
+    },
+    "2026-08-13": {
+     "side is up": 0.02316766183151899,
+     "line distance %": 0.08515452436132094,
+     "normal 15m range %": 0.09855751069317635,
+     "minutes into the bar": 0.07386211375354275,
+     "coins already alerting this bar": 0.0958091685098794,
+     "alerts last hour, same way": 0.1378618352426563,
+     "alerts last hour, other way": 0.11393857324375709,
+     "same coin alerted last bar": 0.003549841270837794,
+     "funding with the spike": 0.02964667832415446,
+     "liquidity rank": 0.028761427081954956,
+     "weekend": 0.016089343003428794,
+     "US-open hour": 0.05799927297246864,
+     "hour (sin)": 0.04918426240630601,
+     "hour (cos)": 0.047883091919162124,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0004463307923668224,
+     "line under the prior day extreme": 0.029400706327274647,
+     "line through the prior day extreme": 0.023118181917564817,
+     "line into the prior week extreme": 0.0013612786940697726,
+     "line under the prior week extreme": 0.014551219148377613,
+     "line through the prior week extreme": 0.01570919062966997,
+     "line into the prior month extreme": 0.00023643094450326996,
+     "line under the prior month extreme": 0.03198499071175136,
+     "line through the prior month extreme": 0.02172636622025716
+    },
+    "2026-08-20": {
+     "side is up": 0.03716116422477288,
+     "line distance %": 0.07827989338990123,
+     "normal 15m range %": 0.10198716001090999,
+     "minutes into the bar": 0.07490718854917743,
+     "coins already alerting this bar": 0.09465783883522427,
+     "alerts last hour, same way": 0.12529761210287838,
+     "alerts last hour, other way": 0.1148847636416883,
+     "same coin alerted last bar": 0.007493145037122679,
+     "funding with the spike": 0.02617525831070206,
+     "liquidity rank": 0.026710751323352457,
+     "weekend": 0.016252686197318802,
+     "US-open hour": 0.04672632772677575,
+     "hour (sin)": 0.05601654450678004,
+     "hour (cos)": 0.0551659224536034,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.00047619012217961775,
+     "line under the prior day extreme": 0.02979903019044584,
+     "line through the prior day extreme": 0.025552533960340424,
+     "line into the prior week extreme": 0.0009803137264082404,
+     "line under the prior week extreme": 0.020959444595427475,
+     "line through the prior week extreme": 0.014036238601998612,
+     "line into the prior month extreme": 0.0007168119921043981,
+     "line under the prior month extreme": 0.022423180909920952,
+     "line through the prior month extreme": 0.023339999590966772
+    },
+    "2026-08-27": {
+     "side is up": 0.024670179556888296,
+     "line distance %": 0.09728469342330176,
+     "normal 15m range %": 0.07677355849451338,
+     "minutes into the bar": 0.0694718283673297,
+     "coins already alerting this bar": 0.09512800026627592,
+     "alerts last hour, same way": 0.10863272512235263,
+     "alerts last hour, other way": 0.18869980118487073,
+     "same coin alerted last bar": 0.0041769014290737,
+     "funding with the spike": 0.025244963111103604,
+     "liquidity rank": 0.017426781542308242,
+     "weekend": 0.010812883356817649,
+     "US-open hour": 0.04422365652620038,
+     "hour (sin)": 0.10861521006436772,
+     "hour (cos)": 0.054820514288410074,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.00013229372749243347,
+     "line under the prior day extreme": 0.011803963475228545,
+     "line through the prior day extreme": 0.012650986594704584,
+     "line into the prior week extreme": 0.0006903065479440272,
+     "line under the prior week extreme": 0.008166665994970321,
+     "line through the prior week extreme": 0.018256936506094678,
+     "line into the prior month extreme": 0.00035419288978803554,
+     "line under the prior month extreme": 0.0176236153071951,
+     "line through the prior month extreme": 0.004339342222768493
+    },
+    "2026-09-03": {
+     "side is up": 0.029862905360233536,
+     "line distance %": 0.1039904266743267,
+     "normal 15m range %": 0.06996006277892612,
+     "minutes into the bar": 0.07290771596373005,
+     "coins already alerting this bar": 0.08718806906735442,
+     "alerts last hour, same way": 0.12123690896042989,
+     "alerts last hour, other way": 0.15720178483243039,
+     "same coin alerted last bar": 0.005757030086332554,
+     "funding with the spike": 0.02523037521864422,
+     "liquidity rank": 0.019628903376501243,
+     "weekend": 0.013087153095096997,
+     "US-open hour": 0.041693384331798165,
+     "hour (sin)": 0.11264618078726941,
+     "hour (cos)": 0.05991211184145342,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.00028170851615174573,
+     "line under the prior day extreme": 0.01670460302269647,
+     "line through the prior day extreme": 0.011714917262309723,
+     "line into the prior week extreme": 0.0005289706787821879,
+     "line under the prior week extreme": 0.011466316365857251,
+     "line through the prior week extreme": 0.015302191101080515,
+     "line into the prior month extreme": 0.0003228332437376525,
+     "line under the prior month extreme": 0.009208378954889804,
+     "line through the prior month extreme": 0.014167068479967527
+    },
+    "2026-09-10": {
+     "side is up": 0.039086051069177064,
+     "line distance %": 0.1105225467020939,
+     "normal 15m range %": 0.0709387693309479,
+     "minutes into the bar": 0.04760817465919465,
+     "coins already alerting this bar": 0.09042437884929215,
+     "alerts last hour, same way": 0.11357575614637823,
+     "alerts last hour, other way": 0.16475054739618022,
+     "same coin alerted last bar": 0.00975533572681465,
+     "funding with the spike": 0.019570738597784014,
+     "liquidity rank": 0.01728211440338632,
+     "weekend": 0.011106341282304756,
+     "US-open hour": 0.04251361997595704,
+     "hour (sin)": 0.12399939897448722,
+     "hour (cos)": 0.05265417974556243,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0003222250307425695,
+     "line under the prior day extreme": 0.020495623224940716,
+     "line through the prior day extreme": 0.010210365140214565,
+     "line into the prior week extreme": 0.00045033698896960095,
+     "line under the prior week extreme": 0.0130232192603753,
+     "line through the prior week extreme": 0.01143473371490471,
+     "line into the prior month extreme": 0.000323499198897517,
+     "line under the prior month extreme": 0.016412182472304533,
+     "line through the prior month extreme": 0.013539862109089938
+    },
+    "2026-09-17": {
+     "side is up": 0.024030339085391834,
+     "line distance %": 0.09752822840065337,
+     "normal 15m range %": 0.07465125978056365,
+     "minutes into the bar": 0.05642123900735703,
+     "coins already alerting this bar": 0.0975500761944667,
+     "alerts last hour, same way": 0.12190885090543709,
+     "alerts last hour, other way": 0.16243798827784997,
+     "same coin alerted last bar": 0.006734366650099174,
+     "funding with the spike": 0.019103558700886633,
+     "liquidity rank": 0.017452309871734843,
+     "weekend": 0.01625710770024078,
+     "US-open hour": 0.03771334793524941,
+     "hour (sin)": 0.1253581200090703,
+     "hour (cos)": 0.05656916054804276,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0005096080249973284,
+     "line under the prior day extreme": 0.016671804347113548,
+     "line through the prior day extreme": 0.006603308866852851,
+     "line into the prior week extreme": 0.0009768766740318171,
+     "line under the prior week extreme": 0.009626419745642236,
+     "line through the prior week extreme": 0.01736233007577759,
+     "line into the prior month extreme": 0.0005671596832918886,
+     "line under the prior month extreme": 0.015791529268761536,
+     "line through the prior month extreme": 0.018175010246487662
+    },
+    "2026-09-24": {
+     "side is up": 0.027899984204027953,
+     "line distance %": 0.09527310115138829,
+     "normal 15m range %": 0.07982866326991893,
+     "minutes into the bar": 0.0678953332493026,
+     "coins already alerting this bar": 0.08886300930610203,
+     "alerts last hour, same way": 0.12517034429941637,
+     "alerts last hour, other way": 0.13489370627954958,
+     "same coin alerted last bar": 0.006462162743961065,
+     "funding with the spike": 0.0245013176290991,
+     "liquidity rank": 0.019568505563491163,
+     "weekend": 0.011591930112242903,
+     "US-open hour": 0.045146931921401914,
+     "hour (sin)": 0.13385394679073015,
+     "hour (cos)": 0.04965346556434183,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0002741885020588324,
+     "line under the prior day extreme": 0.01838988623828463,
+     "line through the prior day extreme": 0.009428108866754575,
+     "line into the prior week extreme": 0.00098803133070912,
+     "line under the prior week extreme": 0.00947176176089982,
+     "line through the prior week extreme": 0.013770493174533518,
+     "line into the prior month extreme": 0.00028206026094101353,
+     "line under the prior month extreme": 0.016272235818305333,
+     "line through the prior month extreme": 0.020520831962539298
+    },
+    "2026-10-01": {
+     "side is up": 0.021048320037776888,
+     "line distance %": 0.1027857081823487,
+     "normal 15m range %": 0.0732477113541608,
+     "minutes into the bar": 0.0577559300752929,
+     "coins already alerting this bar": 0.10072781150134864,
+     "alerts last hour, same way": 0.1210577045277339,
+     "alerts last hour, other way": 0.15768721732649935,
+     "same coin alerted last bar": 0.007142928126085759,
+     "funding with the spike": 0.025640928547622604,
+     "liquidity rank": 0.022428027284068723,
+     "weekend": 0.012300664852356187,
+     "US-open hour": 0.03158733387670115,
+     "hour (sin)": 0.13673913622043077,
+     "hour (cos)": 0.04877399272380353,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.00042352079828536374,
+     "line under the prior day extreme": 0.013735408547001452,
+     "line through the prior day extreme": 0.009926744806597197,
+     "line into the prior week extreme": 0.001416113463767288,
+     "line under the prior week extreme": 0.007926367433711525,
+     "line through the prior week extreme": 0.01485538526515939,
+     "line into the prior month extreme": 0.00043660833156017065,
+     "line under the prior month extreme": 0.008097806960050741,
+     "line through the prior month extreme": 0.02425862975763697
+    },
+    "2026-10-08": {
+     "side is up": 0.028261247357894675,
+     "line distance %": 0.07609363714669622,
+     "normal 15m range %": 0.07128211915059074,
+     "minutes into the bar": 0.07615523613327936,
+     "coins already alerting this bar": 0.12564152138540793,
+     "alerts last hour, same way": 0.12392298421208633,
+     "alerts last hour, other way": 0.14546283408789823,
+     "same coin alerted last bar": 0.007168811536308647,
+     "funding with the spike": 0.02422412162566479,
+     "liquidity rank": 0.016365635613746935,
+     "weekend": 0.011421020958909633,
+     "US-open hour": 0.0321683400893649,
+     "hour (sin)": 0.1348882312478262,
+     "hour (cos)": 0.059071820089921394,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0013317698658576016,
+     "line under the prior day extreme": 0.012801161773716242,
+     "line through the prior day extreme": 0.007392909327077394,
+     "line into the prior week extreme": 0.0007451019542988965,
+     "line under the prior week extreme": 0.01001239412891971,
+     "line through the prior week extreme": 0.00970578466156711,
+     "line into the prior month extreme": 0.00026280258666644407,
+     "line under the prior month extreme": 0.007906982847093201,
+     "line through the prior month extreme": 0.017713532219207424
+    },
+    "2026-10-15": {
+     "side is up": 0.029600024165798985,
+     "line distance %": 0.07743253759946235,
+     "normal 15m range %": 0.06550062057365443,
+     "minutes into the bar": 0.07666071802801493,
+     "coins already alerting this bar": 0.1237589627029853,
+     "alerts last hour, same way": 0.10368128526212725,
+     "alerts last hour, other way": 0.15989467962610623,
+     "same coin alerted last bar": 0.005294916725002346,
+     "funding with the spike": 0.024835904030321553,
+     "liquidity rank": 0.016421364930964782,
+     "weekend": 0.012186611106611402,
+     "US-open hour": 0.028365301771337482,
+     "hour (sin)": 0.13931729847212457,
+     "hour (cos)": 0.06451418745312153,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0011816211849894637,
+     "line under the prior day extreme": 0.008612317328889549,
+     "line through the prior day extreme": 0.007949936283137423,
+     "line into the prior week extreme": 0.0009236333620163503,
+     "line under the prior week extreme": 0.01600351219130093,
+     "line through the prior week extreme": 0.0145309822696878,
+     "line into the prior month extreme": 0.00023771482721934644,
+     "line under the prior month extreme": 0.009865542805834423,
+     "line through the prior month extreme": 0.013230327299291602
+    },
+    "2026-10-22": {
+     "side is up": 0.035869601155498,
+     "line distance %": 0.07400454812139887,
+     "normal 15m range %": 0.05805725341959835,
+     "minutes into the bar": 0.06754923348352265,
+     "coins already alerting this bar": 0.12278936809962376,
+     "alerts last hour, same way": 0.11987544282084402,
+     "alerts last hour, other way": 0.16329595146880047,
+     "same coin alerted last bar": 0.004601753029603927,
+     "funding with the spike": 0.021821694741339458,
+     "liquidity rank": 0.023288291176986657,
+     "weekend": 0.014033885819812181,
+     "US-open hour": 0.031787424092309224,
+     "hour (sin)": 0.1262546920272269,
+     "hour (cos)": 0.06708036480419163,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.00037067001322333787,
+     "line under the prior day extreme": 0.00866501350355845,
+     "line through the prior day extreme": 0.007318655754373265,
+     "line into the prior week extreme": 0.0007888419629907907,
+     "line under the prior week extreme": 0.01916967592992759,
+     "line through the prior week extreme": 0.011428654122734529,
+     "line into the prior month extreme": 0.00040135648620459434,
+     "line under the prior month extreme": 0.00569335906726272,
+     "line through the prior month extreme": 0.015854268898968644
+    },
+    "2026-10-29": {
+     "side is up": 0.02618567005084706,
+     "line distance %": 0.06569162301503297,
+     "normal 15m range %": 0.06923435657173874,
+     "minutes into the bar": 0.08737866717636426,
+     "coins already alerting this bar": 0.11444795269903536,
+     "alerts last hour, same way": 0.12120759650947886,
+     "alerts last hour, other way": 0.15273335581404368,
+     "same coin alerted last bar": 0.005039491839445493,
+     "funding with the spike": 0.026924096792240153,
+     "liquidity rank": 0.023977051732562774,
+     "weekend": 0.011774203983225002,
+     "US-open hour": 0.02785776159918689,
+     "hour (sin)": 0.12970070307702414,
+     "hour (cos)": 0.06939651800764313,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0007809410465009744,
+     "line under the prior day extreme": 0.010676914075847404,
+     "line through the prior day extreme": 0.007056766836303557,
+     "line into the prior week extreme": 0.00033158042273366176,
+     "line under the prior week extreme": 0.015053623515360598,
+     "line through the prior week extreme": 0.012619937309165946,
+     "line into the prior month extreme": 0.00024141547721755573,
+     "line under the prior month extreme": 0.007107225141829813,
+     "line through the prior month extreme": 0.014582547307171996
+    },
+    "2026-11-05": {
+     "side is up": 0.021985556676858965,
+     "line distance %": 0.06950692791040064,
+     "normal 15m range %": 0.04826495797075615,
+     "minutes into the bar": 0.11661287404759638,
+     "coins already alerting this bar": 0.11128711617303019,
+     "alerts last hour, same way": 0.1520681801054888,
+     "alerts last hour, other way": 0.14208940602809067,
+     "same coin alerted last bar": 0.006889847170464345,
+     "funding with the spike": 0.02251254128688994,
+     "liquidity rank": 0.019793628896080287,
+     "weekend": 0.012122862943006648,
+     "US-open hour": 0.02732927924211196,
+     "hour (sin)": 0.12079827457080176,
+     "hour (cos)": 0.06568389282674741,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0006749458726794766,
+     "line under the prior day extreme": 0.005875068042189728,
+     "line through the prior day extreme": 0.0081149283169792,
+     "line into the prior week extreme": 0.0006416323409663343,
+     "line under the prior week extreme": 0.018532233919453227,
+     "line through the prior week extreme": 0.010237758588117362,
+     "line into the prior month extreme": 0.00014299093617523768,
+     "line under the prior month extreme": 0.004813584718975296,
+     "line through the prior month extreme": 0.014021511416139982
+    },
+    "2026-11-12": {
+     "side is up": 0.01845697061562574,
+     "line distance %": 0.07122573656259779,
+     "normal 15m range %": 0.04560902520354025,
+     "minutes into the bar": 0.1049872735496348,
+     "coins already alerting this bar": 0.12282924245632965,
+     "alerts last hour, same way": 0.1454994772669784,
+     "alerts last hour, other way": 0.14808832395081775,
+     "same coin alerted last bar": 0.006874460329042313,
+     "funding with the spike": 0.020036412427889217,
+     "liquidity rank": 0.02255599799799344,
+     "weekend": 0.0149571833721257,
+     "US-open hour": 0.030906368284576803,
+     "hour (sin)": 0.12242984687763382,
+     "hour (cos)": 0.056900224568813905,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0010177928417993303,
+     "line under the prior day extreme": 0.006592847946254094,
+     "line through the prior day extreme": 0.007630843926116759,
+     "line into the prior week extreme": 0.00037503871464022423,
+     "line under the prior week extreme": 0.010811058086670523,
+     "line through the prior week extreme": 0.015016606066763805,
+     "line into the prior month extreme": 0.00016018060485523214,
+     "line under the prior month extreme": 0.007343445020730313,
+     "line through the prior month extreme": 0.019695643328570128
+    },
+    "2026-11-19": {
+     "side is up": 0.02497970911553954,
+     "line distance %": 0.07503276762650066,
+     "normal 15m range %": 0.053878399701255554,
+     "minutes into the bar": 0.09243405904518635,
+     "coins already alerting this bar": 0.11290821429513491,
+     "alerts last hour, same way": 0.13853997350155242,
+     "alerts last hour, other way": 0.1484130472568582,
+     "same coin alerted last bar": 0.00793343899659408,
+     "funding with the spike": 0.01976360248790134,
+     "liquidity rank": 0.023121525949663827,
+     "weekend": 0.01637718694938599,
+     "US-open hour": 0.030258350865683084,
+     "hour (sin)": 0.11798957567208429,
+     "hour (cos)": 0.06613493159790454,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.00036505490693400426,
+     "line under the prior day extreme": 0.00513467182373283,
+     "line through the prior day extreme": 0.00826323416930977,
+     "line into the prior week extreme": 0.0006464367511581011,
+     "line under the prior week extreme": 0.011402809684318145,
+     "line through the prior week extreme": 0.016432362444892004,
+     "line into the prior month extreme": 3.914307474575626e-05,
+     "line under the prior month extreme": 0.005088410114377145,
+     "line through the prior month extreme": 0.024863093969287455
+    },
+    "2026-11-26": {
+     "side is up": 0.0218248501031744,
+     "line distance %": 0.06717589094315402,
+     "normal 15m range %": 0.052075139175380446,
+     "minutes into the bar": 0.08710482812351483,
+     "coins already alerting this bar": 0.11331891723504173,
+     "alerts last hour, same way": 0.1562763912362332,
+     "alerts last hour, other way": 0.18098945723022386,
+     "same coin alerted last bar": 0.006780414718312196,
+     "funding with the spike": 0.013893790871248575,
+     "liquidity rank": 0.020632001581237718,
+     "weekend": 0.01424288080533013,
+     "US-open hour": 0.027528768156892255,
+     "hour (sin)": 0.12044665136980195,
+     "hour (cos)": 0.06186365645863353,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0002671216714236816,
+     "line under the prior day extreme": 0.004646722482062585,
+     "line through the prior day extreme": 0.008141759108643724,
+     "line into the prior week extreme": 0.00014499289901758505,
+     "line under the prior week extreme": 0.008718380863795255,
+     "line through the prior week extreme": 0.013722870708009451,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.005627553209482331,
+     "line through the prior month extreme": 0.014576961049386557
+    },
+    "2026-12-03": {
+     "side is up": 0.018033219765914935,
+     "line distance %": 0.06182683345925667,
+     "normal 15m range %": 0.05063829149715377,
+     "minutes into the bar": 0.09276993483421185,
+     "coins already alerting this bar": 0.1257771364654152,
+     "alerts last hour, same way": 0.12629221496069537,
+     "alerts last hour, other way": 0.18500548067945233,
+     "same coin alerted last bar": 0.0037800691910831424,
+     "funding with the spike": 0.016729858678033265,
+     "liquidity rank": 0.018925745894610938,
+     "weekend": 0.01259534612357873,
+     "US-open hour": 0.03173835125741654,
+     "hour (sin)": 0.1214021993637739,
+     "hour (cos)": 0.06195042084955976,
+     "opened beyond the line": 7.234692796221197e-05,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.00033664815144211443,
+     "line under the prior day extreme": 0.007649715954823772,
+     "line through the prior day extreme": 0.010161841736288852,
+     "line into the prior week extreme": 0.0001488617527659786,
+     "line under the prior week extreme": 0.010104228044020542,
+     "line through the prior week extreme": 0.020514743787754787,
+     "line into the prior month extreme": 4.9531344948525775e-05,
+     "line under the prior month extreme": 0.00852134326419017,
+     "line through the prior month extreme": 0.014975636015646665
+    },
+    "2026-12-10": {
+     "side is up": 0.021662726610423677,
+     "line distance %": 0.09110697601208705,
+     "normal 15m range %": 0.08456024094204263,
+     "minutes into the bar": 0.09060132778551415,
+     "coins already alerting this bar": 0.10456424815021356,
+     "alerts last hour, same way": 0.16349617546859324,
+     "alerts last hour, other way": 0.12385764461587467,
+     "same coin alerted last bar": 0.014525891220828407,
+     "funding with the spike": 0.01237129896629469,
+     "liquidity rank": 0.010566432981128793,
+     "weekend": 0.011400804494344016,
+     "US-open hour": 0.026239491078457775,
+     "hour (sin)": 0.107928277062642,
+     "hour (cos)": 0.07161445634162199,
+     "opened beyond the line": 7.510191085902988e-05,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0006644515649063911,
+     "line under the prior day extreme": 0.008669626832229648,
+     "line through the prior day extreme": 0.009029339486480794,
+     "line into the prior week extreme": 0.00010120302458070832,
+     "line under the prior week extreme": 0.015137951994791031,
+     "line through the prior week extreme": 0.01174741681857507,
+     "line into the prior month extreme": 0.00014024806846185849,
+     "line under the prior month extreme": 0.007575380750595245,
+     "line through the prior month extreme": 0.012363287818453559
+    },
+    "2026-12-17": {
+     "side is up": 0.02075119571915682,
+     "line distance %": 0.09074629791508992,
+     "normal 15m range %": 0.08571751433737054,
+     "minutes into the bar": 0.09030065487497985,
+     "coins already alerting this bar": 0.11431976480762135,
+     "alerts last hour, same way": 0.16555169397715253,
+     "alerts last hour, other way": 0.13004157116182755,
+     "same coin alerted last bar": 0.015118569121984133,
+     "funding with the spike": 0.011955033142741012,
+     "liquidity rank": 0.01139553049385215,
+     "weekend": 0.013244211159706434,
+     "US-open hour": 0.02627565690071384,
+     "hour (sin)": 0.0977797481956549,
+     "hour (cos)": 0.06784366576624382,
+     "opened beyond the line": 0.00012317962971693838,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0005178977783872529,
+     "line under the prior day extreme": 0.0058231511309278635,
+     "line through the prior day extreme": 0.007069476719978689,
+     "line into the prior week extreme": 0.00012878235154061712,
+     "line under the prior week extreme": 0.015130973831590924,
+     "line through the prior week extreme": 0.01221865669349281,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.006793683275820384,
+     "line through the prior month extreme": 0.011153091014449674
+    }
+   },
+   "vs_always_usd": [
+    3090.4069977408253,
+    -1203.1244869919908,
+    7894.681679634936
+   ]
+  },
+  "RECENT": {
+   "alerts": 26323,
+   "traded": 17995,
+   "avg_before": 0.11760574570249127,
+   "avg_after": 0.08560574570249127,
+   "in_profit": 0.6297304806890803,
+   "total_before_usd": 10581.576969581653,
+   "total_after_usd": 7702.37696958165,
+   "days": 155,
+   "days_traded": 155,
+   "days_up": 109,
+   "days_down": 46,
+   "worst_day_usd": -1618.9757872308314,
+   "best_day_usd": 759.7686018056493,
+   "shorts": 7592,
+   "buys": 10403,
+   "short_avg_before": 0.03873762237779988,
+   "buy_avg_before": 0.17516287271210937,
+   "by_month": {
+    "2026-07": [
+     2113,
+     991.141008873398
+    ],
+    "2026-08": [
+     4316,
+     412.04472923766775
+    ],
+    "2026-09": [
+     3432,
+     1474.4477410190605
+    ],
+    "2026-10": [
+     3297,
+     191.90721776887239
+    ],
+    "2026-11": [
+     3209,
+     3170.8543029329303
+    ],
+    "2026-12": [
+     1628,
+     1461.9819697497212
+    ]
+   },
+   "sides_by_month": {
+    "2026-07": {
+     "alerts": 2697,
+     "shorts_traded": 0.8265682656826568,
+     "buys_traded": 0.7399403874813711
+    },
+    "2026-08": {
+     "alerts": 5587,
+     "shorts_traded": 0.7760554089709762,
+     "buys_traded": 0.7682974559686888
+    },
+    "2026-09": {
+     "alerts": 4691,
+     "shorts_traded": 0.6326703343207787,
+     "buys_traded": 0.8320446735395189
+    },
+    "2026-10": {
+     "alerts": 5445,
+     "shorts_traded": 0.46982543640897756,
+     "buys_traded": 0.684593023255814
+    },
+    "2026-11": {
+     "alerts": 5377,
+     "shorts_traded": 0.5240722166499499,
+     "buys_traded": 0.6396689328997931
+    },
+    "2026-12": {
+     "alerts": 2526,
+     "shorts_traded": 0.5290697674418605,
+     "buys_traded": 0.7496217851739788
+    }
+   },
+   "fifths": [
+    [
+     -0.3127026506973912,
+     -0.09058878052083376,
+     5265
+    ],
+    [
+     0.017958068200351143,
+     0.003329227942672718,
+     5264
+    ],
+    [
+     0.1504076517377249,
+     0.04556147315988821,
+     5265
+    ],
+    [
+     0.29632056715667565,
+     0.1068673136210169,
+     5264
+    ],
+    [
+     0.7069988249342299,
+     0.23709629911362406,
+     5265
+    ]
+   ],
+   "used": {
+    "2026-07-16": {
+     "side is up": 0.027172962222640533,
+     "line distance %": 0.09889817725415892,
+     "normal 15m range %": 0.09588479278665633,
+     "minutes into the bar": 0.059224570873346996,
+     "coins already alerting this bar": 0.09642974630103228,
+     "alerts last hour, same way": 0.09694791986208542,
+     "alerts last hour, other way": 0.08673764921101658,
+     "same coin alerted last bar": 0.0051158466093176634,
+     "funding with the spike": 0.02842050853528238,
+     "liquidity rank": 0.02921105033072445,
+     "weekend": 0.017119730744709082,
+     "US-open hour": 0.07645821403365986,
+     "hour (sin)": 0.04453589061833895,
+     "hour (cos)": 0.05582806765309747,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0002618207344381158,
+     "line under the prior day extreme": 0.023091580865181677,
+     "line through the prior day extreme": 0.02754180442276742,
+     "line into the prior week extreme": 0.0004099211436438752,
+     "line under the prior week extreme": 0.026381179168411567,
+     "line through the prior week extreme": 0.030258925142670832,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.052410012035654104,
+     "line through the prior month extreme": 0.021659629451165487
+    },
+    "2026-07-23": {
+     "side is up": 0.01296827507981686,
+     "line distance %": 0.08542124051612228,
+     "normal 15m range %": 0.0545449407284487,
+     "minutes into the bar": 0.06403485189811796,
+     "coins already alerting this bar": 0.08236422592557645,
+     "alerts last hour, same way": 0.11678445037718511,
+     "alerts last hour, other way": 0.056417996889322905,
+     "same coin alerted last bar": 0.007919618854281812,
+     "funding with the spike": 0.03801526168630365,
+     "liquidity rank": 0.04496244054444418,
+     "weekend": 0.010669185868408697,
+     "US-open hour": 0.09926000531322746,
+     "hour (sin)": 0.044902890807097,
+     "hour (cos)": 0.041336287565835725,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 5.280708161579145e-05,
+     "line under the prior day extreme": 0.02717334748498882,
+     "line through the prior day extreme": 0.006164873645748135,
+     "line into the prior week extreme": 0.0015362410055585244,
+     "line under the prior week extreme": 0.014689776475940585,
+     "line through the prior week extreme": 0.07062645900182164,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.07328006535392159,
+     "line through the prior month extreme": 0.04687475789621613
+    },
+    "2026-07-30": {
+     "side is up": 0.00980681624619807,
+     "line distance %": 0.08529441196171227,
+     "normal 15m range %": 0.0560534752783965,
+     "minutes into the bar": 0.07953579463017339,
+     "coins already alerting this bar": 0.07447366862667493,
+     "alerts last hour, same way": 0.10567131795579386,
+     "alerts last hour, other way": 0.09667394102722046,
+     "same coin alerted last bar": 0.006833014509322583,
+     "funding with the spike": 0.02510910551814667,
+     "liquidity rank": 0.035009333140390286,
+     "weekend": 0.0055975981850074075,
+     "US-open hour": 0.09669895799779156,
+     "hour (sin)": 0.041411569683651867,
+     "hour (cos)": 0.04224563050064431,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.00047775923419537947,
+     "line under the prior day extreme": 0.03679547772920579,
+     "line through the prior day extreme": 0.01063446302982277,
+     "line into the prior week extreme": 0.0024793827113220326,
+     "line under the prior week extreme": 0.012866487776969563,
+     "line through the prior week extreme": 0.04329136187466195,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.08603989550210701,
+     "line through the prior month extreme": 0.04700053688059134
+    },
+    "2026-08-06": {
+     "side is up": 0.014351609614413126,
+     "line distance %": 0.07587385755724026,
+     "normal 15m range %": 0.0689275056250811,
+     "minutes into the bar": 0.07623624792115252,
+     "coins already alerting this bar": 0.06827080873894906,
+     "alerts last hour, same way": 0.10532165879685164,
+     "alerts last hour, other way": 0.12137762541364393,
+     "same coin alerted last bar": 0.0020139661547798776,
+     "funding with the spike": 0.029314350370267066,
+     "liquidity rank": 0.03465597244974291,
+     "weekend": 0.006709554676256257,
+     "US-open hour": 0.09612306092978762,
+     "hour (sin)": 0.043444436514854516,
+     "hour (cos)": 0.04485295438652669,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0002900475592684083,
+     "line under the prior day extreme": 0.026739157195164096,
+     "line through the prior day extreme": 0.008937089459112167,
+     "line into the prior week extreme": 0.0017818944827954328,
+     "line under the prior week extreme": 0.00800964851255685,
+     "line through the prior week extreme": 0.0038971527686407397,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.047953776797097634,
+     "line through the prior month extreme": 0.11491762407581811
+    },
+    "2026-08-13": {
+     "side is up": 0.020947671241185534,
+     "line distance %": 0.12421678999876762,
+     "normal 15m range %": 0.14151780813426337,
+     "minutes into the bar": 0.1118056943488704,
+     "coins already alerting this bar": 0.03272563705152143,
+     "alerts last hour, same way": 0.07580836865029321,
+     "alerts last hour, other way": 0.1056905163205549,
+     "same coin alerted last bar": 0.0035434536787140748,
+     "funding with the spike": 0.04978701309909993,
+     "liquidity rank": 0.08462357132537944,
+     "weekend": 0.009741101402068587,
+     "US-open hour": 0.04360954290251145,
+     "hour (sin)": 0.08252355167921703,
+     "hour (cos)": 0.05517483229241978,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0026634844193803974,
+     "line under the prior day extreme": 0.005071778538356247,
+     "line through the prior day extreme": 0.02280222564575558,
+     "line into the prior week extreme": 0.00689891099254958,
+     "line under the prior week extreme": 0.005064312090702217,
+     "line through the prior week extreme": 0.006348960647569175,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.006313923629769077,
+     "line through the prior month extreme": 0.0031208519110509795
+    },
+    "2026-08-20": {
+     "side is up": 0.02055035535140545,
+     "line distance %": 0.12429407242843646,
+     "normal 15m range %": 0.11959727364287615,
+     "minutes into the bar": 0.08973536529879225,
+     "coins already alerting this bar": 0.042660128291810255,
+     "alerts last hour, same way": 0.10277994554583536,
+     "alerts last hour, other way": 0.10500300367102194,
+     "same coin alerted last bar": 0.0075722540714269595,
+     "funding with the spike": 0.04570507746531718,
+     "liquidity rank": 0.0832605133009612,
+     "weekend": 0.012631394036522655,
+     "US-open hour": 0.014521681709918091,
+     "hour (sin)": 0.0862200356318862,
+     "hour (cos)": 0.06739559192915943,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0005303812808386652,
+     "line under the prior day extreme": 0.006025467594273298,
+     "line through the prior day extreme": 0.047965792277678374,
+     "line into the prior week extreme": 0.003670724062182672,
+     "line under the prior week extreme": 0.004019685536824274,
+     "line through the prior week extreme": 0.005114758696802096,
+     "line into the prior month extreme": 0.00017033627591000154,
+     "line under the prior month extreme": 0.006939369832297519,
+     "line through the prior month extreme": 0.0036367920678235226
+    },
+    "2026-08-27": {
+     "side is up": 0.012080394980438629,
+     "line distance %": 0.1140046568849332,
+     "normal 15m range %": 0.06878754941490821,
+     "minutes into the bar": 0.054059991057671994,
+     "coins already alerting this bar": 0.034195448011968464,
+     "alerts last hour, same way": 0.1200106542276551,
+     "alerts last hour, other way": 0.23602155434134678,
+     "same coin alerted last bar": 0.002560391633599652,
+     "funding with the spike": 0.02622745962994441,
+     "liquidity rank": 0.03429369250375254,
+     "weekend": 0.006304873521099398,
+     "US-open hour": 0.021171009743715098,
+     "hour (sin)": 0.17754640783475212,
+     "hour (cos)": 0.06048600347599761,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0008728437785689887,
+     "line under the prior day extreme": 0.006822333260979855,
+     "line through the prior day extreme": 0.01305035578536574,
+     "line into the prior week extreme": 0.0018854444462725005,
+     "line under the prior week extreme": 0.0039231659679901405,
+     "line through the prior week extreme": 0.001792284739588741,
+     "line into the prior month extreme": 0.00011629167593785444,
+     "line under the prior month extreme": 0.0023585761512941754,
+     "line through the prior month extreme": 0.0014286169322188158
+    },
+    "2026-09-03": {
+     "side is up": 0.01578986512238808,
+     "line distance %": 0.10723963001308834,
+     "normal 15m range %": 0.07508654193971659,
+     "minutes into the bar": 0.056183782526289555,
+     "coins already alerting this bar": 0.030398070836116568,
+     "alerts last hour, same way": 0.12194214527565972,
+     "alerts last hour, other way": 0.25929897545422376,
+     "same coin alerted last bar": 0.0042641624201868395,
+     "funding with the spike": 0.041035840862191565,
+     "liquidity rank": 0.03911104475326476,
+     "weekend": 0.006924543848799571,
+     "US-open hour": 0.003517501580623051,
+     "hour (sin)": 0.14945414416579034,
+     "hour (cos)": 0.06056496006107851,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.00038056712646496215,
+     "line under the prior day extreme": 0.0034367455644371677,
+     "line through the prior day extreme": 0.010045194853171872,
+     "line into the prior week extreme": 0.0011671516683780091,
+     "line under the prior week extreme": 0.0056690261929913345,
+     "line through the prior week extreme": 0.004216945124229252,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.0023024423752105744,
+     "line through the prior month extreme": 0.0019707182356995963
+    },
+    "2026-09-10": {
+     "side is up": 0.014507504259150598,
+     "line distance %": 0.0928859575778748,
+     "normal 15m range %": 0.0871856125711844,
+     "minutes into the bar": 0.04714680693234623,
+     "coins already alerting this bar": 0.04273021735420647,
+     "alerts last hour, same way": 0.14408405105004335,
+     "alerts last hour, other way": 0.21057934806743123,
+     "same coin alerted last bar": 0.001734187137821529,
+     "funding with the spike": 0.025680088396971928,
+     "liquidity rank": 0.033648441810480385,
+     "weekend": 0.011220440048490762,
+     "US-open hour": 0.00484020822866215,
+     "hour (sin)": 0.19809888763684594,
+     "hour (cos)": 0.05421080424325699,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.001033582858769199,
+     "line under the prior day extreme": 0.005481856406706478,
+     "line through the prior day extreme": 0.008025200256458724,
+     "line into the prior week extreme": 0.0007071414193298,
+     "line under the prior week extreme": 0.005524628756640492,
+     "line through the prior week extreme": 0.004696877471267775,
+     "line into the prior month extreme": 8.358624440918459e-05,
+     "line under the prior month extreme": 0.0038449156962441174,
+     "line through the prior month extreme": 0.0020496555754074917
+    },
+    "2026-09-17": {
+     "side is up": 0.013123520880759024,
+     "line distance %": 0.10731621035962294,
+     "normal 15m range %": 0.08269021194333771,
+     "minutes into the bar": 0.05290684953520988,
+     "coins already alerting this bar": 0.06082436189111724,
+     "alerts last hour, same way": 0.14253370484705102,
+     "alerts last hour, other way": 0.25783411333774825,
+     "same coin alerted last bar": 0.00284956115973842,
+     "funding with the spike": 0.029129080085076003,
+     "liquidity rank": 0.0339311465717922,
+     "weekend": 0.01968895877939728,
+     "US-open hour": 0.001735362126034796,
+     "hour (sin)": 0.09829589226521433,
+     "hour (cos)": 0.05984839493011306,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.001118413774876149,
+     "line under the prior day extreme": 0.01314964286856057,
+     "line through the prior day extreme": 0.010893158362503366,
+     "line into the prior week extreme": 0.0008611683812514337,
+     "line under the prior week extreme": 0.0048147821912868675,
+     "line through the prior week extreme": 0.001243823566836448,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.0035655453900308447,
+     "line through the prior month extreme": 0.0016460967524421638
+    },
+    "2026-09-24": {
+     "side is up": 0.02137583086172208,
+     "line distance %": 0.10894330371825751,
+     "normal 15m range %": 0.08197848933062085,
+     "minutes into the bar": 0.058158017212997536,
+     "coins already alerting this bar": 0.065230355898736,
+     "alerts last hour, same way": 0.10902169157314703,
+     "alerts last hour, other way": 0.22816446125984538,
+     "same coin alerted last bar": 0.002164404834764243,
+     "funding with the spike": 0.027178169040370938,
+     "liquidity rank": 0.03597917945677899,
+     "weekend": 0.015504310153126529,
+     "US-open hour": 0.008338646045463399,
+     "hour (sin)": 0.13698047630804325,
+     "hour (cos)": 0.06559431191004754,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.001901710178691901,
+     "line under the prior day extreme": 0.011096263328408792,
+     "line through the prior day extreme": 0.00543720278314072,
+     "line into the prior week extreme": 0.0011530471713408217,
+     "line under the prior week extreme": 0.004439282277079428,
+     "line through the prior week extreme": 0.0010698621979138298,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.004603873225346553,
+     "line through the prior month extreme": 0.005687111234156666
+    },
+    "2026-10-01": {
+     "side is up": 0.021111685915217625,
+     "line distance %": 0.11052176582579246,
+     "normal 15m range %": 0.06681769481600729,
+     "minutes into the bar": 0.06598217553855786,
+     "coins already alerting this bar": 0.05969129215425453,
+     "alerts last hour, same way": 0.08910121696795077,
+     "alerts last hour, other way": 0.24155410173397435,
+     "same coin alerted last bar": 0.003166415235621696,
+     "funding with the spike": 0.025885197405778902,
+     "liquidity rank": 0.031679412941021716,
+     "weekend": 0.020432185467196617,
+     "US-open hour": 0.006633631523214181,
+     "hour (sin)": 0.16376726783315523,
+     "hour (cos)": 0.05841714180952389,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0015172876583045543,
+     "line under the prior day extreme": 0.012833016671627005,
+     "line through the prior day extreme": 0.005226418128389473,
+     "line into the prior week extreme": 0.0013834579606235918,
+     "line under the prior week extreme": 0.006579061270459098,
+     "line through the prior week extreme": 0.0014673395141483981,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.003064072853929289,
+     "line through the prior month extreme": 0.003168160775251444
+    },
+    "2026-10-08": {
+     "side is up": 0.022257726550038822,
+     "line distance %": 0.1279706643768243,
+     "normal 15m range %": 0.05859707121424334,
+     "minutes into the bar": 0.09149470452361894,
+     "coins already alerting this bar": 0.14082937884474953,
+     "alerts last hour, same way": 0.11641448800491244,
+     "alerts last hour, other way": 0.07623958054389338,
+     "same coin alerted last bar": 0.007308337767639578,
+     "funding with the spike": 0.040738987737594407,
+     "liquidity rank": 0.05441966910524391,
+     "weekend": 0.01386481239292997,
+     "US-open hour": 0.015511767007183557,
+     "hour (sin)": 0.08736227662303041,
+     "hour (cos)": 0.09545380027687161,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0034817610780566786,
+     "line under the prior day extreme": 0.012810306525801533,
+     "line through the prior day extreme": 0.008181058532640862,
+     "line into the prior week extreme": 0.0025217466093325714,
+     "line under the prior week extreme": 0.012954425438103467,
+     "line through the prior week extreme": 0.0028020861182729965,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.0023319114629390555,
+     "line through the prior month extreme": 0.0064534392660786305
+    },
+    "2026-10-15": {
+     "side is up": 0.029927904243476428,
+     "line distance %": 0.10519540002247088,
+     "normal 15m range %": 0.0736582395412694,
+     "minutes into the bar": 0.07761974710921568,
+     "coins already alerting this bar": 0.14409654195127305,
+     "alerts last hour, same way": 0.12696254028261367,
+     "alerts last hour, other way": 0.09513445436063761,
+     "same coin alerted last bar": 0.004119235524336835,
+     "funding with the spike": 0.034247202741140986,
+     "liquidity rank": 0.04990796227417121,
+     "weekend": 0.006739474390389691,
+     "US-open hour": 0.009154178194558634,
+     "hour (sin)": 0.08689549339161212,
+     "hour (cos)": 0.09825499948867707,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0029260388911427305,
+     "line under the prior day extreme": 0.016547559670371224,
+     "line through the prior day extreme": 0.0068841111483066465,
+     "line into the prior week extreme": 0.002708056315166526,
+     "line under the prior week extreme": 0.0185560519750362,
+     "line through the prior week extreme": 0.002151941486878261,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.002675478658654256,
+     "line through the prior month extreme": 0.005637388338600896
+    },
+    "2026-10-22": {
+     "side is up": 0.02895943551619405,
+     "line distance %": 0.11019401764213048,
+     "normal 15m range %": 0.038401846967544506,
+     "minutes into the bar": 0.09279201228778597,
+     "coins already alerting this bar": 0.09712288773077464,
+     "alerts last hour, same way": 0.13104502616614325,
+     "alerts last hour, other way": 0.10425446532617628,
+     "same coin alerted last bar": 0.006179990094787118,
+     "funding with the spike": 0.030863112181214965,
+     "liquidity rank": 0.05207713056871703,
+     "weekend": 0.008924312931548729,
+     "US-open hour": 0.011658615616203533,
+     "hour (sin)": 0.11426544894964964,
+     "hour (cos)": 0.10886093951145948,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.002089595254467403,
+     "line under the prior day extreme": 0.021100989594397743,
+     "line through the prior day extreme": 0.01510982722145978,
+     "line into the prior week extreme": 0.0013376307864618297,
+     "line under the prior week extreme": 0.012480344733999931,
+     "line through the prior week extreme": 0.00589991490939289,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.0014570015732015779,
+     "line through the prior month extreme": 0.004925454436289182
+    },
+    "2026-10-29": {
+     "side is up": 0.019318181705386208,
+     "line distance %": 0.10998076118928726,
+     "normal 15m range %": 0.06156448136764315,
+     "minutes into the bar": 0.10390027275979487,
+     "coins already alerting this bar": 0.09754574907194712,
+     "alerts last hour, same way": 0.125677710206528,
+     "alerts last hour, other way": 0.13584016524269996,
+     "same coin alerted last bar": 0.0017590555445975843,
+     "funding with the spike": 0.042438742087599846,
+     "liquidity rank": 0.05929128596135472,
+     "weekend": 0.008866611309773422,
+     "US-open hour": 0.017486529874401524,
+     "hour (sin)": 0.09706216846414187,
+     "hour (cos)": 0.06442471491442674,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0008826627450945059,
+     "line under the prior day extreme": 0.022479967910331203,
+     "line through the prior day extreme": 0.014507068189539328,
+     "line into the prior week extreme": 0.0009821653959193205,
+     "line under the prior week extreme": 0.007495203993474392,
+     "line through the prior week extreme": 0.0022057519679181277,
+     "line into the prior month extreme": 0.0,
+     "line under the prior month extreme": 0.0017851585373266606,
+     "line through the prior month extreme": 0.004505591560814198
+    },
+    "2026-11-05": {
+     "side is up": 0.018027040719194937,
+     "line distance %": 0.08691085612760109,
+     "normal 15m range %": 0.059724395166128846,
+     "minutes into the bar": 0.11929893329867328,
+     "coins already alerting this bar": 0.10062968344981033,
+     "alerts last hour, same way": 0.14444918983145236,
+     "alerts last hour, other way": 0.13747245075436493,
+     "same coin alerted last bar": 0.00704862325187796,
+     "funding with the spike": 0.02833492795463129,
+     "liquidity rank": 0.042027284478790394,
+     "weekend": 0.011611984632471092,
+     "US-open hour": 0.02892371280169767,
+     "hour (sin)": 0.10015586112265956,
+     "hour (cos)": 0.0671712866265258,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.00036776766548986056,
+     "line under the prior day extreme": 0.018530979716233378,
+     "line through the prior day extreme": 0.012598793633382548,
+     "line into the prior week extreme": 0.0003284764254538754,
+     "line under the prior week extreme": 0.007656193610025777,
+     "line through the prior week extreme": 0.002958118789989419,
+     "line into the prior month extreme": 7.745760567746634e-05,
+     "line under the prior month extreme": 0.0027124165513438187,
+     "line through the prior month extreme": 0.0029835657865243245
+    },
+    "2026-11-12": {
+     "side is up": 0.008722149472068607,
+     "line distance %": 0.09033559404767774,
+     "normal 15m range %": 0.04094277199400131,
+     "minutes into the bar": 0.0952497886627483,
+     "coins already alerting this bar": 0.09949973727059094,
+     "alerts last hour, same way": 0.1806328872575541,
+     "alerts last hour, other way": 0.12385517999238467,
+     "same coin alerted last bar": 0.011701589464914102,
+     "funding with the spike": 0.02300621214892677,
+     "liquidity rank": 0.03139022207627963,
+     "weekend": 0.01307787618328356,
+     "US-open hour": 0.019714494118162975,
+     "hour (sin)": 0.11701867762798548,
+     "hour (cos)": 0.07925128739510567,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 6.176282778819866e-05,
+     "line under the prior day extreme": 0.020475848080830493,
+     "line through the prior day extreme": 0.016390430919572447,
+     "line into the prior week extreme": 0.00019610070743710713,
+     "line under the prior week extreme": 0.010273375076739942,
+     "line through the prior week extreme": 0.0038648177801830132,
+     "line into the prior month extreme": 0.00017307778153759934,
+     "line under the prior month extreme": 0.007354146223676488,
+     "line through the prior month extreme": 0.0068119728905508495
+    },
+    "2026-11-19": {
+     "side is up": 0.01714867470819695,
+     "line distance %": 0.07617810880036723,
+     "normal 15m range %": 0.03722752044371024,
+     "minutes into the bar": 0.08706223353062156,
+     "coins already alerting this bar": 0.09391036400947626,
+     "alerts last hour, same way": 0.18976710358250573,
+     "alerts last hour, other way": 0.09954866848926534,
+     "same coin alerted last bar": 0.012207911339432286,
+     "funding with the spike": 0.016208558082610694,
+     "liquidity rank": 0.0309348049093438,
+     "weekend": 0.018234902253998545,
+     "US-open hour": 0.019226897881315083,
+     "hour (sin)": 0.1268785788099363,
+     "hour (cos)": 0.08483601930752145,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.00037184417286334676,
+     "line under the prior day extreme": 0.016193945306890032,
+     "line through the prior day extreme": 0.02045879010856209,
+     "line into the prior week extreme": 0.0006386277541727922,
+     "line under the prior week extreme": 0.008198131598196216,
+     "line through the prior week extreme": 0.007883300901546195,
+     "line into the prior month extreme": 0.00029434223996893145,
+     "line under the prior month extreme": 0.0077760395865283044,
+     "line through the prior month extreme": 0.028814632182970614
+    },
+    "2026-11-26": {
+     "side is up": 0.010432249296173245,
+     "line distance %": 0.09094988003517501,
+     "normal 15m range %": 0.029157394072356742,
+     "minutes into the bar": 0.09046752140445287,
+     "coins already alerting this bar": 0.09904343232003592,
+     "alerts last hour, same way": 0.19327667371716714,
+     "alerts last hour, other way": 0.09074932087056739,
+     "same coin alerted last bar": 0.007890827856075804,
+     "funding with the spike": 0.018795732505284282,
+     "liquidity rank": 0.0276959452681974,
+     "weekend": 0.015100954191357232,
+     "US-open hour": 0.03897862928003081,
+     "hour (sin)": 0.14367531286942703,
+     "hour (cos)": 0.07216673126424372,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0,
+     "line under the prior day extreme": 0.010440800343924353,
+     "line through the prior day extreme": 0.010966403282113542,
+     "line into the prior week extreme": 0.001114822990774362,
+     "line under the prior week extreme": 0.010021812709438997,
+     "line through the prior week extreme": 0.005916442661770568,
+     "line into the prior month extreme": 0.00013708638400184881,
+     "line under the prior month extreme": 0.014091634119069399,
+     "line through the prior month extreme": 0.018930392558362322
+    },
+    "2026-12-03": {
+     "side is up": 0.012561549005135252,
+     "line distance %": 0.08549033810238657,
+     "normal 15m range %": 0.04645786692009283,
+     "minutes into the bar": 0.08792773857068285,
+     "coins already alerting this bar": 0.10732468041136249,
+     "alerts last hour, same way": 0.19738076979709435,
+     "alerts last hour, other way": 0.04723843147930145,
+     "same coin alerted last bar": 0.006999667714995435,
+     "funding with the spike": 0.02501002091884799,
+     "liquidity rank": 0.03402717664010355,
+     "weekend": 0.024354846545418828,
+     "US-open hour": 0.050321200456102534,
+     "hour (sin)": 0.1402458795894059,
+     "hour (cos)": 0.06669403440525852,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.00041947703155667293,
+     "line under the prior day extreme": 0.007952319234058132,
+     "line through the prior day extreme": 0.02408837691612365,
+     "line into the prior week extreme": 0.0006012852709583492,
+     "line under the prior week extreme": 0.006706838444088738,
+     "line through the prior week extreme": 0.0037918993113844157,
+     "line into the prior month extreme": 0.0004306007045088986,
+     "line under the prior month extreme": 0.006681985923160922,
+     "line through the prior month extreme": 0.017293016607971688
+    },
+    "2026-12-10": {
+     "side is up": 0.0216788780475976,
+     "line distance %": 0.2060787409710189,
+     "normal 15m range %": 0.04881672031608601,
+     "minutes into the bar": 0.09795291155618195,
+     "coins already alerting this bar": 0.06293620378488404,
+     "alerts last hour, same way": 0.20159645591313896,
+     "alerts last hour, other way": 0.04107172269477871,
+     "same coin alerted last bar": 0.008668181568284384,
+     "funding with the spike": 0.014355458640845947,
+     "liquidity rank": 0.017720908996536614,
+     "weekend": 0.010934725218485807,
+     "US-open hour": 0.01783572443630969,
+     "hour (sin)": 0.07999682801642871,
+     "hour (cos)": 0.09105798585328209,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0012107870385845625,
+     "line under the prior day extreme": 0.013378586213483314,
+     "line through the prior day extreme": 0.014898234871958904,
+     "line into the prior week extreme": 0.0005083380224122572,
+     "line under the prior week extreme": 0.014798369172380133,
+     "line through the prior week extreme": 0.0043920597571448046,
+     "line into the prior month extreme": 0.00011938062787073595,
+     "line under the prior month extreme": 0.017975216102962283,
+     "line through the prior month extreme": 0.01201758217934357
+    },
+    "2026-12-17": {
+     "side is up": 0.015444203716794745,
+     "line distance %": 0.2601212132037393,
+     "normal 15m range %": 0.04880948769117264,
+     "minutes into the bar": 0.13245264561962933,
+     "coins already alerting this bar": 0.0523603185291049,
+     "alerts last hour, same way": 0.18131683230363205,
+     "alerts last hour, other way": 0.02930341079155266,
+     "same coin alerted last bar": 0.005362857941784745,
+     "funding with the spike": 0.014753272919942757,
+     "liquidity rank": 0.016366649265059083,
+     "weekend": 0.006486823376851031,
+     "US-open hour": 0.02117889495525385,
+     "hour (sin)": 0.06082618748832029,
+     "hour (cos)": 0.0848936190199279,
+     "opened beyond the line": 0.0,
+     "floor set the line": 0.0,
+     "line into the prior day extreme": 0.0009482056191107272,
+     "line under the prior day extreme": 0.0029800384750004716,
+     "line through the prior day extreme": 0.008174331405407999,
+     "line into the prior week extreme": 0.0008205480834982603,
+     "line under the prior week extreme": 0.00817112753033702,
+     "line through the prior week extreme": 0.0063841780932302064,
+     "line into the prior month extreme": 0.00025525727356031784,
+     "line under the prior month extreme": 0.025851933584444747,
+     "line through the prior month extreme": 0.016737963112644985
+    }
+   },
+   "vs_always_usd": [
+    3957.467787736079,
+    -253.95053778115494,
+    8858.707490993975
+   ]
+  },
+  "HOLD": {
+   "alerts": 26323,
+   "traded": 19957,
+   "avg_before": 0.025498619820991122,
+   "avg_after": -0.006501380179008878,
+   "in_profit": 0.6016435335972341,
+   "total_before_usd": 2544.379778837599,
+   "total_after_usd": -648.7402211624033,
+   "days": 155,
+   "days_traded": 152,
+   "days_up": 105,
+   "days_down": 47,
+   "worst_day_usd": -2538.167084431033,
+   "best_day_usd": 901.1195976000511,
+   "shorts": 6264,
+   "buys": 13693,
+   "short_avg_before": -0.054914214056118946,
+   "buy_avg_before": 0.062284276098374974,
+   "by_month": {
+    "2026-07": [
+     2697,
+     1606.7399430417283
+    ],
+    "2026-08": [
+     5012,
+     -2795.952472162698
+    ],
+    "2026-09": [
+     3720,
+     -228.55825151115934
+    ],
+    "2026-10": [
+     3108,
+     -1710.8737100460392
+    ],
+    "2026-11": [
+     4098,
+     -106.704968765657
+    ],
+    "2026-12": [
+     1322,
+     2586.6092382814204
+    ]
+   },
+   "sides_by_month": {
+    "2026-07": {
+     "alerts": 2697,
+     "shorts_traded": 1.0,
+     "buys_traded": 1.0
+    },
+    "2026-08": {
+     "alerts": 5587,
+     "shorts_traded": 0.9241424802110818,
+     "buys_traded": 0.8649706457925636
+    },
+    "2026-09": {
+     "alerts": 4691,
+     "shorts_traded": 0.589081675835802,
+     "buys_traded": 1.0
+    },
+    "2026-10": {
+     "alerts": 5445,
+     "shorts_traded": 0.0,
+     "buys_traded": 0.9034883720930232
+    },
+    "2026-11": {
+     "alerts": 5377,
+     "shorts_traded": 0.3585757271815446,
+     "buys_traded": 1.0
+    },
+    "2026-12": {
+     "alerts": 2526,
+     "shorts_traded": 0.0,
+     "buys_traded": 1.0
+    }
+   },
+   "holds_by_month": {
+    "2026-07 short": {
+     "by_hold": {
+      "15": 1355
+     },
+     "stood_aside": 0.0
+    },
+    "2026-07 buy": {
+     "by_hold": {
+      "15": 1342
+     },
+     "stood_aside": 0.0
+    },
+    "2026-08 short": {
+     "by_hold": {
+      "10": 1240,
+      "15": 1792
+     },
+     "stood_aside": 0.0758575197889182
+    },
+    "2026-08 buy": {
+     "by_hold": {
+      "10": 318,
+      "15": 2237
+     },
+     "stood_aside": 0.1350293542074364
+    },
+    "2026-09 short": {
+     "by_hold": {
+      "10": 2363
+     },
+     "stood_aside": 0.41091832416419805
+    },
+    "2026-09 buy": {
+     "by_hold": {
+      "10": 904,
+      "15": 1424
+     },
+     "stood_aside": 0.0
+    },
+    "2026-10 short": {
+     "by_hold": {
+      "1": 600,
+      "2": 132,
+      "3": 40,
+      "10": 1233
+     },
+     "stood_aside": 1.0
+    },
+    "2026-10 buy": {
+     "by_hold": {
+      "1": 1828,
+      "3": 181,
+      "15": 1431
+     },
+     "stood_aside": 0.09651162790697675
+    },
+    "2026-11 short": {
+     "by_hold": {
+      "1": 472,
+      "10": 495,
+      "15": 1027
+     },
+     "stood_aside": 0.6414242728184554
+    },
+    "2026-11 buy": {
+     "by_hold": {
+      "1": 2423,
+      "10": 960
+     },
+     "stood_aside": 0.0
+    },
+    "2026-12 short": {
+     "by_hold": {
+      "1": 163,
+      "10": 591,
+      "15": 450
+     },
+     "stood_aside": 1.0
+    },
+    "2026-12 buy": {
+     "by_hold": {
+      "10": 1322
+     },
+     "stood_aside": 0.0
+    }
+   },
+   "vs_always_usd": [
+    -4393.649403007975,
+    -9137.958212949936,
+    214.11698727692004
+   ]
+  }
+ },
+ "mfp": {
+  "ALWAYS": {
+   "alerts": 4478,
+   "traded": 4478,
+   "avg_before": 0.04642793741347471,
+   "avg_after": 0.014427937413474708,
+   "in_profit": 0.600044662795891,
+   "total_before_usd": 1039.5215186876987,
+   "total_after_usd": 323.0415186876985,
+   "days": 155,
+   "days_traded": 155,
+   "days_up": 99,
+   "days_down": 56,
+   "worst_day_usd": -359.9175265056157,
+   "best_day_usd": 247.3631649614092,
+   "shorts": 1926,
+   "buys": 2552,
+   "short_avg_before": -0.026170100388066154,
+   "buy_avg_before": 0.10121783584833667,
+   "by_month": {
+    "2026-07": [
+     408,
+     34.09917909215719
+    ],
+    "2026-08": [
+     856,
+     29.679129347613095
+    ],
+    "2026-09": [
+     778,
+     -50.35935314687077
+    ],
+    "2026-10": [
+     973,
+     -335.8044620326392
+    ],
+    "2026-11": [
+     999,
+     -227.58740862323103
+    ],
+    "2026-12": [
+     464,
+     873.0144340506694
+    ]
+   }
+  },
+  "FOLLOW": {
+   "alerts": 4478,
+   "traded": 2764,
+   "avg_before": 0.029436736844833288,
+   "avg_after": -0.0025632631551667125,
+   "in_profit": 0.5904486251808972,
+   "total_before_usd": 406.8157031955961,
+   "total_after_usd": -35.42429680440429,
+   "days": 155,
+   "days_traded": 121,
+   "days_up": 81,
+   "days_down": 40,
+   "worst_day_usd": -359.9175265056157,
+   "best_day_usd": 244.78548465428634,
+   "shorts": 884,
+   "buys": 1880,
+   "short_avg_before": -0.12664067535634868,
+   "buy_avg_before": 0.1028263285394316,
+   "by_month": {
+    "2026-07": [
+     408,
+     34.09917909215719
+    ],
+    "2026-08": [
+     552,
+     -339.22097813832914
+    ],
+    "2026-09": [
+     479,
+     169.13978502164855
+    ],
+    "2026-10": [
+     319,
+     -300.41048394362207
+    ],
+    "2026-11": [
+     660,
+     -285.3029558883174
+    ],
+    "2026-12": [
+     346,
+     686.2711570520586
+    ]
+   },
+   "vs_always_usd": [
+    -358.46581549210293,
+    -1162.0018201520181,
+    484.70357072821986
+   ]
+  },
+  "ONLINE": {
+   "alerts": 4478,
+   "traded": 3123,
+   "avg_before": 0.04435976597391962,
+   "avg_after": 0.01235976597391962,
+   "in_profit": 0.5943003522254243,
+   "total_before_usd": 692.6777456827549,
+   "total_after_usd": 192.99774568275467,
+   "days": 155,
+   "days_traded": 154,
+   "days_up": 93,
+   "days_down": 61,
+   "worst_day_usd": -231.84527565127738,
+   "best_day_usd": 247.3631649614092,
+   "shorts": 1195,
+   "buys": 1928,
+   "short_avg_before": -0.023228207562119144,
+   "buy_avg_before": 0.08625168940522991,
+   "by_month": {
+    "2026-07": [
+     291,
+     26.562064300270457
+    ],
+    "2026-08": [
+     608,
+     -261.87159078925987
+    ],
+    "2026-09": [
+     627,
+     -99.32512273885497
+    ],
+    "2026-10": [
+     601,
+     -238.21426314241836
+    ],
+    "2026-11": [
+     640,
+     -64.07267532999138
+    ],
+    "2026-12": [
+     356,
+     829.9193333830084
+    ]
+   },
+   "vs_always_usd": [
+    -130.04377300494437,
+    -807.5605045177676,
+    574.179355682088
+   ]
+  },
+  "RETRAIN": {
+   "alerts": 4478,
+   "traded": 2970,
+   "avg_before": 0.09813993001582376,
+   "avg_after": 0.06613993001582376,
+   "in_profit": 0.6111111111111112,
+   "total_before_usd": 1457.377960734983,
+   "total_after_usd": 982.1779607349828,
+   "days": 155,
+   "days_traded": 154,
+   "days_up": 100,
+   "days_down": 54,
+   "worst_day_usd": -205.92019770203137,
+   "best_day_usd": 247.3631649614092,
+   "shorts": 1252,
+   "buys": 1718,
+   "short_avg_before": 0.03915857599888487,
+   "buy_avg_before": 0.14112284924120647,
+   "by_month": {
+    "2026-07": [
+     299,
+     5.99490618057721
+    ],
+    "2026-08": [
+     657,
+     89.78423666694088
+    ],
+    "2026-09": [
+     614,
+     -81.1648513007461
+    ],
+    "2026-10": [
+     640,
+     -32.54127932746554
+    ],
+    "2026-11": [
+     453,
+     237.9401913132243
+    ],
+    "2026-12": [
+     307,
+     762.164757202452
+    ]
+   },
+   "vs_always_usd": [
+    659.136442047284,
+    -220.59459662371873,
+    1698.7958837059443
+   ]
+  },
+  "RECENT": {
+   "alerts": 4478,
+   "traded": 2710,
+   "avg_before": 0.10253324471613463,
+   "avg_after": 0.07053324471613463,
+   "in_profit": 0.6003690036900369,
+   "total_before_usd": 1389.3254659036243,
+   "total_after_usd": 955.725465903624,
+   "days": 155,
+   "days_traded": 152,
+   "days_up": 100,
+   "days_down": 52,
+   "worst_day_usd": -140.16635859451335,
+   "best_day_usd": 364.78312786124934,
+   "shorts": 971,
+   "buys": 1739,
+   "short_avg_before": 0.025797619229051945,
+   "buy_avg_before": 0.14537987631357988,
+   "by_month": {
+    "2026-07": [
+     313,
+     2.865114432117807
+    ],
+    "2026-08": [
+     587,
+     187.0950904369375
+    ],
+    "2026-09": [
+     532,
+     35.83743744008057
+    ],
+    "2026-10": [
+     512,
+     -98.11503995772341
+    ],
+    "2026-11": [
+     518,
+     148.38256181706743
+    ],
+    "2026-12": [
+     248,
+     679.6603017351441
+    ]
+   },
+   "vs_always_usd": [
+    632.6839472159254,
+    -345.6728143145913,
+    1767.8690112413303
+   ]
+  },
+  "HOLD": {
+   "alerts": 4478,
+   "traded": 3363,
+   "avg_before": -0.01282669500512589,
+   "avg_after": -0.04482669500512589,
+   "in_profit": 0.5697294082664288,
+   "total_before_usd": -215.68087651119185,
+   "total_after_usd": -753.760876511192,
+   "days": 155,
+   "days_traded": 149,
+   "days_up": 91,
+   "days_down": 58,
+   "worst_day_usd": -474.87218177330493,
+   "best_day_usd": 244.78548465428634,
+   "shorts": 947,
+   "buys": 2416,
+   "short_avg_before": -0.17550416389196555,
+   "buy_avg_before": 0.05093802479447559,
+   "by_month": {
+    "2026-07": [
+     408,
+     114.38336725708767
+    ],
+    "2026-08": [
+     745,
+     -530.2330193266946
+    ],
+    "2026-09": [
+     630,
+     -227.19690264028267
+    ],
+    "2026-10": [
+     579,
+     -339.9308148396207
+    ],
+    "2026-11": [
+     752,
+     -342.7543478917968
+    ],
+    "2026-12": [
+     249,
+     571.970840930115
+    ]
+   },
+   "vs_always_usd": [
+    -1076.8023951988907,
+    -1997.4234515463565,
+    -181.79758503379054
+   ]
+  }
+ }
+}

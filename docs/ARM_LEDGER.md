@@ -1032,6 +1032,28 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
   sampled alerts); latency; whether MFP fills a resting limit on a wick (being measured in the
   sandbox, above); coins that died (survivorship); the mid vs trade price.
 
+### TVB-51 first sandbox trades, the exit replay and a walk-forward what-if (2026-12-20) -- EXPLORATORY, no arm changed, no prereg
+
+- **In trader terms:** the first day of sandbox trades read for how far each went for and against
+  the fade inside its 10 minutes, a list of profit-lock, trailing, target and stop-loss exits
+  replayed on the logged order book with the 10-minute exit kept underneath, and a readout by
+  "moment" (coins that spike together count once) to watch whether the pattern shifts. Separately,
+  on 5.5 months of replayed alerts: five ways of adapting as alerts arrive (follow the side that
+  has been paying, an online model, a tree model rebuilt weekly on everything or on the last 45
+  days, pick the hold that has been working) against taking every alert, each frozen at midnight
+  UTC and taught only on finished trades.
+- **Numbers:** scanner line by market order, 32 trades in 5 moments, +0.143% a trade before fees;
+  best point +0.47% at about 170 s, worst -0.71% at about 10 s, 0.32% given back. No replayed exit
+  beat the timed exit on these trades (a stop at +0.2% after +0.3%: +0.047%); on the 10 sells
+  (one moment) locks and targets from +0.3% read 0.00% to +0.09% against -0.03%. Walk-forward,
+  26,323 alerts after a 0.032% cost: every alert +$3,745 on $500 a trade; the weekly tree models
+  +$6,835 and +$7,702 (against every alert +$3,090 and +$3,957, both ranges through zero); the
+  online model +$3,511; follow-the-side +$2,134; pick-the-hold -$649.
+- **Cross-arm:** the simple "do what has been working" rules lost to not adapting, while the tree
+  models' forecasts did sort unseen alerts (lowest fifth about -0.04% to -0.09%, highest about
+  +0.23%). Both rest on one period and perfect fills at the line.
+- **Not counted:** fills and spread in the walk-forward; 5 moments is the whole live sample.
+
 ## Maintenance rule
 
 Every round: add a card per new arm (trader terms FIRST, then numbers),
