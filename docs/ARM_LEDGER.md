@@ -1054,7 +1054,7 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
   +0.23%). Both rest on one period and perfect fills at the line.
 - **Not counted:** fills and spread in the walk-forward; 5 moments is the whole live sample.
 
-### TVB-51 the model arms: `model_edge` and `model_full` (2026-12-20) -- BUILT, NOT STARTED; exploratory, awaiting the owner's go and two sandbox accounts
+### TVB-51 the model arms: `model_edge` and `model_full` (2026-12-20) -- RUNNING on "API Sandbox 6" and "API Sandbox 7" from 2026-12-20 18:01 ET to 2027-01-17 18:01 ET, as a service on the owner's server; exploratory
 
 - **In trader terms:** the scanner-line fade by market order with the 10-minute exit, on all 34
   MFP coins, but only on alerts a model rates. The model is the walk-forward's 45-day tree model

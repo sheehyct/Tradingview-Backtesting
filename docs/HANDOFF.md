@@ -5,6 +5,141 @@
 
 ---
 
+## Session TVB-51: first sandbox trades read for best and worst point; an exit replay; a walk-forward what-if; two model-filtered arms sized as a $10,000 prop account, built and started on the owner's server (COMPLETE)
+
+**Date:** 2026-12-20
+**Status:** COMPLETE. The first sandbox trades were read, the owner's exit question was replayed
+on them, adaptive methods were walked forward on history with no look ahead, and the one that
+sorted alerts became two sandbox arms that started the same day on his go. Three programs now
+run: two on the owner's computer, one on his server. Committed and pushed (01430f7 through the
+close-out). Suite 680 passed, 3 skipped; ruff clean on everything touched; secret scan clean on
+every push.
+
+### The owner's asks and rulings, in his terms
+
+- Read the first trades: giving back 0.3% to 0.47% from the best point "seems avoidable". Add a
+  lock or stop once a trade reaches +0.2% to +0.3%, with the 10-minute exit kept underneath?
+- "Would some type of ML be interesting ... to see if things change over time?" Then: run the
+  adaptive methods on the historical alerts without leaking future data. "Not that we need to
+  use it for the current strategy."
+- The 45-day tree model reads to him as a way to identify regime change, more than as a number.
+- **The prop-account frame.** His MyFundedPerps accounts are the elite $10,000 evaluation: +10%
+  target, a 5% drawdown that is STATIC from the starting balance (the floor never moves, also
+  once funded), open positions count, no daily loss limit, no time limit, 80% split, about $159
+  an account, Reduced Fees (0.01% a fill) "necessary". The account fee is the real risk, like an
+  option premium. Automated trading is encouraged there.
+- **Size to the room.** Scale position size to the distance from the $9,500 floor.
+- **Aggressive first on a sandbox.** "Lets build the edge of the boundary aggressive version, and
+  maybe the full out aggressive version": a slow pass is easy to simulate, a fast one gathers
+  data sooner. MFP "prestige" accounts (choose your own parameters) are coming; tucked away.
+- He corrected two of my statements: a "lost $2,613 in a day" that was an intraday trough on two
+  up days, and a Dec 4 account reading that ignored the buffer built before it.
+- **Run it on the server.** An unnoticed shutdown of his computer "could foul the results". He
+  gave explicit word to connect to the server and to set it up, placed the sandbox key there
+  himself, and said go on the start.
+- **API keys.** MFP allows five keys including the sandbox key; he wants one Read Only key for
+  all live accounts plus a Read And Trade key per account that trades, and the sandbox key in the
+  apps to track these arms. A handoff note for the hip3-mobile workspaces was written (see Files).
+
+### What was built and what it said
+
+- **Best and worst point** (`spike_fade_exit_replay.py`). 32 scanner-line market trades in 5
+  moments: +0.143% a trade before fees; best point +0.47% at about 170 seconds, worst -0.71% at
+  about 10 seconds, 0.32% given back. No lock, trail, target or stop-loss beat the 10-minute exit
+  on these trades; on the 10 sells (one moment) locks and targets from +0.3% read slightly
+  better. The rule list is frozen in the script for the 12/25 close-out.
+- **Walk-forward** (`spike_fade_walkforward.py`). 26,323 alerts, 155 days, 0.032% cost, $500 a
+  trade, every method frozen at 00:00 UTC, a test that changing every later outcome moves no
+  earlier decision. Every alert +$3,745; the tree model on the last 45 days +$7,702 (against
+  every alert +$3,957, range -$254 to +$8,859); "follow what has been working" rules did worse
+  than not adapting. A daily loss limit made every method worse; a cap on trades open at once
+  cut the deepest drop from -$2,613 to -$518.
+- **The model on live inputs** (`spike_fade_model.py`). Live Binance futures data is refused from
+  the owner's computer and server (HTTP 451), so the arm sees MFP's 34 coins only. Without the
+  prior day / week / month levels the model kept +$414 on MFP coins; with them +$1,038, against
+  +$294 for every alert. That choice was made on the same 155 days.
+- **The two arms** (`spike_fade_model_arm.py`; every rule is in its docstring). The scanner-line
+  market fade with the 10-minute exit on all 34 MFP coins, traded only when the forecast is above
+  the cost, every alert logged with its forecast and its book. Each arm keeps a simulated $10,000
+  account (fail at $9,500 with open trades counted, pass at $11,000 closed, restart, count
+  attempts) at the owner's fee rate. model_edge: 2 x the room, 3 open. model_full: 4 x the room,
+  3 open. On history 2 x never touched the floor (120 to 195 days to pass); 4 x passed in about
+  53 days in the kind ordering of same-minute alerts and failed 76% in the unkind one.
+- **A no-account watch** found two MFP limits (32 symbols a subscription; 32 coins' bars and
+  books a connection, so the program holds two market connections) and a bug (prior levels all
+  unknown during a day still open), both fixed. My first watch reconnected about 28 times in 40
+  seconds on the refused subscription before I stopped it; the running programs were not
+  disturbed, and a refused subscription now waits a minute.
+- **The model leans on the clock.** Late-UTC hours and Sundays read negative now, partly the
+  2026-12-04 liquidation remembered. Not changed. The skipped alerts are logged with their book.
+
+### Context for next session
+
+- **Three programs, seven sandbox accounts** (the startup prompt has the table and the commands).
+  The server one is a service: `systemctl status spike-fade-model-arm` on the server; its logs
+  are there, not on the owner's computer. Connecting to the server needs the owner's word each
+  session; the address is never written in this repo.
+- The model file is not rebuilt automatically. A rebuild is: refresh the alert table here,
+  `spike_fade_model fit`, copy the two files to the server, restart the service. Dec 4 leaves the
+  45-day window in mid-January. Rebuilding mid-run changes the arm: say so in the receipt.
+- The sandbox charges 0.03% a fill; the arms' own books use 0.01%.
+- Five market connections per key: 2 on the owner's computer plus 2 on the server until
+  2026-12-25, so one spare. A `check` or `watch` opens two more.
+
+### Files created/modified
+
+- Created: `analysis/momentum/spike_fade_exit_replay.py`, `spike_fade_walkforward.py`,
+  `spike_fade_model.py`, `spike_fade_model_arm.py`, `spike_fade_model_arm_report.py`;
+  `analysis/momentum/results/spike_fade_walkforward.md` and `.json`;
+  `deploy/spike-fade-model-arm.service`; tests `test_spike_fade_exit_replay.py`,
+  `test_spike_fade_walkforward.py`, `test_spike_fade_model.py`, `test_spike_fade_model_arm.py`
+  (37 new tests).
+- Modified: `spike_fade_sandbox.py` (subscriptions split at 32 symbols, a refused subscription
+  waits a minute, loss limit and missing-coin handling made settable; defaults unchanged),
+  `spike_fade_arms.py` (a market entry can take a size), `SPIKE_FADE_RECEIPT.md`,
+  `docs/ARM_LEDGER.md`, `docs/STRATEGY_CARD.md`, `pyproject.toml` and `uv.lock` (websockets
+  declared at the version already installed).
+- Outside this repo, not committed by this session: `docs/MFP_KEYS_AND_SANDBOX_TRACKING.md` in
+  `hip3-mobile` and `hip3-mobile-next` (the handoff note for those workspaces).
+- Not in the repo: the account replays behind the pass / fail table (scratch scripts; the
+  numbers are in the receipt), the model file and all logs (gitignored).
+
+### Open
+
+- [ ] 2026-12-25 22:45 ET: the wick-fill week and the near twin end. Run both reports and the exit replay with `--write`, add report tests on real logs, update receipt, ledger, card.
+- [ ] 2027-01-02 10:21 ET: the far pair ends. Same close-out.
+- [ ] 2027-01-17 18:01 ET: the model arms end on the server. Run `spike_fade_model_arm_report --write` on the logs, then the same close-out.
+- [ ] The account replays (kind and unkind ordering) are scratch scripts, not in the repo. Commit them if the pass / fail table is to be re-run.
+- [ ] Whether MFP's per-coin exposure cap is shared across sandbox accounts is unknown; read the first refused order.
+- [ ] The model's rebuild is by hand; decide with the owner whether and when to rebuild during the run.
+- [ ] The hip3-mobile workspaces have a handoff note on the key layout, sandbox tracking and MFP charts; nothing there was changed.
+- [ ] Before the same layout runs on challenge accounts the owner checks MFP's Trading Rules ("cross-account coordination" is prohibited and not defined in the pages read).
+
+### External Review (for Codex / cloud review agents)
+
+> For Codex / other external review agents: review THIS session's work (range
+> below) and write a verbatim assessment to docs/reviews/tvb51-codex-audit.md.
+> See docs/EXTERNAL_REVIEW_PROTOCOL.md.
+
+- Review status: N/A (the owner's standing word, 2026-11-21: no external reviews while the work
+  is exploratory; a review is requested when a line is about to become a notice field or a rule)
+- Commits to review: none requested. For the record the session is `3501cd4..{close-out}` on
+  `main` (3501cd4 is the commit the session started from).
+- Scope / what changed: an exit replay and a walk-forward what-if on the spike fade, a tree model
+  on live inputs, two model-filtered sandbox arms sized as a prop account with their report and a
+  server service, and changes to the shared sandbox runner. Real orders on MFP sandbox accounts
+  only (simulated money). No engine change, no Pine, no prereg.
+- Focus areas (if a review is asked for later): that the live row builder and the history's give
+  the same numbers and a fit cannot see past its cut; the simulated account (floor with open
+  trades at bid / ask, target on closed trades, attempts, fees at the owner's rate); the cap and
+  the room-based size; what a restart does to open trades and the book; the choice of the prior
+  levels made on the scored period; whether every receipt sentence is carried by a script's
+  printed output and both directions are stated with equal weight.
+- Reviewed by: pending (none requested)
+- Findings:
+
+---
+
 ## Session TVB-50: deploy first on sandboxes; the spike line checked against two fixed lines; three more sandbox arms on MyFundedPerps (the far line by resting limit and by market order, a market twin of the wick-fill arm) with a pair report (COMPLETE)
 
 **Date:** 2026-12-19

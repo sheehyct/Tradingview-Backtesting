@@ -602,13 +602,15 @@ and checks that no earlier decision moves. Scored on 26,323 alerts, 155 days.
   that died. One period. No setting was searched; searching them now on these results would be
   the overfit. Nothing here changes what the sandbox arms do.
 
-## The model arms: built and watched live, not started (TVB-51, 2026-12-20)
+## The model arms: built, watched live, then started on a server (TVB-51, 2026-12-20)
 
 The owner asked for the 45-day tree model as a sandbox arm sized like his $10,000 MyFundedPerps
 account, aggressive first ("the edge of the boundary" and "maybe the full out" version), because a
 slow pass is easy to simulate and a fast one gathers data. Built: `spike_fade_model.py` (the model
 and its inputs), `spike_fade_model_arm.py` (the two arms and a no-account watch) and
-`spike_fade_model_arm_report.py`. **Neither arm has an account or has sent an order.**
+`spike_fade_model_arm_report.py`. **Started 2026-12-20 18:01 ET on the owner's go, running until
+2027-01-17 18:01 ET**: model_edge on "API Sandbox 6", model_full on "API Sandbox 7", as a service
+on the owner's server (see "Where it runs" below). No alert had fired at the close of the session.
 
 **What an arm does.** All 34 MFP coins. The scanner line, a market order when the mid touches it,
 out at market 10 minutes after the fill: the near_market arm's trade. Before sending, the model
@@ -675,6 +677,34 @@ at most 32 symbols, and one connection carries 32 coins' bars and books (the pro
 market connections; the key allows five, four are in use until the TVB-49 week ends). MFP serves
 daily bars for all 34 coins, so the prior levels are live. The shared runner used to reconnect once
 a second after a refused subscription; it now waits a minute.
+
+**What the live watch and the first check showed about the model.** During the watch (Sunday,
+about 20:00 to 21:00 UTC) every coin's forecast was negative (-0.2% to -0.5%): the arm would have
+skipped any alert. The inputs were checked and are right; the model leans on the hour and the
+weekend. The same lone alert on a quiet coin reads about -0.5% to -0.7% at 20:00 to 21:00 UTC on a
+Sunday, about +0.05% at 09:00 UTC, and +0.1% to +0.2% on a Tuesday morning. In its 45 days, alerts
+at 21:00 and 22:00 UTC averaged -0.46% and -1.00% and those at 23:00 +1.50%: the shape of the
+2026-12-04 liquidation (22:47 UTC), so part of its "bad hours" is one day remembered. On the whole
+history lone weekend alerts were rated 61% of the time. The model was not changed for this. The
+watch also showed the prior day / week / month levels all "unknown" live (the lookup needed a
+finished bar for a day still open); fixed, and the check on the server showed real readings for
+all 34 coins. An hour and a half later the forecasts ranged -0.2% to +0.17%, about a third of
+the coins above the cost.
+
+**Where it runs.** The owner's server (Ubuntu, Ashburn), user `mfp`, as the service in
+`deploy/spike-fade-model-arm.service`: it starts at boot, restarts 5 minutes after a crash (at
+most 4 times an hour, because every start and stop spends MFP reads), and a stop or reboot
+closes the arms' trades first. The model file is taught on the owner's computer (the Binance
+archive) and copied over; forecasts for 16 fixed alerts matched to six decimals on both machines.
+The two earlier programs stay on the owner's computer until they end. Logs are on the server
+under `analysis/momentum/data/spike_fade/sandbox_model/`; the report is run there or on a copy.
+If the computer or server stops uncleanly, a trade open at that moment stays open until the
+program runs again (MFP has no timed exit); it is then closed at once, and a trade that closed
+with no fill seen is settled at the book and marked estimated.
+
+**Open risk, not measured.** MFP caps how much of one coin a user may hold across accounts of the
+same product and size. Whether the seven sandbox accounts share one cap is not in the API docs;
+a refused order is logged with its reason and frees the coin.
 
 **Not counted.** Fills and the spread in fast moves (the sandbox measures them); the replay sizes a
 trade from closed balance, as the arm does, and assumes every taken alert fills. Swap. The model's
