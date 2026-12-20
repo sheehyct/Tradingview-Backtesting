@@ -21,6 +21,8 @@ dependencies = [
     "shap>=0.45",
     "scikit-learn>=1.5",
     "httpx>=0.27",
+    # the MFP sandbox runners; pinned to the version they have been running on
+    "websockets==16.0",
 ]
 
 [dependency-groups]

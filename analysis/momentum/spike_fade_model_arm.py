@@ -53,6 +53,9 @@ from, the attempt, the closed balance, the room, the size asked for, and why it 
 it was not. The book is recorded for 16 minutes after EVERY alert, so a skipped alert can be read
 for what it would have made.
 
+As a service on a server: deploy/spike-fade-model-arm.service starts it at boot and restarts it if
+it dies; a stop or a reboot closes the arms' trades first (SIGTERM is handled as Ctrl-C).
+
     uv run python -m analysis.momentum.spike_fade_model fit           # (first) teach and save the model
     uv run python -m analysis.momentum.spike_fade_model_arm watch     # no account: rates live alerts
     uv run python -m analysis.momentum.spike_fade_model_arm check     # reads only, needs the accounts
@@ -66,6 +69,7 @@ import argparse
 import asyncio
 import json
 import re
+import signal
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -797,6 +801,12 @@ async def watch(key: str, max_bars: int | None, out: Path = OUT / "watch") -> No
         raise SystemExit(1)
 
 
+def stop_like_ctrl_c() -> None:
+    """A service's stop (and a server's reboot) arrives as SIGTERM: treat it as Ctrl-C, so the
+    arms cancel and close before the program ends and no trade is left open with no timed close."""
+    signal.signal(signal.SIGTERM, lambda *_: signal.raise_signal(signal.SIGINT))
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("cmd", choices=["watch", "check", "run", "flatten"])
@@ -814,6 +824,7 @@ def main(argv: list[str] | None = None) -> None:
     elif args.cmd == "flatten":
         asyncio.run(flatten_all(key))
     else:
+        stop_like_ctrl_c()
         try:
             asyncio.run(run_all(key, args.max_bars))
         except KeyboardInterrupt:

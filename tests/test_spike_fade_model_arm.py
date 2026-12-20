@@ -635,3 +635,18 @@ def test_a_trade_that_closed_while_the_program_was_away_is_settled_and_marked(tm
     assert row["estimated"] and row["counted"]
     want = (99.5 - 99.0) * body["size"] - (99.5 + 99.0) * body["size"] * 0.0001
     assert r.eval.closed == pytest.approx(10_000.0 + want)
+
+
+def test_a_service_stop_is_handled_as_ctrl_c():
+    import signal
+
+    before = signal.getsignal(signal.SIGTERM)
+    try:
+        ma.stop_like_ctrl_c()
+        handler = signal.getsignal(signal.SIGTERM)
+        with pytest.raises(KeyboardInterrupt):
+            handler(signal.SIGTERM, None)
+            for _ in range(1000):  # the interrupt is delivered between two steps of the interpreter
+                pass
+    finally:
+        signal.signal(signal.SIGTERM, before)

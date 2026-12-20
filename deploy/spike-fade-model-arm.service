@@ -1,0 +1,26 @@
+# TVB-51 sandbox model arms as a service (MyFundedPerps SANDBOX, simulated money).
+# Install as /etc/systemd/system/spike-fade-model-arm.service on a server that has:
+#   a user "mfp", this repo at /home/mfp/tradingview-backtesting with `uv sync` run,
+#   the saved model under analysis/momentum/data/spike_fade/model/,
+#   the sandbox key at /home/mfp/.mfp_test_key.txt (mode 600, owner mfp).
+# A stop or a reboot closes the arms' trades first; a crash restarts after 5 minutes, at most
+# 4 times an hour (every start and stop spends MFP reads, 60 an hour on the key).
+[Unit]
+Description=TVB-51 spike fade model arms (MFP sandbox)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=3600
+StartLimitBurst=4
+
+[Service]
+User=mfp
+WorkingDirectory=/home/mfp/tradingview-backtesting
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/mfp/tradingview-backtesting/.venv/bin/python -m analysis.momentum.spike_fade_model_arm run
+Restart=on-failure
+RestartSec=300
+KillSignal=SIGTERM
+TimeoutStopSec=180
+
+[Install]
+WantedBy=multi-user.target
