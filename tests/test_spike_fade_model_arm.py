@@ -188,6 +188,9 @@ def test_prior_extremes_from_daily_bars_are_the_studys():
     recent = {t: v for t, v in daily.items() if t > last - 70 * DAY}
     got = ma.prior_extremes({**recent, last + DAY: (1.0, 1.0)}, last + DAY + 5 * 3_600_000)
     assert got["d"] == daily[last]
+    # as the runner asks: during a day that has no bar yet, from completed days only
+    live = ma.prior_extremes(recent, last + DAY + 5 * 3_600_000)
+    assert live["d"] == daily[last] and all(np.isfinite(v) for pair in live.values() for v in pair)
     week = ma.prior_extremes(recent, last + 3_600_000)
     assert week["d"] == (want["pdh"], want["pdl"])
     assert week["w"] == (want["pwh"], want["pwl"])

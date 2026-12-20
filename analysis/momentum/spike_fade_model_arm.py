@@ -258,8 +258,11 @@ def prior_extremes(daily: dict[int, tuple[float, float]], t_ms: int) -> dict[str
         [{"t": t, "h": h, "l": lo} for t, (h, lo) in sorted(daily.items())], dtype=float
     )
     d1["t"] = d1["t"].astype("int64")
-    lv = daily_levels(d1).set_index("day")
     day = t_ms - t_ms % DAY
+    if day not in daily:  # the day being asked about is still open: it has no bar of its own yet
+        today = pd.DataFrame([{"t": day, "h": float("nan"), "l": float("nan")}])
+        d1 = pd.concat([d1[d1["t"] < day], today], ignore_index=True)
+    lv = daily_levels(d1).set_index("day")
     if day not in lv.index:
         return {}
     row = lv.loc[day]
