@@ -602,6 +602,84 @@ and checks that no earlier decision moves. Scored on 26,323 alerts, 155 days.
   that died. One period. No setting was searched; searching them now on these results would be
   the overfit. Nothing here changes what the sandbox arms do.
 
+## The model arms: built and watched live, not started (TVB-51, 2026-12-20)
+
+The owner asked for the 45-day tree model as a sandbox arm sized like his $10,000 MyFundedPerps
+account, aggressive first ("the edge of the boundary" and "maybe the full out" version), because a
+slow pass is easy to simulate and a fast one gathers data. Built: `spike_fade_model.py` (the model
+and its inputs), `spike_fade_model_arm.py` (the two arms and a no-account watch) and
+`spike_fade_model_arm_report.py`. **Neither arm has an account or has sent an order.**
+
+**What an arm does.** All 34 MFP coins. The scanner line, a market order when the mid touches it,
+out at market 10 minutes after the fill: the near_market arm's trade. Before sending, the model
+rates the alert; it is traded only when the forecast is above the 0.032% cost. Every alert is
+logged with its forecast, traded or not, and its book is recorded for 16 minutes, so a skipped
+alert can be read for what it would have made. The arm keeps its own book as a $10,000 account:
+fails when equity with open trades touches $9,500, passes when closed trades reach $11,000, then
+starts again at $10,000 and counts attempts. Trade size is a multiple of the room above $9,500,
+read at each alert. Fees in that book are the owner's (0.01% a fill); the sandbox itself charges
+0.03% a fill, logged beside each trade.
+
+| Arm | Size | Open at once | First trade |
+| - | - | - | - |
+| model_edge | 2 x room | 3 | $1,000 |
+| model_full | 4 x room | 3 | $2,000 |
+
+**The model had to be rebuilt on what a live runner can see.** Live Binance futures data is
+refused from this computer (HTTP 451), so the arm sees only MFP's feed: 34 coins, not 173. Same
+tree settings, same 45-day window, walk-forward as before, MFP coins, after cost, $500 a trade:
+
+| Taught on | MFP alerts traded | Avg after cost | Total | Actual result by fifth of forecast, lowest to highest |
+| - | - | - | - | - |
+| Every alert, no model | 4,800 of 4,800 | +0.012% | +$294 | |
+| The walk-forward's full list (173-coin counts, funding, prior levels) | 2,913 | +0.070% | +$1,027 | -0.04 -0.06 +0.01 +0.08 +0.23 |
+| Live inputs, first draft (MFP-coin counts, no prior levels) | 2,789 | +0.030% | +$414 | +0.06 -0.01 -0.06 +0.05 +0.19 |
+| Live inputs as built (MFP-coin counts + prior day / week / month levels) | 2,864 | +0.073% | +$1,038 | -0.05 -0.04 +0.01 +0.11 +0.20 |
+
+- The first draft lost most of the sorting. Adding back either the 173-coin counts (+$1,056) or the
+  line against the prior day / week / month extreme (+$990) restored it; funding did not help
+  (-$36). The levels can be had live from MFP's daily bars, so they are in. This was one look at
+  five variants on the same 155 days: the choice of the levels is partly fitted to this period.
+- How often to rebuild (full list, all coins): weekly +$7,702, every two weeks +$5,080, every four
+  +$5,606, built once in July and never again +$6,535. No order in it; read as noise. A model
+  taught today on the last 45 days and a model that has been rebuilding all along are the same
+  model on the day they are built; the arm rebuilds by a command run by hand.
+
+**The two sizes as a $10,000 account, on the history** (the live-input model, MFP coins, 155
+days; an open trade counted at its worst point in the 10 minutes; "random days" = 300 accounts on
+whole days drawn at random, up to 3 years each; "as it happened" = one account started on each of
+the 155 days and run forward). Coins spike together in the same minute, and the replay cannot
+know which three fill the slots, so both extremes are shown.
+
+| Arm | Same-minute alerts taken | Random days: pass / fail / neither | Days to pass / to fail (middle) | As it happened: pass / fail / still running |
+| - | - | - | - | - |
+| 2 x room, 3 open | in the order they came | 98% / 0% / 2% | 120 / - | 23 / 0 / 132 (77 days) |
+| 2 x room, 3 open | worst coins first | 58% / 0% / 42% | 195 / - | 0 / 0 / 155 |
+| 4 x room, 3 open | in the order they came | 92% / 0% / 8% | 53 / - | 52 / 0 / 103 (43 days) |
+| 4 x room, 3 open | worst coins first | 23% / 76% / 1% | 33 / 28 | 4 / 138 / 13 |
+| Every alert, 2 x room, 3 open | in the order they came | 36% / 0% / 64% | 104 / - | 1 / 0 / 154 |
+| Every alert, 2 x room, 3 open | worst coins first | 3% / 72% / 25% | 67 / 78 | 0 / 38 / 117 |
+| Every alert, 4 x room, 3 open | in the order they came | 36% / 41% / 23% | 32 / 48 | 15 / 38 / 102 |
+| Every alert, 4 x room, 3 open | worst coins first | 11% / 71% / 18% | 17 / 25 | 4 / 84 / 67 |
+
+- 2 x room never touched the floor in either ordering; the price is time (4 to 6 months, and four
+  in ten still undecided after 3 years in the unkind ordering). 4 x room is the fast one (about 7
+  weeks) and its outcome turns almost entirely on which coins of a broad move it happens to hold.
+- With no model, the same sizes failed far more often: the alerts the model leaves out include
+  the ones that hurt (2 x room, worst first: 72% failed against 0%).
+- The failures sit on very few days of the history (2026-12-04 above all). One period, 155 days.
+
+**Watched live, no account, no order (2026-12-20).** The watch command ran the feed and the model
+on all 34 coins. It found two venue limits the ten-coin arms never met: a market subscription takes
+at most 32 symbols, and one connection carries 32 coins' bars and books (the program now holds two
+market connections; the key allows five, four are in use until the TVB-49 week ends). MFP serves
+daily bars for all 34 coins, so the prior levels are live. The shared runner used to reconnect once
+a second after a refused subscription; it now waits a minute.
+
+**Not counted.** Fills and the spread in fast moves (the sandbox measures them); the replay sizes a
+trade from closed balance, as the arm does, and assumes every taken alert fills. Swap. The model's
+edge over taking every alert had a range through zero on all coins and rests on one period.
+
 ## Not counted
 
 - Costs and fills are now counted for MyFundedPerps (the deployment check above), with an estimated
@@ -633,3 +711,7 @@ and checks that no earlier decision moves. Scored on 26,323 alerts, 155 days.
     uv run python -m analysis.momentum.spike_fade_arms_report                       # the TVB-50 pairs, touch by touch
     uv run python -m analysis.momentum.spike_fade_exit_replay                       # TVB-51 best and worst point, exit rules on the logged book, drift by moment
     uv run python -m analysis.momentum.spike_fade_walkforward --write               # TVB-51 walk-forward what-if on the replayed alerts
+    uv run python -m analysis.momentum.spike_fade_model check                       # TVB-51 the live inputs against the full list, on history
+    uv run python -m analysis.momentum.spike_fade_model fit                         # teach on the last 45 days of the alert table, save the model
+    uv run python -m analysis.momentum.spike_fade_model_arm watch                   # no account, no order: rate live alerts on 34 coins
+    uv run python -m analysis.momentum.spike_fade_model_arm_report                  # the model arms' accounts and the model's sorting (--watch for the watch log)

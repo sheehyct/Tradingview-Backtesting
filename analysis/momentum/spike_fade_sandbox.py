@@ -66,6 +66,8 @@ REST = "https://sandbox.myfundedperpetuals.com"
 ACCOUNT_STREAM = "wss://account-stream.myfundedperpetuals.com/v1/sandbox/stream"
 MARKET_STREAM = "wss://api-stream.myfundedperpetuals.com/v1/market-data"
 TEST_KEY_PREFIX = "fp_test_"
+SUB_MAX = 32  # MFP: symbols in one market subscription
+SUB_ERR_WAIT_S = 60.0  # after a refused subscription, before connecting again
 ACCOUNT_NAME = "API Sandbox 2"
 COINS = ("ETH", "BCH", "DOGE", "ETC", "AVAX", "FIL", "1000PEPE", "SOL", "1000SHIB", "LINK")
 NOTIONAL = 500.0
@@ -228,6 +230,8 @@ class Runner:
         ] = {}  # symbol -> {cid, fill_time, due, side}; saved to the state file
         self.closers: dict[str, asyncio.Task] = {}
         self.start_balance: float | None = None
+        self.max_loss = MAX_LOSS  # the balance drop that stops new orders
+        self.allow_missing = False  # True: a coin MFP does not list is dropped, not fatal
         self.halted = False
         self.ready = asyncio.Event()
         self.failure: str | None = None
@@ -333,7 +337,10 @@ class Runner:
                 self.markets[s] = m
                 self.symbol_of[m["market_id"]] = s
         missing = [s for s in self.symbols if s not in self.markets]
-        if missing:
+        if missing and self.allow_missing and self.markets:
+            self.log("not_listed", symbols=missing)
+            print(f"Not tradable on MFP now, left out: {missing}", flush=True)
+        elif missing:
             raise Fatal(f"not in MFP's market list: {missing}")
 
     # ---- market stream
@@ -417,21 +424,32 @@ class Runner:
             self.last_mark[s] = e.get("price")
             self.log("mark", s=s, t=e.get("time"), p=e.get("price"))
 
+    def stream_symbols(self) -> list[str]:
+        """The coins this runner's own market connection names."""
+        return self.symbols
+
+    def subscriptions(self) -> list[tuple[str, dict]]:
+        """(channel, payload) for the market stream; MFP takes at most 32 symbols a subscription."""
+        subs, symbols = [], self.stream_symbols()
+        for i in range(0, len(symbols), SUB_MAX):
+            base = {"symbols": symbols[i : i + SUB_MAX], "providers": ["binance"]}
+            subs += [
+                ("candles", {**base, "intervals": ["15m"], "historyLimit": 0}),
+                ("books", base),
+                ("ticks", base),
+            ]
+        return subs
+
     async def market_loop(self) -> None:
         delay = 1.0
         while not self.done.is_set():
+            hold = 0.0
             try:
                 async with websockets.connect(
                     MARKET_STREAM, additional_headers=self.auth, max_size=None
                 ) as ws:
                     self.ws_market = ws
-                    base = {"symbols": self.symbols, "providers": ["binance"]}
-                    subs = (
-                        ("candles", {**base, "intervals": ["15m"], "historyLimit": 0}),
-                        ("books", base),
-                        ("ticks", base),
-                    )
-                    for i, (channel, payload) in enumerate(subs, 1):
+                    for i, (channel, payload) in enumerate(self.subscriptions(), 1):
                         await ws.send(
                             json.dumps(
                                 {"op": "sub", "id": i, "channel": channel, "payload": payload}
@@ -463,6 +481,8 @@ class Runner:
                                         )
                             elif op in ("sub_err", "end"):
                                 self.log("market_resubscribe", op=op, error=frame.get("error"))
+                                if op == "sub_err":  # a refused filter: asking again at once
+                                    hold = SUB_ERR_WAIT_S  # would only spend connection admissions
                                 break
                             elif op == "draining":
                                 break
@@ -479,7 +499,7 @@ class Runner:
                 if code in (4001, 4002, 4003, 4029):
                     self.fail(f"market stream closed with code {code}")
                     return
-            await asyncio.sleep(delay)
+            await asyncio.sleep(max(delay, hold))
             delay = min(delay * 2, 30.0)
 
     # ---- account stream
@@ -602,7 +622,7 @@ class Runner:
         elif kind == "account":
             balance = (frame.get("account") or {}).get("balance")
             if balance is not None and self.start_balance is not None:
-                if float(balance) < self.start_balance - MAX_LOSS and not self.halted:
+                if float(balance) < self.start_balance - self.max_loss and not self.halted:
                     self.halted = True
                     self.log("halted", balance=balance, start=self.start_balance)
                     print("Loss limit of the experiment reached: no new orders.", flush=True)

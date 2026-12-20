@@ -299,11 +299,13 @@ class ArmRunner(Runner):
             self.pending.add(s)
             asyncio.create_task(self.fire(self.k, s, side, line))
 
-    async def fire(self, k: int, s: str, side: str, line: float) -> None:
+    async def fire(
+        self, k: int, s: str, side: str, line: float, notional: float = NOTIONAL
+    ) -> None:
         """Send the one market order of a touch, then wait for its fill to arrive on the stream."""
         try:
             m = self.markets[s]
-            size = order_size(NOTIONAL, line, m["size_step"], m["min_size"], m["min_notional"])
+            size = order_size(notional, line, m["size_step"], m["min_size"], m["min_notional"])
             if size is None or s not in self.top:
                 self.log("skip", k=k, symbol=s, side=side, why="size too small or no book")
                 return

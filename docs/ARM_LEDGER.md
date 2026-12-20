@@ -1054,6 +1054,31 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
   +0.23%). Both rest on one period and perfect fills at the line.
 - **Not counted:** fills and spread in the walk-forward; 5 moments is the whole live sample.
 
+### TVB-51 the model arms: `model_edge` and `model_full` (2026-12-20) -- BUILT, NOT STARTED; exploratory, awaiting the owner's go and two sandbox accounts
+
+- **In trader terms:** the scanner-line fade by market order with the 10-minute exit, on all 34
+  MFP coins, but only on alerts a model rates. The model is the walk-forward's 45-day tree model
+  rebuilt on what a live runner can see (MFP's own feed): how far the line is, the coin's normal
+  range, how many other MFP coins are already alerting, the hour, and where the line sits against
+  the prior day, week and month extreme. Each arm keeps a simulated $10,000 prop account (fail at
+  $9,500 with open trades counted, pass at $11,000 closed, floor never moves, then start again)
+  and sizes every trade as a multiple of the room above $9,500: `model_edge` 2 x room, at most 3
+  trades open ($1,000 first trade); `model_full` 4 x room, at most 3 open ($2,000 first trade).
+  Every alert is logged with its forecast whether traded or not.
+- **Numbers (history only, no live trade yet):** on MFP coins after cost the live-input model kept
+  +0.073% a trade on 2,864 of 4,800 alerts (+$1,038 on $500 a trade) against +0.012% (+$294) for
+  every alert; its lowest fifth of forecasts made -0.05%, its highest +0.20%. As a $10,000 account
+  over 155 days: 2 x room never touched the floor in the kind or the unkind ordering of
+  same-minute alerts and took 120 to 195 days to pass; 4 x room passed in about 53 days in the
+  kind ordering (92%, no fails) and failed 76% of the time in the unkind one.
+- **Cross-arm:** against near_market (same trade, every alert, $500 fixed, ten coins) these add
+  the model's filter, 24 more coins, and sizing that grows and shrinks with the account. With no
+  model the same sizes failed far more often on the history (2 x room, unkind ordering: 72%
+  against 0%). The first draft of the live inputs, without the prior levels, lost most of the
+  sorting (+$414); the levels or the 173-coin counts each restored it.
+- **Not counted:** fills, fast-move spread, swap; one period; the choice to add the levels was
+  made on this same history. The model's edge over every alert has a range through zero.
+
 ## Maintenance rule
 
 Every round: add a card per new arm (trader terms FIRST, then numbers),
