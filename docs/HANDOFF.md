@@ -123,7 +123,7 @@ every push.
 
 - Review status: N/A (the owner's standing word, 2026-11-21: no external reviews while the work
   is exploratory; a review is requested when a line is about to become a notice field or a rule)
-- Commits to review: none requested. For the record the session is `3501cd4..{close-out}` on
+- Commits to review: none requested. For the record the session is `3501cd4..7da929c` on
   `main` (3501cd4 is the commit the session started from).
 - Scope / what changed: an exit replay and a walk-forward what-if on the spike fade, a tree model
   on live inputs, two model-filtered sandbox arms sized as a prop account with their report and a
