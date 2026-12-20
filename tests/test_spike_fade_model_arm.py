@@ -608,3 +608,27 @@ def test_a_bar_history_request_mfp_puts_off_is_asked_again(tmp_path):
     hub.ask_stream = ask_stream
     asyncio.run(hub.history(None, "ETHUSDT", "1d", 3))
     assert asked == ["ETHUSDT", "ETHUSDT"] and list(hub.daily["ETHUSDT"].values()) == [(3.0, 0.5)]
+
+
+def test_a_trade_that_closed_while_the_program_was_away_is_settled_and_marked(tmp_path):
+    calls = []
+
+    async def scenario():
+        r = _arm(tmp_path, calls)
+        await _ready(r)
+        body = await _open(r, calls, "ETHUSDT", 98.9, 99.0)
+        await asyncio.sleep(0.3)  # the entry's own wait for its fill ends
+        r.top["ETHUSDT"] = (99.5, 99.6)
+        # the stream comes back with the position gone and no closing fill
+        r.on_account_frame(
+            _frame("snapshot", account={"balance": 100000.0}, orders=[], positions=[])
+        )
+        await r.settle_orphans(wait_s=0)
+        return r, body
+
+    r, body = asyncio.run(scenario())
+    assert r.legs == {} and "ETHUSDT" not in r.held
+    row = _log(tmp_path, EDGE, "trade_closed")[-1]
+    assert row["estimated"] and row["counted"]
+    want = (99.5 - 99.0) * body["size"] - (99.5 + 99.0) * body["size"] * 0.0001
+    assert r.eval.closed == pytest.approx(10_000.0 + want)

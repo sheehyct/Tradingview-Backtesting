@@ -39,6 +39,11 @@ FIXED BEFORE ANY ORDER IS SENT (2026-12-20; the owner's choices are marked)
   taken first, and took about 4 to 6 months to pass. The second passed in about 7 weeks in the
   order the alerts came and failed three times in four with the worst coins taken first: its
   result turns on which coins of a broad move fill the three slots (receipt, TVB-51).
+- IF THE COMPUTER STOPS: nothing on MFP closes a trade for the arm, so a trade open at that moment
+  stays open until the program runs again; it is then closed at once if its 10 minutes have passed.
+  The simulated account, the attempt count and the open trades are kept in a file and picked up on
+  restart; alerts during the gap are missed, and equity is not watched during it. A trade that
+  closed during the gap with no fill seen is settled at the book on restart and marked estimated.
 - Runs 28 days from its first start. Each arm stops opening when its real sandbox balance is
   $20,000 below where it started (a broken-program stop, far outside anything the rules produce), and
   stops if it finds an order or a position on its account that it did not create.
@@ -103,6 +108,7 @@ HISTORY_GAP_S = (
 LATE_GAP_S = 0.3  # between requests for a bar that is late at a bar's open
 DAILY_BARS = 70  # enough for the whole prior month
 SEEN_KEPT = 400
+ORPHAN_WAIT_S = 60.0  # for a closing fill to arrive before a vanished trade is settled at the book
 PER_CONNECTION = 32  # coins one market connection may carry bars and books for
 
 
@@ -464,6 +470,36 @@ class ModelArm(ArmRunner):
         )
         if mine and self.eval.settle(pnl):
             self.end_attempt("passed", self.eval.closed)
+        self.save_state()
+
+    def adopt_snapshot(self, frame: dict) -> None:
+        super().adopt_snapshot(frame)
+        if any(s not in self.positions for s in self.legs):
+            asyncio.create_task(self.settle_orphans())
+
+    async def settle_orphans(self, wait_s: float = ORPHAN_WAIT_S) -> None:
+        """A trade in the book with no position on the account (it closed while the program or its
+        stream was away). Its closing fill is waited for; if none comes it is settled at the book
+        now and marked estimated, so the book never carries a trade that no longer exists."""
+        await asyncio.sleep(wait_s)
+        for s in [s for s in self.legs if s not in self.positions and s not in self.pending]:
+            leg, top = self.legs.pop(s), self.top.get(s)
+            entry = leg["cost"] / leg["qty"] if leg["qty"] else 0.0
+            price = entry if top is None else (top[0] if leg["side"] == "buy" else top[1])
+            mine = leg["attempt"] == self.eval.attempt
+            pnl = leg_close(leg, {"size": leg["qty"], "price": price})
+            self.log(
+                "trade_closed",
+                s=s,
+                pnl=round(pnl, 4),
+                estimated=True,
+                attempt=leg["attempt"],
+                counted=mine,
+                balance=round(self.eval.closed + (pnl if mine else 0), 2),
+            )
+            print(f"[{self.arm.name}] {s} closed while away: settled at the book now.", flush=True)
+            if mine and self.eval.settle(pnl):
+                self.end_attempt("passed", self.eval.closed)
         self.save_state()
 
     def end_attempt(self, outcome: str, equity: float) -> None:
