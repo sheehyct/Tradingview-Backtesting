@@ -579,3 +579,32 @@ def test_the_report_gives_every_alert_a_paper_result_and_reads_the_accounts(tmp_
     text = "\n".join(rep.summary(report))
     assert "attempt 1 FAILED" in text and "1 3 trades open" in text
     assert rep.summary(rep.build(tmp_path / "nothing")) == ["No model arm log yet."]
+
+
+def test_a_bar_history_request_mfp_puts_off_is_asked_again(tmp_path):
+    assert ma.retry_after_s('{"_tag": "RequestFailed", "retryAfterMs": 1500}') == 2.0
+    assert ma.retry_after_s('{"_tag": "HistoryFetchFailed"}') is None
+    hub = ma.ModelHub("fp_test_placeholder", [], 0, tmp_path)
+    asked = []
+
+    async def ask_stream(ws, method, payload=None, timeout=15.0):
+        asked.append(payload["symbol"])
+        if len(asked) == 1:
+            raise RuntimeError('{"_tag": "RequestFailed", "retryAfterMs": 1}')
+        day = sb.now_ms() - sb.now_ms() % DAY - DAY
+        return [
+            {
+                "symbol": "ETHUSDT",
+                "openTime": day,
+                "closeTime": day + DAY - 1,
+                "open": "1",
+                "high": "3",
+                "low": "0.5",
+                "close": "2",
+                "isFinal": True,
+            }
+        ]
+
+    hub.ask_stream = ask_stream
+    asyncio.run(hub.history(None, "ETHUSDT", "1d", 3))
+    assert asked == ["ETHUSDT", "ETHUSDT"] and list(hub.daily["ETHUSDT"].values()) == [(3.0, 0.5)]

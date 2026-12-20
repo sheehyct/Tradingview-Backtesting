@@ -60,6 +60,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -189,6 +190,12 @@ class Eval:
         for k, v in state.items():
             if hasattr(self, k):
                 setattr(self, k, v)
+
+
+def retry_after_s(error: str) -> float | None:
+    """The wait MFP names in a refused request ("retryAfterMs"), in seconds, at most a minute."""
+    m = re.search(r'"retryAfterMs":\s*(\d+)', error)
+    return min(int(m.group(1)) / 1000 + 0.5, 60.0) if m else None
 
 
 def leg_open(leg: dict | None, f: dict, attempt: int) -> dict:
@@ -547,12 +554,23 @@ class ModelHub(Hub):
         super().take_candle(c)
 
     async def history(self, ws, s: str, interval: str, limit: int) -> None:
+        """One coin's bar history. A request MFP puts off (its 30-a-minute budget) is asked again
+        after the wait it names, twice at most; without that the coin would have no line for hours."""
         payload = {"provider": "binance", "symbol": s, "interval": interval, "limit": limit}
-        try:
-            for c in await self.ask_stream(ws, "candles.history", payload) or []:
-                self.take_candle({**c, "interval": c.get("interval", interval)})
-        except (TimeoutError, RuntimeError, websockets.exceptions.ConnectionClosed) as e:
-            self.log("backfill_error", symbol=s, interval=interval, error=str(e)[:200])
+        for attempt in range(3):
+            try:
+                for c in await self.ask_stream(ws, "candles.history", payload) or []:
+                    self.take_candle({**c, "interval": c.get("interval", interval)})
+                return
+            except RuntimeError as e:
+                wait = retry_after_s(str(e))
+                self.log("backfill_error", symbol=s, interval=interval, error=str(e)[:200])
+                if wait is None or attempt == 2:
+                    return
+                await asyncio.sleep(wait)
+            except (TimeoutError, websockets.exceptions.ConnectionClosed) as e:
+                self.log("backfill_error", symbol=s, interval=interval, error=str(e)[:200])
+                return
 
     async def backfill(self, ws, symbols: list[str], limit: int = NTR_N + 5) -> None:
         """15m history for these coins, paced; then the daily bars when today's are not in yet.
