@@ -21,6 +21,13 @@ Order of work: 1m for every coin first (the most perishable), then 5m, 15m, 1d, 
 
     uv run python -m analysis.momentum.spike_fade_fetch            # full run
     uv run python -m analysis.momentum.spike_fade_fetch --coins BTC,VVV --out-tag smoke
+
+A HIP-3 dex (added 2026-12-20 for the xyz alert-clock replay): `--dex xyz` reads that dex's universe
+(`meta` with `dex`, names come back prefixed, "xyz:NVDA") and writes under data/spike_fade_xyz/ so the
+main-dex loader never sees it. File names use "_" for the ":" (Windows). `--intervals`, `--live-only`
+and `--no-funding` trim the pull; the defaults are the original full main-dex run.
+
+    uv run python -m analysis.momentum.spike_fade_fetch --dex xyz --intervals 15m,1d,1m --live-only --no-funding
 """
 
 from __future__ import annotations
@@ -84,10 +91,10 @@ def post(client: httpx.Client, body: dict, attempts: int = 6) -> object:
     raise RuntimeError(f"venue request failed {body.get('type')}: {last}")
 
 
-def universe(client: httpx.Client, pacer: Pacer) -> list[dict]:
-    """Main dex only (dex omitted = the first perp dex). Delisted rows are kept and flagged."""
+def universe(client: httpx.Client, pacer: Pacer, dex: str = "") -> list[dict]:
+    """One perp dex ("" = the first perp dex). Delisted rows are kept and flagged."""
     pacer.charge(20)
-    meta = post(client, {"type": "meta"})
+    meta = post(client, {"type": "meta", "dex": dex} if dex else {"type": "meta"})
     return [
         {
             "coin": row["name"],
@@ -162,33 +169,50 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--coins", help="comma list; default = every main-dex perp, delisted included")
     ap.add_argument("--out-tag", default="", help="suffix for the snapshot directory name")
+    ap.add_argument("--dex", default="", help="a HIP-3 dex name, e.g. xyz; default = the main dex")
+    ap.add_argument("--intervals", default=",".join(ORDER), help="comma list, pulled in this order")
+    ap.add_argument("--live-only", action="store_true", help="leave delisted coins out")
+    ap.add_argument("--no-funding", action="store_true", help="skip the funding pull")
     args = ap.parse_args(argv)
+    intervals = tuple(args.intervals.split(","))
+    if set(intervals) - set(IV_MS):
+        ap.error(f"unknown interval in {intervals}")
+    root = DATA.with_name(f"{DATA.name}_{args.dex}") if args.dex else DATA
 
     as_of = (int(time.time() * 1000) // MIN) * MIN
     stamp = datetime.fromtimestamp(as_of / 1000, tz=timezone.utc).strftime("%Y%m%dT%H%MZ")
-    out = DATA / (stamp + (f"_{args.out_tag}" if args.out_tag else ""))
+    out = root / (stamp + (f"_{args.out_tag}" if args.out_tag else ""))
     out.mkdir(parents=True, exist_ok=True)
 
     pacer = Pacer(WEIGHT_PER_MIN)
     t0 = time.monotonic()
     with httpx.Client() as client:
-        uni = universe(client, pacer)
+        uni = universe(client, pacer, args.dex)
+        if args.live_only:
+            uni = [u for u in uni if not u["delisted"]]
         if args.coins:
             wanted = set(args.coins.split(","))
             uni = [u for u in uni if u["coin"] in wanted]
-        manifest = {"as_of_ms": as_of, "as_of": stamp, "dex": "main", "universe": uni, "files": {}}
+        manifest = {
+            "as_of_ms": as_of,
+            "as_of": stamp,
+            "dex": args.dex or "main",
+            "universe": uni,
+            "files": {},
+        }
         print(
             f"as_of {stamp}  coins {len(uni)} ({sum(u['delisted'] for u in uni)} delisted)",
             flush=True,
         )
 
-        for iv in ORDER:
+        for iv in intervals:
             for k, u in enumerate(uni, 1):
                 coin = u["coin"]
+                name = coin.replace(":", "_")
                 rows = fetch_candles(client, pacer, coin, iv, as_of)
                 if rows:
-                    write(out / f"{coin}_{iv}.json", rows)
-                manifest["files"][f"{coin}_{iv}"] = {
+                    write(out / f"{name}_{iv}.json", rows)
+                manifest["files"][f"{name}_{iv}"] = {
                     "n": len(rows),
                     "first_t": rows[0]["t"] if rows else None,
                     "last_t": rows[-1]["t"] if rows else None,
@@ -201,11 +225,12 @@ def main(argv: list[str] | None = None) -> None:
                     )
             (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
 
-        for k, u in enumerate(uni, 1):
+        for k, u in enumerate([] if args.no_funding else uni, 1):
+            name = u["coin"].replace(":", "_")
             rows = fetch_funding(client, pacer, u["coin"], as_of)
             if rows:
-                write(out / f"{u['coin']}_funding.json", rows)
-            manifest["files"][f"{u['coin']}_funding"] = {"n": len(rows)}
+                write(out / f"{name}_funding.json", rows)
+            manifest["files"][f"{name}_funding"] = {"n": len(rows)}
             if k % 25 == 0 or k == len(uni):
                 print(f"  funding {k}/{len(uni)}  weight {pacer.spent:.0f}", flush=True)
 
