@@ -110,20 +110,43 @@ Alerts a symbol a day by day group, and how often the flat 0.75% sets the line i
 | 23:00 | 1.59 | 1.32 | 1.32 |
 | 23:30 | 1.32 | 1.06 | 1.06 |
 
-### POST-HOC 1: the time-of-day dial (Table A's bars)
+### POST-HOC 1a: the time-of-day dial (Table A's bars)
 
-Line = max(0.75%, 3 x recent range, m x this half hour's norm). m = 3 is Table A's floor.
+Line = max(0.75%, 3 x recent range, m x this half hour's norm). 'Pushes' = after the 30-minute cooldown and the grouping. The first column is the rule as it runs today.
 
 | | current rule | m = 1 | m = 1.5 | m = 2 | m = 3 |
 |---|---|---|---|---|---|
-| a weekday: mean a day | 325.7 | 279.2 | 226.7 | 186.9 | 136.8 |
-| a Saturday: mean a day | 80.0 | 79.8 | 79.0 | 78.2 | 74.6 |
-| a Sunday: mean a day | 247.0 | 215.8 | 175.8 | 150.6 | 122.4 |
-| 04:00-04:29 NY: a weekday | 14.6 | 14.1 | 12.1 | 9.3 | 4.6 |
-| 08:30-08:59 NY: a weekday | 14.1 | 14.1 | 13.9 | 12.9 | 9.0 |
-| 09:30-09:59 NY: a weekday | 94.7 | 56.3 | 24.6 | 10.6 | 3.3 |
-| 20:00-20:29 NY: a weekday | 12.1 | 10.7 | 8.1 | 5.8 | 3.5 |
-| busiest weekday half hour | 09:30 NY 29.1% | 09:30 NY 20.2% | 09:30 NY 10.8% | 08:30 NY 6.9% | 08:30 NY 6.6% |
+| a weekday: alerts a day | 325.7 | 279.2 | 226.7 | 186.9 | 136.8 |
+| a weekday: pushes a day | 171.1 | 166.6 | 153.0 | 135.4 | 104.9 |
+| a Saturday: alerts a day | 80.0 | 79.8 | 79.0 | 78.2 | 74.6 |
+| a Saturday: pushes a day | 61.6 | 61.6 | 60.8 | 60.0 | 57.0 |
+| a Sunday: alerts a day | 247.0 | 215.8 | 175.8 | 150.6 | 122.4 |
+| a Sunday: pushes a day | 133.0 | 125.4 | 112.6 | 102.4 | 86.0 |
+| weekday pushes: middle day / busy day (p90) / busiest | 174/199/216 | 167/196/215 | 152/184/206 | 134/164/194 | 104/130/169 |
+| 04:00-04:29 NY: alerts / pushes a weekday | 14.6 / 8.6 | 14.1 / 8.5 | 12.1 / 7.5 | 9.3 / 6.2 | 4.6 / 3.9 |
+| 08:30-08:59 NY: alerts / pushes a weekday | 14.1 / 5.3 | 14.1 / 5.3 | 13.9 / 5.2 | 12.9 / 4.9 | 9.0 / 3.7 |
+| 09:30-09:59 NY: alerts / pushes a weekday | 94.7 / 16.1 | 56.3 / 13.8 | 24.6 / 10.2 | 10.6 / 6.2 | 3.3 / 2.8 |
+| 20:00-20:29 NY: alerts / pushes a weekday | 12.1 / 7.6 | 10.7 / 6.8 | 8.1 / 5.4 | 5.8 / 4.4 | 3.5 / 2.9 |
+| busiest weekday half hour (alerts) | 09:30 NY 29.1% | 09:30 NY 20.2% | 09:30 NY 10.8% | 08:30 NY 6.9% | 08:30 NY 6.6% |
+
+### POST-HOC 1b: the time-of-day dial (with the per-symbol floor, Table B's bars)
+
+Line = max(1 stress bar, 3 x recent range, m x this half hour's norm). 'Pushes' = after the 30-minute cooldown and the grouping. The first column is the rule as it runs today.
+
+| | current rule | m = 1 | m = 1.5 | m = 2 | m = 3 |
+|---|---|---|---|---|---|
+| a weekday: alerts a day | 282.2 | 125.8 | 90.7 | 70.0 | 52.4 |
+| a weekday: pushes a day | 151.4 | 72.4 | 63.9 | 54.1 | 41.8 |
+| a Saturday: alerts a day | 54.5 | 17.5 | 17.5 | 17.5 | 17.2 |
+| a Saturday: pushes a day | 43.2 | 16.5 | 16.5 | 16.5 | 16.5 |
+| a Sunday: alerts a day | 224.0 | 61.2 | 52.0 | 41.8 | 32.0 |
+| a Sunday: pushes a day | 127.2 | 47.8 | 42.2 | 36.5 | 30.8 |
+| weekday pushes: middle day / busy day (p90) / busiest | 162/174/204 | 72/94/121 | 62/88/110 | 54/79/98 | 38/68/83 |
+| 04:00-04:29 NY: alerts / pushes a weekday | 8.6 / 6.5 | 1.4 / 1.4 | 1.4 / 1.4 | 1.2 / 1.2 | 1.2 / 1.2 |
+| 08:30-08:59 NY: alerts / pushes a weekday | 10.4 / 5.1 | 4.5 / 2.5 | 4.4 / 2.4 | 4.1 / 2.2 | 3.1 / 1.8 |
+| 09:30-09:59 NY: alerts / pushes a weekday | 86.7 / 15.8 | 45.6 / 13.2 | 17.9 / 8.9 | 7.7 / 5.2 | 1.9 / 1.8 |
+| 20:00-20:29 NY: alerts / pushes a weekday | 8.2 / 6.4 | 3.3 / 3.0 | 3.1 / 2.8 | 2.4 / 2.3 | 1.4 / 1.3 |
+| busiest weekday half hour (alerts) | 09:30 NY 30.7% | 09:30 NY 36.3% | 09:30 NY 19.8% | 09:30 NY 11.0% | 15:30 NY 7.2% |
 
 ### POST-HOC 2: what goes quiet under the stack's line (Table B's bars, before the cooldown)
 

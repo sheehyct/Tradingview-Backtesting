@@ -77,6 +77,9 @@ POST-HOC (added 2026-12-20 AFTER the first read of Tables A and B; not in the li
   Two views were added so that reading can be judged from both sides; neither picks a setting.
   POST-HOC 1, the dial: the same floor with the norm multiplied by 1, 1.5, 2 and 3 while the recent
   range keeps its 3: line = max(0.75%, 3 x ntr, m x norm). The spread is the reading.
+  (Extended the same day, after the owner picked "about 11 at the open", m = 2: each setting is also
+  shown after the cooldown and the grouping, and a second table, 1b, repeats it with the per-symbol
+  floor in place of the flat 0.75% on Table B's bars.)
   POST-HOC 2, what goes quiet: the current rule's alerts split by whether the stack's line also
   alerts on that symbol, direction and bar, with how far each bar went from prevC by its close
   (hindsight: known 15 minutes later, not at the alert).
@@ -406,30 +409,50 @@ def half_hours(b: pd.DataFrame, mask: pd.Series) -> pd.DataFrame:
 # ---------------------------------------------------------------- post-hoc
 
 
-def dial(b: pd.DataFrame, mask: pd.Series) -> list[str]:
+def dial(b: pd.DataFrame, mask: pd.Series, with_sym: bool = False) -> list[str]:
+    """The norm's multiple m as a dial; with_sym puts the stress bar in place of the flat 0.75%."""
+    floor = "1 stress bar" if with_sym else "0.75%"
     out = [
-        "### POST-HOC 1: the time-of-day dial (Table A's bars)\n",
-        "Line = max(0.75%, 3 x recent range, m x this half hour's norm). m = 3 is Table A's floor.\n",
+        f"### POST-HOC 1{'b' if with_sym else 'a'}: the time-of-day dial"
+        f" ({'with the per-symbol floor, Table B' if with_sym else 'Table A'}'s bars)\n",
+        f"Line = max({floor}, 3 x recent range, m x this half hour's norm). 'Pushes' = after the 30-minute "
+        "cooldown and the grouping. The first column is the rule as it runs today.\n",
         "| | current rule | m = 1 | m = 1.5 | m = 2 | m = 3 |",
         "|---|---|---|---|---|---|",
     ]
     dates = b.loc[mask, ["ny_date", "group"]].drop_duplicates().sort_values("ny_date")
-    res = {"current rule": summarise(alerts(b, "th_now", mask), dates)}
+    base = np.maximum(b["stress"], MULT * b["ntr"]) if with_sym else b["th_now"]
+    evs = {"current rule": alerts(b, "th_now", mask)}
     for m in (1.0, 1.5, 2.0, 3.0):
-        t = b.assign(th_m=np.maximum(b["th_now"], m * b["norm"]))
-        res[f"m = {m:g}"] = summarise(alerts(t, "th_m", mask), dates)
+        evs[f"m = {m:g}"] = alerts(b.assign(th_m=np.maximum(base, m * b["norm"])), "th_m", mask)
+    res = {k: summarise(e, dates) for k, e in evs.items()}
+    psh = {k: summarise(pushes(cooldown(e)), dates, "push") for k, e in evs.items()}
     for g in GROUPS:
         out.append(
-            f"| a {g}: mean a day | " + " | ".join(fmt(r[g]["mean"]) for r in res.values()) + " |"
+            f"| a {g}: alerts a day | " + " | ".join(fmt(r[g]["mean"]) for r in res.values()) + " |"
         )
+        out.append(
+            f"| a {g}: pushes a day | " + " | ".join(fmt(r[g]["mean"]) for r in psh.values()) + " |"
+        )
+    out.append(
+        "| weekday pushes: middle day / busy day (p90) / busiest | "
+        + " | ".join(
+            "/".join(fmt(r["weekday"][k], 0) for k in ("median", "p90", "max"))
+            for r in psh.values()
+        )
+        + " |"
+    )
     for w in ("04:00-04:29 NY", "08:30-08:59 NY", "09:30-09:59 NY", "20:00-20:29 NY"):
         out.append(
-            f"| {w}: a weekday | "
-            + " | ".join(fmt(r["windows"][w]["per_weekday"]) for r in res.values())
+            f"| {w}: alerts / pushes a weekday | "
+            + " | ".join(
+                f"{fmt(res[k]['windows'][w]['per_weekday'])} / {fmt(psh[k]['windows'][w]['per_weekday'])}"
+                for k in res
+            )
             + " |"
         )
     out.append(
-        "| busiest weekday half hour | "
+        "| busiest weekday half hour (alerts) | "
         + " | ".join(f"{r['busiest']['slot']} {r['busiest']['share']:.1%}" for r in res.values())
         + " |"
     )
@@ -637,7 +660,12 @@ def main(argv: list[str] | None = None) -> None:
         for s, r in hh.iterrows()
     ]
     out.append("")
-    out += dial(b, mask_a) + dropped(b, mask_b) + by_class_stack(b, mask_b)
+    out += (
+        dial(b, mask_a)
+        + dial(b, mask_b, with_sym=True)
+        + dropped(b, mask_b)
+        + by_class_stack(b, mask_b)
+    )
     p = pd.DataFrame()
     if not args.no_pace:
         p = pace(b, sorted(b["sym"].unique()))
