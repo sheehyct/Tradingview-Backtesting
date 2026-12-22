@@ -842,7 +842,7 @@ Without that one day in the scoring (the model was still taught on it):
 
 The model still does not sort: 10 of 60 scrambled copies matched its average, 22 of 60 its gap inside the buys.
 
-A stop, filled 1 point worse than its price, buys only, 10% a trade, three slots (return / drawdown):
+(Too kind, corrected under TVB-56.) A stop, filled 1 point worse than its price, buys only, 10% a trade, three slots (return / drawdown):
 
 | Stop | Unseen year | Known period |
 |---|---|---|
@@ -855,6 +855,97 @@ With the 10% stop the average trade is still below zero in both periods (-0.098%
 numbers are better because of the slots. A crash fill can be far worse than 1 point. Three widths were tried
 after the fact, so the 10% is a lead, not a finding.
 
+## Buy the drops with a kill switch, on the last closed year (TVB-56, 2026-12-22)
+
+Rules and reading: `SPIKE_FADE_SWITCH_PREREG.md`, pushed (a1b1ea9) before the download. Binance 1m bars,
+2024-06-01 to 2025-05-31, all checksums passed; 29 of the 34 MyFundedPerps coins have all 12 months, ASTER
+none, and HYPE, PUMP, PENGU and TRUMP part. 3,087 drops over 320 scored days. A new account replay steps
+minute by minute through every open trade; with no switch it gives the older replay's balance to the cent.
+
+### The reading fixed in advance
+
+10% a trade, three slots, 0.045%:
+
+| Buy every drop | Return | Drawdown | Return / drawdown | Average trade % (90% range) | Reading |
+|---|---|---|---|---|---|
+| No switch | +41.5% | 3.8% | 11.0 | +0.244 (+0.169 to +0.322) | held up |
+| Stop 10% | +33.6% | 3.6% | 9.4 | +0.203 (+0.131 to +0.279) | held up |
+| Loss switch (lead): 3% loss, 24h off | +23.6% | 3.0% | 7.9 | +0.158 (+0.093 to +0.222) | held up |
+| Crowd switch: 10 coins, 24h off | +10.9% | 3.9% | 2.8 | +0.107 (+0.031 to +0.184) | held up |
+
+- **The trade held up in all four versions.**
+- **No switch earned its place on this year.** Its liquidation days paid the buyer: 2024-08-05 +1.26% a
+  trade, 2024-12-09 +0.68%, 2025-02-03 +3.42%, 2025-04-07 -0.39% (7 trades). Only the switches' cost shows.
+- **Never short stays:** all shorts -0.078% (-0.179 to +0.013).
+- **Starting again after a crash (four events, 4 x room, no switch):** accounts opened 1, 2 and 3 days
+  after passed 97%, 100% and 100%; 5 and 7 days after 94% and 97%. No sign that waiting helps.
+
+### Beside it (not used for the readings)
+
+| | Return / drawdown | Average trade % (90% range) |
+|---|---|---|
+| The model | +26.0% / 5.8% | +0.103 (+0.037 to +0.169) |
+| The model, drops only | +28.1% / 3.8% | +0.248 (+0.161 to +0.339) |
+| Sides switched on by their own last 45 days | +27.4% / 6.2% | +0.125 (+0.041 to +0.207) |
+| Every spike | +36.0% / 7.1% | +0.088 (+0.032 to +0.141) |
+| Buy every drop, standard fees 0.085% | +33.8% / 3.8% | +0.204 (+0.132 to +0.281) |
+
+Elite test opened on every day, pass / fail (the rest still open):
+
+| Buy every drop | This year, 2 x room | This year, 4 x | The 520 seen days, 2 x | Seen, 4 x |
+|---|---|---|---|---|
+| No switch | 100 / 0 | 84 / 16 | 69 / 23 | 66 / 27 |
+| Stop 10% | 94 / 0 | 86 / 14 | 75 / 15 | 64 / 29 |
+| Loss switch | 99 / 0 | 90 / 10 | 79 / 11 | 67 / 26 |
+| Crowd switch | 66 / 0 | 66 / 33 | 49 / 0 | 85 / 1 |
+
+### What the switches did on the days already seen (hindsight, 2025-07-16 to 2026-12-17)
+
+- No switch +30.3% / 14.4%; stop 10% +28.8% / 9.6%; loss switch +32.0% / 6.1%; crowd switch +17.5% / 3.2%.
+- 2025-10-10 at $1,000 a trade: -$900, -$841, -$312, $0. The first wave (20:53 to 20:56 UTC) closed 3% to 4%
+  down before the collapse at 21:12, which is what trips the loss switch. On 2026-12-04 the same first loss
+  came before a bounce of +4%, so there it costs a little.
+- The loss switch is touchy: at 5% it misses 2025-10-10 (-$902). The crowd switch works at 5, 10 and 15 coins
+  for 6 or 24 hours; at 72 hours it gives up nearly all the return.
+- **Correction to TVB-55:** its 10% stop looked better (drawdown 15.1% to 5.4%) because every stop was filled 1
+  point past the stop and the freed slot was not refilled. Minute by minute the drawdown goes from 14.4% to
+  9.6% and 2025-10-10 is hardly helped.
+- The +$669 quoted for 2026-12-04 in an earlier session was 347 trades on all 173 coins with no slot limit,
+  after being $2,613 down. Three slots on the 34 coins end that day near zero.
+- Accounts opened 1 to 3 days after the seven liquidation days passed 57% (no switch, 4 x room), 5 to 7 days
+  after 71%. The gap is one event, 2026-08-19, followed by a second drop on 08-22.
+- Sides switched on by their own last 45 days: +10.2% / 15.1%, behind buying drops only.
+
+### Looked at after the result
+
+| Buy every drop, all alerts | Average % (90% range) | Without the best 5 days | Account, filled at the line | Account, filled at the minute's close |
+|---|---|---|---|---|
+| Jul 2024 to May 2025 | +0.261 (+0.116 to +0.411) | +0.126 | +41.7% / 3.7% | +22.1% / 4.0% |
+| Jul 2025 to May 2026 | -0.274 (-0.967 to +0.169) | -0.363 | +13.4% / 14.2% | -4.2% / 14.9% |
+| Jun to Dec 2026 | +0.072 (-0.020 to +0.163) | +0.019 | +16.6% / 5.0% | -0.5% / 7.4% |
+
+- **Speed of the fill decides the account.** Late fills halve the first year and leave nothing in the other two.
+- The newest period pays the least. That may be chance or a shrinking edge; these data cannot say.
+- Eleven liquidation days in all: buying drops made money on seven, lost on four, and one of the four
+  averaged -12.6% a trade.
+- Checked in the raw bars: the best (TRUMP 2025-01-19, +30%) and the worst trade are real prices.
+
+### The Ascent account (MyFundedPerps docs, read 2026-12-22)
+
+Five levels of $5,000, floor $4,750 that never moves, targets +$250 / 400 / 500 / 750 / 950, 30 days a level, a
+new balance each level, 90% of $125 / 375 / 1,500 / 7,250 from level 2 on; failing loses the held prize.
+Standard fees (0.03% a fill), no add-ons, one run at a time. An account with no edge and no costs is worth
+about $22 whichever level it stops at. Buying every drop, no switch, a ladder opened on every day:
+
+| Size | Seen days: pass level 1 / 2 / 3 | Worth, cash out at 2 / 3 / 4 | This year: pass level 1 / 2 / 3 | Worth |
+|---|---|---|---|---|
+| 4 x room | 37 / 1 / 0% | $2 / 0 / 0 | 44 / 7 / 0% | $7 / 0 / 0 |
+| 8 x room | 57 / 13 / 0% | $14 / 1 / 0 | 55 / 17 / 1% | $19 / 2 / 0 |
+| 16 x room | 53 / 22 / 6% | $25 / 21 / 9 | 46 / 26 / 10% | $29 / 34 / 12 |
+
+The sandbox arms' sizes are too slow for the 30-day limit. Neighbouring starts share their trades, so these
+are rough. Whether the API reaches an Ascent account was not found in the docs.
+
 ## Not counted
 
 - Costs and fills are now counted for MyFundedPerps (the deployment check above), with an estimated
@@ -865,8 +956,8 @@ after the fact, so the 10% is a lead, not a finding.
 - The scanner compares the venue MID; the replay uses trade highs and lows (about half a spread off).
 - Overlapping alerts are not independent (60% of scanner alerts come in broad moves); ranges resample
   whole days for that reason.
-- Two periods (June 2025 to May 2026, June to December 2026) with one market-wide crash between them; how
-  often such a day comes is not known.
+- Three periods (June 2024 to December 2026) with one crash that did not bounce; how often such a day comes
+  is not known.
 
 ## Re-run
 
@@ -895,5 +986,10 @@ after the fact, so the 10% is a lead, not a finding.
     uv run python -m analysis.momentum.spike_fade_unseen build --period unseen
     uv run python -m analysis.momentum.spike_fade_unseen run --period unseen --write   # the reading fixed in advance
     uv run python -m analysis.momentum.spike_fade_unseen after --write              # looked at after the result: the crash day, stops
+    uv run python -m analysis.momentum.spike_fade_switch --write                       # TVB-56 kill switches, restarts, prop tickets on the seen days
+    uv run python -m analysis.momentum.spike_fade_unseen fetch --period reserve        # 2024-06 to 2025-05, ~2 GB in its own folder
+    uv run python -m analysis.momentum.spike_fade_unseen build --period reserve
+    uv run python -m analysis.momentum.spike_fade_switch --period reserve --write      # the reading fixed in advance
+    uv run python -m analysis.momentum.spike_fade_switch --checks --write              # looked at after the result
     uv run python -m analysis.momentum.spike_fade_model_arm watch                   # no account, no order: rate live alerts on 34 coins
     uv run python -m analysis.momentum.spike_fade_model_arm_report                  # the model arms' accounts and the model's sorting (--watch for the watch log)

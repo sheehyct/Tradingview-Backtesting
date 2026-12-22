@@ -9,6 +9,7 @@ goes forward is written down first and tested on a year still closed.
     uv run python -m analysis.momentum.spike_fade_unseen fetch --period reserve    # 2024-06 to 2025-05
     uv run python -m analysis.momentum.spike_fade_unseen build --period reserve
     uv run python -m analysis.momentum.spike_fade_switch --period reserve --write  # SPIKE_FADE_SWITCH_PREREG.md
+    uv run python -m analysis.momentum.spike_fade_switch --checks --write          # ADDED AFTER that result
 
 THE ACCOUNT, minute by minute on one-minute bars. At most 3 trades, each in at the alert line and out at
 the close 10 minutes later. Coins that alert in the same minute are taken in a random order, drawn anew.
@@ -434,6 +435,83 @@ def fixed_text(rep: dict) -> list[str]:
     return out
 
 
+def checks() -> dict:
+    """Added after the reserve year was read: what "buy every drop" leans on, all alerts, no slots."""
+    out = {}
+    cut = day_of("2026-06-01")
+    for name, period, a, b in (
+        ("Jul 2024 to May 2025", "reserve", 0, 1 << 30), ("Jul 2025 to May 2026", "seen", 0, cut - 1), ("Jun to Dec 2026", "seen", cut, 1 << 30)
+    ):  # fmt: skip
+        _D.clear()
+        d = load(period)
+        day = d["minute"] // 1440
+        k = (d["side"] < 0) & (day >= a) & (day <= b)
+        days = np.arange(day[k].min(), day[k].max() + 1)
+        m, dk = d["mark"][k], day[k]
+        gross = m[:, -1] * 100
+        late = ((1 + m[:, -1]) / (1 + m[:, 0]) - 1) * 100  # in at the close of the alert minute
+        half = (gross + late) / 2
+        sums = pd.Series(gross - REDUCED).groupby(dk).sum()
+        best, worst = np.isin(dk, sums.nlargest(5).index), np.isin(dk, sums.nsmallest(1).index)
+        rows = {
+            "at the line": (gross, dk), "half way to the minute's close": (half, dk), "at the minute's close": (late, dk),
+            "at the line, without the best 5 days": (gross[~best], dk[~best]), "at the line, without the worst day": (gross[~worst], dk[~worst]),
+            "at the minute's close, without the worst day": (late[~worst], dk[~worst]),
+        }  # fmt: skip
+        out[name] = {n: st.mean_range(v, w, days) for n, (v, w) in rows.items()}
+        out[name]["win"] = float((gross > REDUCED).mean())
+        # the same trade in an account, 10% x 3 slots; late = in at the close of the alert minute
+        first = 1 + d["mark"][:, :1]
+        mark_late = (1 + d["mark"]) / first - 1
+        hurt_late = np.maximum(1 - (1 - d["against"]) / first, 0)
+        hurt_late[:, 0] = 0
+        rng = np.random.default_rng(SEED)
+        for label, hurt, mark in (
+            ("line", d["against"], d["mark"]),
+            ("late", hurt_late, mark_late),
+        ):
+            for switch in ("no switch", "loss switch"):
+                runs = []
+                for _ in range(40):
+                    o = shuffled(d["minute"], k, rng)
+                    x = play((d["minute"], d["side"], hurt, mark), o, 0, frac=0.1, **FOUR[switch])
+                    runs.append([(x["eq"] / START - 1) * 100, x["dd"] * 100])
+                out[name].setdefault("account", {})[f"{label}, {switch}"] = np.median(runs, axis=0).tolist()  # fmt: skip
+        mo = pd.to_datetime(dk * wf.DAY, unit="ms").strftime("%Y-%m")
+        out[name]["months"] = {x: [int((mo == x).sum()), float(gross[mo == x].mean() - REDUCED)] for x in sorted(set(mo))}  # fmt: skip
+    return out
+
+
+def ascent(period: str) -> dict:
+    """Buying every drop on the Ascent ladder, standard fees, a ladder opened on every day."""
+    d = load(period)
+    lo, hi = int(d["minute"].min() // 1440), int(d["minute"].max() // 1440)
+    every = list(range(lo, hi - 150))
+    jobs = [
+        ("starts", (n, m), "buys only", {"levels": ASCENT, "days": 30, "mult": m, "cost": STANDARD, "power": 3.0, **FOUR[n]}, every[a : a + 20], 2)
+        for n in ("no switch", "loss switch") for m in (4.0, 8.0, 16.0) for a in range(0, len(every), 20)
+    ]  # fmt: skip
+    got: dict = {}
+    with ProcessPoolExecutor(WORKERS, initializer=load, initargs=(period,)) as pool:
+        for _kind, label, rows in pool.map(cell, jobs):
+            got.setdefault(f"{label[0]}, {label[1]:.0f} x room", []).extend(r[2] for r in rows)
+    return {
+        k: {"reach": [float(np.mean(np.array(v) >= i)) for i in range(1, 6)],
+            "worth": [float(np.mean(np.array(v) >= i) * PRIZES[i - 1]) for i in range(2, 6)]}
+        for k, v in got.items()
+    }  # fmt: skip
+
+
+def checks_text(rep: dict) -> list[str]:
+    out = []
+    for name, c in rep.items():
+        out.append(f"{name}: win {c['win']:.0%}")
+        out += [f"  {k:46}{v[0]:6d} {v[1]:+.3f} ({v[2]:+.3f} to {v[3]:+.3f})" for k, v in c.items() if k not in ("win", "months", "account")]  # fmt: skip
+        out.append("  account: " + "; ".join(f"{k} {v[0]:+.1f}% / {v[1]:.1f}%" for k, v in c["account"].items()))  # fmt: skip
+        out.append("  " + "  ".join(f"{k} {v[1]:+.2f} ({v[0]})" for k, v in c["months"].items()))
+    return out
+
+
 def summary(rep: dict) -> dict:
     out: dict = {"elite": {}, "funded": {}, "ascent": {}, "restart": {}}  # by kind of start
     spikes = rep["liquidations"]
@@ -491,11 +569,25 @@ def text(rep: dict) -> list[str]:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split(chr(10))[0])
     ap.add_argument("--period", choices=["seen", "reserve"], help="the fixed reading only")
+    ap.add_argument("--checks", action="store_true", help="what the trade leans on")
     ap.add_argument("--write", action="store_true", help="also write results/*.json")
     args = ap.parse_args(argv)
     period = args.period or "seen"
     if not CACHES[period].exists():
         build(period)
+    if args.checks:
+        rep = checks()
+        print(chr(10).join(checks_text(rep)))
+        for name in CACHES:
+            _D.clear()
+            rep[f"ascent, {name}"] = got = ascent(name)
+            for k, v in got.items():
+                print(f"  ascent {name:8}{k:24}" + " ".join(f"{r:.0%}" for r in v["reach"]) + " | cash out at 2..5 " + " ".join(f"${w:.0f}" for w in v["worth"]))  # fmt: skip
+        if args.write:
+            (RESULTS / "tvb56_checks.json").write_text(
+                json.dumps(rep, indent=1) + "\n", encoding="utf-8", newline=""
+            )
+        return
     rep = fixed(period) if args.period else run()
     rep["summary"] = summary(rep)
     print(chr(10).join((fixed_text if args.period else text)(rep)))

@@ -1121,6 +1121,22 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
 - **Proposed, not agreed:** drops only, no model, three slots, a wide disaster stop, tested once on the
   still unopened year before June 2025 with the rules written first.
 
+### TVB-56 buy the drops with a kill switch (2026-12-22) -- RULES WRITTEN FIRST, one run, no arm changed
+
+- **In trader terms:** buy every drop alert on the 34 coins, out ten minutes later, never short, no model,
+  three slots. Four versions: no switch; a 10% stop; no new trades for a day after a 3% loss; no new trades
+  for a day once ten coins drop together.
+- **Numbers (July 2024 to May 2025, after 0.045%, 10% a trade):** +41.5%, +33.6%, +23.6%, +10.9%, each with a
+  drawdown of 3% to 4%. Average trade +0.244% / +0.203% / +0.158% / +0.107%, every range above zero: held up.
+- **The switches:** none earned its place on this year, whose crashes bounced. On the days with 2025-10-10 in
+  them the loss switch cut the drawdown from 14.4% to 6.1% and kept the return. It is insurance.
+- **Prop test:** the loss switch passed as often or more in three of four cells and failed no more in any.
+- **Cross-arm:** shorts lost in all three periods. The model did not clearly beat buying every drop in any
+  of the three. Late fills take half the profit in one period and all of it in the other two. The newest
+  period pays the least.
+- **Correction:** the 10% stop of TVB-55 was filled too kindly; see the receipt.
+- **Proposed, not agreed:** two sandbox arms, drops only, with and without the loss switch.
+
 ## Maintenance rule
 
 Every round: add a card per new arm (trader terms FIRST, then numbers),
