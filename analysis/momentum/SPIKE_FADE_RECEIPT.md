@@ -946,6 +946,26 @@ about $22 whichever level it stops at. Buying every drop, no switch, a ladder op
 The sandbox arms' sizes are too slow for the 30-day limit. Neighbouring starts share their trades, so these
 are rough. Whether the API reaches an Ascent account was not found in the docs.
 
+## The two proposed arms as they would run (TVB-57, 2026-12-22)
+
+EXPLORATORY, no new prices. `spike_fade_deploy_check.py`, results in `results/tvb57_deploy_check.json`. Written for
+`SPIKE_FADE_REVIEW_PACKET.md`, which holds the full tables. A second account replay, written apart from TVB-56's,
+gives the same balance to the cent when one coin may hold two slots. After 0.045%.
+
+- **All three periods in one number:** every drop, 11,063 of them, -0.018% a trade (-0.328 to +0.182); without
+  2025-10-10 +0.139% (+0.076 to +0.200); taken by three slots +0.129% (+0.081 to +0.172), with the loss switch
+  +0.102% (+0.067 to +0.137). The account result rests on the slots keeping most of the crash out.
+- **TVB-55 and TVB-56 judged different things:** every alert, and the trades the slots took. On three slots July
+  2025 to May 2026 reads +0.062% (-0.043 to +0.141), "leaning". The reading fixed in advance stays as written.
+- **One trade a coin**, as the live program has it, takes the account from +41.6% to +40.6% and from +32.1% to
+  +28.6% (no switch).
+- **28 days under the live rules**, started on 786 days: no switch +$228 in the middle (-$191 to +$866), 15% of
+  months lose; loss switch +$173 (-$156 to +$547), 18% lose. The switch is ahead in 22% of months.
+- **Holds:** the average drop at 1 to 15 minutes is best at 10 on two periods and negative at all of them on
+  July 2025 to May 2026.
+- **Sandbox 5 to 2026-12-22:** 45 market buys from 10 quarter-hours filled 0.72 s after the touch in the middle
+  case, 0.07% better than the line on average, +0.21% a trade before fees; 20 shorts -0.08%.
+
 ## Not counted
 
 - Costs and fills are now counted for MyFundedPerps (the deployment check above), with an estimated
@@ -991,5 +1011,6 @@ are rough. Whether the API reaches an Ascent account was not found in the docs.
     uv run python -m analysis.momentum.spike_fade_unseen build --period reserve
     uv run python -m analysis.momentum.spike_fade_switch --period reserve --write      # the reading fixed in advance
     uv run python -m analysis.momentum.spike_fade_switch --checks --write              # looked at after the result
+    uv run python -m analysis.momentum.spike_fade_deploy_check --write                 # TVB-57 the exact live rules, pooled numbers, 28-day ranges
     uv run python -m analysis.momentum.spike_fade_model_arm watch                   # no account, no order: rate live alerts on 34 coins
     uv run python -m analysis.momentum.spike_fade_model_arm_report                  # the model arms' accounts and the model's sorting (--watch for the watch log)

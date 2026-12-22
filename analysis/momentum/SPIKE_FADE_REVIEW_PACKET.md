@@ -1,0 +1,397 @@
+# Buying the drops: everything found, what is about to be deployed, and what to prove
+
+Written 2026-12-22 for a second model to check before two new sandbox accounts are started. It stands on its
+own. Full detail: `SPIKE_FADE_RECEIPT.md` (every table), `SPIKE_FADE_UNSEEN_PREREG.md` and
+`SPIKE_FADE_SWITCH_PREREG.md` (rules written before each closed year was opened), `docs/ARM_LEDGER.md`.
+
+Contents: 1 short version. 2 what would be deployed. 3 how history was replayed. 4 findings. 5 live fills so
+far. 6 what a 28-day run should look like. 7 test against live, known differences. 8 what has been wrong
+before. 9 weak points. 10 what to prove. 11 how to answer. 12 files and commands.
+
+---
+
+## 1. The short version
+
+- **The trade.** When a coin drops through a line set by its own recent range, buy it and sell ten minutes
+  later. Never short. No model.
+- **For it.** On July 2024 to May 2025, opened once with the rules fixed first, it made +0.244% a trade after
+  costs (90% range +0.169 to +0.322): +41.5% on the account with a 3.8% drawdown.
+- **Against it.** On July 2025 to May 2026, also opened once with the rules fixed first, the average drop lost
+  0.274%. One day did it, the 2025-10-10 liquidation. There is no stop.
+- **All three periods in one number.** Every drop, 11,063 of them: **-0.018% a trade** (-0.328 to +0.182).
+  Without that one day: +0.139% (+0.076 to +0.200). With three slots, as an account would trade it:
+  **+0.129%** (+0.081 to +0.172).
+- **So the account result rests on the three slots** keeping most of a crash out. That is the first thing to
+  check.
+- **The fill matters most.** Filled at the end of the alert minute instead of at the line, the account's
+  profit halves in one period and disappears in the other two.
+- **The kill switch is insurance.** It cut the drawdown from 14.4% to 6.1% over the days that hold the crash
+  (hindsight), and only cost money on the year tested blind.
+- **The model is not used.** It did not clearly beat buying every drop in any period.
+
+---
+
+## 2. What would be deployed
+
+Status: **not built, not started.** Simulated money only (MyFundedPerps sandbox).
+
+### The rules, the same for both accounts
+
+| | Rule |
+|---|---|
+| Coins | The 34 crypto perps MyFundedPerps lists, 24 hours a day |
+| Normal range | Mean true range, in %, of the last 20 closed 15-minute bars |
+| Line | Last closed 15-minute close, less the larger of 0.75% and 3 x the normal range |
+| Entry | First moment in the bar that the middle of bid and ask is at or below the line: one market buy |
+| Repeat | At most one buy a coin a 15-minute bar; none while that coin is already held |
+| Exit | Market sell 10 minutes after the entry fill, win or lose |
+| Stop, target, shorts, model | None |
+| Open at once | 3. Further alerts are logged and skipped, not queued |
+| Size | 2 x (closed balance - $9,500), read at the alert: $1,000 at the start, $2,000 at $10,500, $500 at $9,750 |
+| Not sent | Under $25, or if open trades would pass 2 x the closed balance |
+| Account kept in the program | $10,000 start; fails when equity with open trades touches $9,500 (never moves); passes when closed trades reach $11,000; then a new $10,000 |
+| Fees in that account | 0.01% a fill (the Reduced Fees add-on). The sandbox charges 0.03%; logged, not used |
+| Length | 28 days |
+
+### The only difference
+
+- **API Sandbox 8:** no kill switch.
+- **API Sandbox 9:** after any trade closes 3% or more down after costs, no new buy for 24 hours. Open trades
+  run to their time. The pause carries into the next $10,000 if the account fails meanwhile.
+
+### Where it runs, and what has to happen first
+
+- There is one sandbox key. It allows 5 price connections across all programs. The three running programs
+  use 4 (the sandbox week on the PC 1, the three-arm program on the PC 1, the model arms on the server 2). A
+  34-coin program needs 2, and reconnects were already refused (HTTP 429) on December 21 and 22 with 4 open.
+- **Proposed:** end the two PC programs (Sandbox 2, and Sandbox 3 to 5), which leaves 4 of 5 in use. Sandbox
+  6 and 7 stay untouched on the server until 2027-01-17.
+- **Build:** a separate program and service reusing `ModelArm` in `spike_fade_model_arm.py`, with the forecast
+  test taken out, up alerts ignored, the 24-hour pause added and saved in the state file, and new order-id
+  prefixes. The pause must survive a restart.
+
+**What the owner has and has not agreed:** they asked for two sandbox accounts and supplied them. The rules
+above and ending the PC programs were put to them and are not yet confirmed.
+
+---
+
+## 3. How history was replayed
+
+- **Data.** Binance USD-M one-minute bars from the public archive, checksums verified. MyFundedPerps prices and
+  fills crypto perps off the Binance book, so it is the right venue.
+- **Alert.** The first one-minute bar whose low is at or below the line. A bar that opens beyond the line is
+  filled at its open (none of the reserve year's drops did).
+- **Result.** In at the line, out at the close of the tenth minute after the alert minute, so the hold is 10 to
+  11 minutes.
+- **Cost.** 0.045% a round trip: 0.020% commission and about 0.025% spread. **Flat, the same in a crash.** The
+  spread was estimated from 119 sampled alerts, before any crash was looked at.
+- **Account.** Stepped a minute at a time. Every open trade is counted at the worst price of the minute, all at
+  once. Coins that alert in the same minute are taken in a random order, drawn many times; middle shown.
+- **Ranges.** 90%, from redrawing whole days, because coins alert together.
+- **First 45 days of each table** only taught the model and are not scored.
+
+| Period | Scored days | Drops | How it was used |
+|---|---|---|---|
+| Jun 1 to Dec 17, 2026 | 155 scored for the model, 200 days in the joined table | 3,429 | **Everything was designed here**: the ten-minute exit, the model, and "buys only" |
+| Jul 16, 2025 to May 31, 2026 | 320 | 4,547 | Opened once for four fixed rules (TVB-55). Then used, with the period above, to design the switches |
+| Jul 16, 2024 to May 31, 2025 | 320 | 3,087 | Opened once for four fixed versions (TVB-56) |
+
+No closed year is left in this folder. **The next clean test is live.**
+
+---
+
+## 4. Findings
+
+### 4.1 The two blind tests
+
+**TVB-55, July 2025 to May 2026.** Average trade after 0.045%, every alert:
+
+| Rule | Trades | Average % (90% range) | Reading fixed in advance |
+|---|---|---|---|
+| Every spike, both ways | 8,774 | -0.192 (-0.597 to +0.067) | did not hold |
+| **Buy every drop, no model** | 4,547 | -0.274 (-0.967 to +0.169) | **did not hold** |
+| The model (Sandbox 6 and 7) | 5,214 | -0.329 (-0.986 to +0.077) | did not hold |
+| The model, buys only | 2,990 | -0.479 (-1.488 to +0.156) | did not hold |
+
+**TVB-56, July 2024 to May 2025.** Buy every drop, 10% a trade, three slots:
+
+| Version | Return / drawdown | Average % (90% range) | Reading fixed in advance |
+|---|---|---|---|
+| **No switch** | +41.5% / 3.8% | +0.244 (+0.169 to +0.322) | **held up** |
+| Stop 10% | +33.6% / 3.6% | +0.203 (+0.131 to +0.279) | held up |
+| **Off 24h after a 3% loss** | +23.6% / 3.0% | +0.158 (+0.093 to +0.222) | **held up** |
+| Off 24h once 10 coins alert together | +10.9% / 3.9% | +0.107 (+0.031 to +0.184) | held up |
+
+**The two tests did not measure the same thing.** TVB-55 judged the average of EVERY alert. TVB-56 judged the
+trades the three slots TOOK. On the same footing:
+
+| Period | Every drop % | Taken by three slots % | Taken, with the loss switch % |
+|---|---|---|---|
+| Jul 2024 to May 2025 | +0.261 (+0.116 to +0.411) | +0.241 (+0.170 to +0.316) | +0.154 (+0.088 to +0.220) |
+| Jul 2025 to May 2026 | -0.274 (-0.967 to +0.169) | +0.062 (-0.043 to +0.141) | +0.079 (+0.016 to +0.137) |
+| Jun to Dec 2026 | +0.072 (-0.020 to +0.163) | +0.105 (+0.055 to +0.155) | +0.082 (+0.030 to +0.134) |
+| **All three** | **-0.018 (-0.328 to +0.182)** | **+0.129 (+0.081 to +0.172)** | **+0.102 (+0.067 to +0.137)** |
+
+Read on three slots, July 2025 to May 2026 would have been "leaning", not "did not hold". Read on every drop,
+July 2024 to May 2025 still held up. (Three-slot rows here also refuse a second trade in a coin already held.)
+
+### 4.2 The crash
+
+- 2025-10-10: 184 alerts on the 34 coins averaged -10.4%; its 136 drops averaged -12.6%; the 25 buys at 21:13
+  UTC averaged -31.7%. WLD went from about 1.02 to 0.2625 in six minutes. Checked in the raw bars.
+- At $1,000 a trade, three slots lost $900 that day. With a 10% stop $841, with the loss switch $312, with
+  the crowd switch $0.
+- **Eleven liquidation days** from a published ranking. Average drop in %, after costs: 2024-08-05 +1.26,
+  2024-12-09 +0.68, 2025-02-03 +3.42, 2025-04-07 -0.39, 2025-09-22 -0.56, **2025-10-10 -12.63**, 2025-11-21
+  +0.65, 2026-01-31 +1.02, 2026-02-05 -0.96, 2026-08-19 +0.41, 2026-12-04 +0.79. Two of the losing days had 4
+  and 7 drops.
+- **One such day in 840 scored days.** Nobody can say from this how often it comes.
+
+### 4.3 The kill switch
+
+- **Why 3%.** On 2025-10-10 the first wave (20:53 to 20:56 UTC) closed 3% to 4% down before the collapse at
+  21:12, so a 3% rule is tripped in time.
+- **Hindsight, July 2025 to December 2026:** no switch +30.3% / 14.4%; stop 10% +28.8% / 9.6%; loss switch
+  +32.0% / 6.1%; crowd switch +17.5% / 3.2%.
+- **It is touchy.** Losses of 2% or 3% with 6, 24 or 72 hours off all cut the drawdown to between 4% and 6%. At
+  5% it misses the crash (16% drawdown). Twenty-three switch settings were looked at on those days.
+- **It does not close open trades.** Three trades bought into the collapse itself are not protected.
+- **On the blind year no switch earned its place** by the fixed rule (return divided by drawdown). Its crashes
+  bounced.
+
+### 4.4 The prop account
+
+$10,000, +10% to pass, floor $9,500. One account opened on every day, pass / fail in %, the rest still open:
+
+| | Jul 2024 to May 2025, 2 x room | 4 x room | Jul 2025 to Dec 2026, 2 x room | 4 x room |
+|---|---|---|---|---|
+| No switch | 100 / 0 | 84 / 16 | 69 / 23 | 66 / 27 |
+| Loss switch | 99 / 0 | 90 / 10 | 79 / 11 | 67 / 26 |
+
+- Middle time to pass at 2 x room: 61 days without the switch and 98 with it on the first year, 74 and
+  80 on the second span.
+- Neighbouring start days share most of their trades. Hundreds of starts are not hundreds of tests.
+- **Opening a new account after a crash.** On seven crashes known beforehand, days 1 to 3 passed 57% and days 5
+  to 7 71% (4 x room, no switch); the whole gap was one event, 2026-08-19. On the four blind ones days 1 to 3
+  passed 97% to 100%, days 5 and 7 94% and 97%. No dependable waiting time was found.
+
+### 4.5 The fill
+
+Account of 10% a trade, three slots, no switch, return / drawdown:
+
+| Period | Filled at the line | Filled at the end of the alert minute |
+|---|---|---|
+| Jul 2024 to May 2025 | +41.7% / 3.7% | +22.1% / 4.0% |
+| Jul 2025 to May 2026 | +13.4% / 14.2% | -4.2% / 14.9% |
+| Jun to Dec 2026 | +16.6% / 5.0% | -0.5% / 7.4% |
+
+**An unexplained point.** For EVERY drop the late fill is about as good as the line (+0.269% against +0.261% on
+the first year, -0.227% against -0.274% on the second). For the drops the slots take it is far worse. No
+mechanism has been shown.
+
+### 4.6 Shorts
+
+All shorts after cost: -0.078% (-0.179 to +0.013) on the first year and -0.105% (-0.211 to -0.010) on the
+second. On the design period they lost from August to November 2026 and made money in June, July and December.
+"Never short" is a fixed choice. A version that switches a side on only if it paid over its last 45 days made
++27.4% / 6.2% and +10.2% / 15.1%, behind buying drops only on both spans.
+
+### 4.7 The model
+
+A LightGBM tree model taught on the last 45 days and rebuilt weekly. It runs on Sandbox 6 and 7.
+
+- **Design period:** its average trade (+0.060%) beat 59 of 60 copies taught on scrambled results, but buying
+  every drop made +0.059%.
+- **Second year:** 48 of 60 scrambled copies did as well or better. It gave the crash some of its highest
+  forecasts.
+- **First year:** model +26.0% / 5.8%; model on drops only +28.1% / 3.8%; every drop +41.5% / 3.8%.
+- Forecast against result: correlation 0.61 on the alerts it was taught on, 0.07 on the week after.
+
+### 4.8 Is anything about it special?
+
+Average of every drop after cost, by how long it is held:
+
+| Period | 1 min | 2 | 3 | 5 | **10** | 15 |
+|---|---|---|---|---|---|---|
+| Jul 2024 to May 2025 | +0.01 | +0.05 | +0.18 | +0.22 | **+0.26** | +0.20 |
+| Jul 2025 to May 2026 | -0.11 | -0.18 | -0.32 | -0.41 | **-0.27** | -0.23 |
+| Jun to Dec 2026 | -0.02 | -0.03 | +0.04 | +0.04 | **+0.07** | +0.07 |
+
+- Ten minutes was chosen on the design period. It is also the best column on the first year; on the second all
+  are negative.
+- **Coins averaging above zero:** 31 of 32, then 3 of 34 (29 of 34 without 2025-10-10), then 25 of 34.
+- **Few days carry a lot.** Without the best five days the average drop falls from +0.261% to +0.126% on the
+  first year and from +0.072% to +0.019% on the design period.
+- **The newest period pays less than the oldest.** Chance or a shrinking edge; these data cannot say.
+
+---
+
+## 5. Live fills so far (sandbox, ten coins, December 18 to 22)
+
+| Account | Question | So far |
+|---|---|---|
+| Sandbox 2 | Does a limit resting at the line fill? | 59 orders reached, 59 filled, middle 0.72 s after the touch |
+| Sandbox 5 | Market order at the line | 65 trades |
+| Sandbox 3, 4 | The same trade at a much farther line | 1 trade each |
+| Sandbox 6, 7 | The model, 34 coins, since December 20 | Logs are on the server and were not read for this document |
+
+Sandbox 5 by side, $500 a trade:
+
+| | Trades | Quarter-hours they came from | Delay, middle / slowest tenth | Fill against the line | Before fees | In profit |
+|---|---|---|---|---|---|---|
+| **Buys** | 45 | about 10 | 0.72 s / 3.9 s | 0.07% better on average, middle 0.00% | +0.21% a trade | 64% |
+| Shorts | 20 | about 3 | 2.4 s / 5.1 s | 0.15% better on average | -0.08% a trade | 45% |
+
+- **This speaks to the fill question in the right direction:** live buys were filled at or slightly better than
+  the line, not at the end of the minute.
+- **It is about ten separate moments.** It says next to nothing about the edge.
+- No live fill has been seen in a crash.
+
+---
+
+## 6. What a 28-day run should look like (TVB-57, exploratory)
+
+`spike_fade_deploy_check.py` replays the exact live rules, including one trade a coin and the pause carried over,
+started on each of 786 days. The account is written separately from the TVB-56 code and gives the same balance to
+the cent when the same-coin rule is off.
+
+| After 28 days, on $10,000 | No switch (Sandbox 8) | Loss switch (Sandbox 9) |
+|---|---|---|
+| Profit, middle (5% to 95%) | +$228 (-$191 to +$866) | +$173 (-$156 to +$547) |
+| Months that lost money | 15% | 18% |
+| Average trade, middle (5% to 95%) | +0.13% (-0.11 to +0.43) | +0.12% (-0.11 to +0.27) |
+| Trades, middle (5% to 95%) | 153 (104 to 233) | 143 (91 to 230) |
+| First account passed / failed / still open | 4 / 4 / 92% | 0 / 2 / 98% |
+| Trades down 3% or more, middle | 2 | 2 |
+
+- **A losing month would not disprove it, and a winning month would not prove it.**
+- **The two accounts will usually be close.** Middle difference: the switch behind by $18. It finished ahead in
+  22% of months; in its worst twentieth it was behind by $451 or more.
+- **What 28 days can settle:** delay and price of the fill against the line on 34 coins, spread paid on the exit,
+  refused orders, and whether live alerts match the replay.
+
+---
+
+## 7. Test against live: known differences
+
+| | History | Live | Likely effect |
+|---|---|---|---|
+| Touch | Lowest trade of the minute | Middle of bid and ask | Live misses the thinnest wicks |
+| Entry price | The line exactly, plus flat cost | Market order about 1 s later | Section 5; unmeasured in a crash |
+| Same-minute coins | Random order | First to touch gets the slot | **Unmeasured. Could go either way** |
+| Same coin twice | TVB-56 allowed two slots in one coin | Refused | Measured: +41.6 to +40.6% and +32.1 to +28.6%, no switch |
+| Hold | 10 to 11 minutes from the alert minute | 10 minutes from the fill | Small |
+| Spread | Flat 0.025% | Whatever the book shows | **Too kind in a crash** |
+| Swap, funding | Not counted | Charged hourly by MyFundedPerps | Tiny at a 10-minute hold |
+| Outages | None | Reconnects, restarts, refused orders | Missed trades; a dead program leaves a trade open |
+| Coins | 34 listed today | The same 34 | **Survivors only** |
+
+---
+
+## 8. What has already been wrong
+
+- **"92% pass, 0% fail" for Sandbox 7.** Coins in the same minute had been taken in alphabetical order. In
+  random order it was 56% / 43%.
+- **The 10% stop in TVB-55** (drawdown 15.1% to 5.4%). Every stop was filled 1 point past its price and freed
+  slots were not refilled. Followed by the minute: 14.4% to 9.6%, and the crash day hardly helped.
+- **"The model ended the December 4 crash up about $600."** That was 347 trades across 173 coins with no slot
+  limit, after being $2,613 down. Three slots on the 34 coins ended near zero.
+- **The model's first live inputs** lost most of its sorting on history; the version that brought it back was
+  picked out of five on the same 155 days.
+- **The first draft of this document's pooled numbers** took the cost off twice. Fixed before use.
+- **"Five sandbox keys."** The general docs' wording was read as covering sandbox keys. There is one.
+
+---
+
+## 9. Where I would look first
+
+Ordered by how much each could change the decision.
+
+1. **Is the three-slot benefit real or an accident of ordering?** It turns -0.018% into +0.129%. In a crash the
+   coins that touch first may be the worst ones. One-minute bars cannot show it; trade-by-trade data can.
+2. **Why does a late fill hurt only the trades the slots take?** (4.5) If nobody can explain it, something may be
+   wrong in the replay.
+3. **Crash costs.** Rerun the liquidation days with 0.5%, 1% and 2% a round trip.
+4. **The switch rests on one day.** Its first wave closing 3% down may never repeat.
+5. **Survivors.** The 34 coins are listed in December 2026 because they lived. Buying drops is the trade that
+   flatters most. Coins that MyFundedPerps or Binance dropped are the missing test.
+6. **Replay against live.** Nobody has replayed December 19 to 22 on Binance bars and matched it, alert by
+   alert, to what Sandbox 5 logged. This needs no new theory and tests the whole chain.
+7. **A quiet downtrend.** Is the profit a bounce, or just a rising market? Compare with buying the same coins
+   at random moments for ten minutes.
+8. **Real accounts later.** MyFundedPerps lists "cross-account coordination" as prohibited without defining it,
+   and caps one user's size in a coin. Fine in the sandbox; check before two real accounts share a signal.
+
+---
+
+## 10. What to prove
+
+**Do not grade the idea. Rebuild it and see if the same numbers come out.** Write your own code from sections 2
+and 3. Do not import `spike_fade_switch.py`, `spike_fade_unseen.py` or `spike_fade_deploy_check.py` until your
+own numbers exist. Raw bars: `data/binance_um` (June 2026 on), `data/binance_um_2025_26`,
+`data/binance_um_2024_25`.
+
+| # | Claim | Counts as confirmed when your own code gives |
+|---|---|---|
+| 1 | July 2024 to May 2025 has 3,087 drops averaging +0.261% after 0.045% | Count within 1%, average within 0.01 points |
+| 2 | July 2025 to May 2026 has 4,547 drops averaging -0.274%, and one day explains it | The same, and 2025-10-10 found without being told where to look |
+| 3 | Three slots, 10% a trade: +41.5% / 3.8% and +30.3% / 14.4% (July 2025 to December 2026) | Return within 4 points, drawdown within 1.5 (the order is random) |
+| 4 | The loss switch: +23.6% / 3.0% and +32.0% / 6.1% | The same |
+| 5 | Nothing uses later information | Change every price after a moment; no line, alert or trade before it moves |
+| 6 | Filling at the end of the minute halves or removes the account's profit | Same direction in all three periods, **with a reason why** |
+| 7 | Shorts lose in the two blind years | Same sign in both |
+| 8 | The replay matches live | December 19 to 22, ten coins: at least 90% of Sandbox 5's touches found, and the misses explained |
+| 9 | The three-slot benefit survives a realistic order | On crash days, slots filled by true first touch from trade data |
+
+Claims 8 and 9 have never been done and would add the most. Claims 1 to 5 are the proof that nothing is broken.
+
+---
+
+## 11. How to answer
+
+For each claim: **confirmed**, **not confirmed** (both numbers side by side) or **could not check** (why). Then:
+
+1. **Would any finding change a rule in section 2, or stop the start?** Name the rule and the number. If nothing
+   qualifies, say so plainly. That is a full and acceptable answer.
+2. **Everything else** goes in one list called "worth knowing, changes nothing".
+3. **Better ideas** go in a separate list, each as a new sandbox version with its own rules written first. They
+   do not replace these rules. Any period can be made to look better by a rule picked after looking at it, and
+   no closed year is left to catch that.
+
+**Limits.** Read only. Do not start, stop or change any program, place or cancel any order, connect to the server,
+or change the rules. Do not merge the year folders. Put the answer in
+`analysis/momentum/SPIKE_FADE_REVIEW_ANSWER.md`. The repository is public: no keys, account numbers, server
+address or private links.
+
+**The bar for starting.** This is simulated money meant to measure fills. A reason to hold it back is a bug, use
+of later information, or a rule the program cannot carry out. "The edge might not be real" is already known and
+is what the run is for.
+
+---
+
+## 12. Files and commands
+
+| File in `analysis/momentum/` | What it does |
+|---|---|
+| `spike_fade_study.py` | `scanner_lines`, `detect`: the line and the alert |
+| `spike_fade_scalp.py` | Timed exits |
+| `spike_fade_unseen.py` | Fetches and builds the two closed years; TVB-55 |
+| `spike_fade_switch.py` | The minute-by-minute account and the switches; TVB-56 |
+| `spike_fade_deploy_check.py` | Exact live rules, pooled numbers, 28-day ranges; TVB-57 |
+| `spike_fade_model.py`, `spike_fade_model_stress.py`, `spike_fade_accounts.py` | The model and its stress tests |
+| `spike_fade_sandbox.py`, `spike_fade_arms.py`, `spike_fade_model_arm.py` | The live sandbox programs |
+| `results/tvb53*` to `results/tvb57*` | The numbers quoted here |
+
+    uv run python -m analysis.momentum.spike_fade_unseen run --period unseen          # TVB-55
+    uv run python -m analysis.momentum.spike_fade_switch                              # TVB-56, days already seen
+    uv run python -m analysis.momentum.spike_fade_switch --period reserve             # TVB-56, the blind year
+    uv run python -m analysis.momentum.spike_fade_switch --checks                     # late fills, best days
+    uv run python -m analysis.momentum.spike_fade_deploy_check                        # TVB-57
+    uv run python -m analysis.momentum.spike_fade_arms_report                         # Sandbox 3 to 5, from the logs
+
+| Commit | What |
+|---|---|
+| `09af3ff`, then `2f5fd79` | TVB-55 rules, then its result |
+| `a1b1ea9`, then `e970f23` | TVB-56 rules, then its result |
+
+The rules commits come before the downloads; the file dates in the year folders can be checked against them.

@@ -1137,6 +1137,17 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
 - **Correction:** the 10% stop of TVB-55 was filled too kindly; see the receipt.
 - **Proposed, not agreed:** two sandbox arms, drops only, with and without the loss switch.
 
+### TVB-57 the two proposed arms, before they start (2026-12-22) -- NOT STARTED, under review
+
+- **In trader terms:** buy every drop alert on the 34 coins, out ten minutes later, three open at most, sized at
+  2 x the room above $9,500. One account with no switch, one that stops buying for a day after a 3% loss.
+- **Numbers:** over all three periods the three slots made +0.129% a trade after costs (+0.081 to +0.172), with
+  the switch +0.102%. Every drop without the slot limit made -0.018%: one day, 2025-10-10, takes it below zero.
+- **A normal 28 days:** +$228 (-$191 to +$866) without the switch, +$173 (-$156 to +$547) with it. About one
+  month in six loses.
+- **Cross-arm:** a month cannot settle the edge. It can settle the fills.
+- **Status:** `SPIKE_FADE_REVIEW_PACKET.md` goes to a second model first. Rules not yet confirmed by the owner.
+
 ## Maintenance rule
 
 Every round: add a card per new arm (trader terms FIRST, then numbers),
