@@ -788,6 +788,73 @@ the split by side was ADDED AFTER it, because "buys only" matched the model. 34 
   rebuilds; above zero in 17).
 - The arms trade above a forecast of 0.032%, a resting order's cost, but send market orders (about 0.045%).
 
+## One run on a year not seen before (TVB-55, 2026-12-22)
+
+Rules and reading: `SPIKE_FADE_UNSEEN_PREREG.md`, pushed (09af3ff) before the download. Binance 1m bars,
+2025-06-01 to 2026-05-31; 8,774 alerts on the 34 MyFundedPerps coins over 320 scored days. All files
+passed their checksums; 33 coins have all 12 months, ASTER has 9. The table builder first rebuilt the known
+table exactly, every column except funding, which it does not build. Run once.
+
+### The reading fixed in advance
+
+Average trade after 0.045%, with the 90% range from redrawing whole days:
+
+| Rule | Trades | Average % | 90% range | Reading |
+|---|---|---|---|---|
+| Every spike | 8,774 | -0.192 | -0.597 to +0.067 | did not hold |
+| Buys only, no model | 4,547 | -0.274 | -0.967 to +0.169 | did not hold |
+| The model (Sandbox 6 and 7) | 5,214 | -0.329 | -0.986 to +0.077 | did not hold |
+| The model, buys only | 2,990 | -0.479 | -1.488 to +0.156 | did not hold |
+
+- **Never short stays a candidate:** shorts averaged -0.105% (-0.211 to -0.010).
+- **The model does not sort:** 48 of 60 scrambled copies matched or beat its average, and 45 of 60 its
+  rated-less-skipped gap inside the buys (3 or fewer were needed).
+- **The model does not beat the plain rule:** model less buys only -0.055% (-0.130 to +0.023); model on
+  buys less buys only -0.206% (-0.516 to +0.022).
+
+| $10,000, 10% a trade, three slots | Return | Drawdown | 2 x room pass / fail | 4 x room pass / fail |
+|---|---|---|---|---|
+| Every spike | -0.4% | 15.5% | 44 / 56 | 49 / 51 |
+| Buys only, no model | +11.9% | 15.1% | 75 / 25 | 70 / 30 |
+| The model | +3.6% | 18.4% | 63 / 37 | 53 / 47 |
+| The model, buys only | +9.6% | 15.1% | 71 / 29 | 65 / 35 |
+
+Accounts rise while the average trade falls because three slots took only a few of the crash's alerts.
+Filled at the minute's close, all four accounts lose: -20.9%, -5.5%, -13.2%, -3.2%.
+
+### What drove it: 2025-10-10
+
+The market-wide liquidation. 184 alerts that day averaged -10.4%; the 25 buys at 21:13 UTC averaged -31.7%.
+Checked in the raw bars: WLD went from about 1.02 at 21:13 to a low of 0.2625 at 21:19. There is no stop.
+The model rated every one of those buys, with some of its highest forecasts.
+
+### Looked at after the result (explains it, does not replace it)
+
+Without that one day in the scoring (the model was still taught on it):
+
+| Rule | Average % | 90% range |
+|---|---|---|
+| Every spike | +0.026 | -0.034 to +0.086 |
+| Buys only, no model | +0.107 | +0.022 to +0.194 |
+| The model | +0.033 | -0.030 to +0.096 |
+| The model, buys only | +0.090 | -0.001 to +0.183 |
+| Shorts only | -0.061 | -0.137 to +0.014 |
+
+The model still does not sort: 10 of 60 scrambled copies matched its average, 22 of 60 its gap inside the buys.
+
+A stop, filled 1 point worse than its price, buys only, 10% a trade, three slots (return / drawdown):
+
+| Stop | Unseen year | Known period |
+|---|---|---|
+| None | +11.9% / 15.1% | +10.6% / 4.9% |
+| 3% | -1.4% / 6.5% | -2.3% / 8.8% |
+| 5% | +8.2% / 5.3% | +5.7% / 5.7% |
+| 10% | +16.2% / 5.4% | +7.7% / 5.7% |
+
+With the 10% stop the average trade is still below zero in both periods (-0.098% and -0.012%); the account
+numbers are better because of the slots. A crash fill can be far worse than 1 point. Three widths were tried
+after the fact, so the 10% is a lead, not a finding.
+
 ## Not counted
 
 - Costs and fills are now counted for MyFundedPerps (the deployment check above), with an estimated
@@ -798,7 +865,8 @@ the split by side was ADDED AFTER it, because "buys only" matched the model. 34 
 - The scanner compares the venue MID; the replay uses trade highs and lows (about half a spread off).
 - Overlapping alerts are not independent (60% of scanner alerts come in broad moves); ranges resample
   whole days for that reason.
-- One period (June to December 2026); the month-by-month table shows it is not stable.
+- Two periods (June 2025 to May 2026, June to December 2026) with one market-wide crash between them; how
+  often such a day comes is not known.
 
 ## Re-run
 
@@ -823,5 +891,9 @@ the split by side was ADDED AFTER it, because "buys only" matched the model. 34 
     uv run python -m analysis.momentum.spike_fade_model fit                         # teach on the last 45 days of the alert table, save the model
     uv run python -m analysis.momentum.spike_fade_accounts --write                  # TVB-53 the model arms as an account: return, drawdown, prop test
     uv run python -m analysis.momentum.spike_fade_model_stress --write              # TVB-54 placebos, seeds, inputs left out, plain rules
+    uv run python -m analysis.momentum.spike_fade_unseen fetch                      # TVB-55 the unseen year, ~3 GB in its own folder
+    uv run python -m analysis.momentum.spike_fade_unseen build --period unseen
+    uv run python -m analysis.momentum.spike_fade_unseen run --period unseen --write   # the reading fixed in advance
+    uv run python -m analysis.momentum.spike_fade_unseen after --write              # looked at after the result: the crash day, stops
     uv run python -m analysis.momentum.spike_fade_model_arm watch                   # no account, no order: rate live alerts on 34 coins
     uv run python -m analysis.momentum.spike_fade_model_arm_report                  # the model arms' accounts and the model's sorting (--watch for the watch log)

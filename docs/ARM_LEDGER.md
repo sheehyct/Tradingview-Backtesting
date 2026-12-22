@@ -1107,6 +1107,20 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
 - **Proposed, not agreed:** run every spike, buys only, the model, and the model on buys only, once,
   on Binance history before June 2026 with the rules written first; then a buys-only sandbox arm.
 
+### TVB-55 the spike fade on a year it had never seen (2026-12-22) -- RULES WRITTEN FIRST, one run, no arm changed
+
+- **In trader terms:** four versions of the ten-minute fade on June 2025 to May 2026: every spike, buy
+  drops only, the model (as on Sandbox 6 and 7), and the model on drops only.
+- **Numbers (320 days, 34 coins, after 0.045%):** average trade -0.192%, -0.274%, -0.329%, -0.479%. By the
+  reading fixed in advance none held. The model did not sort: 48 of 60 scrambled copies did as well.
+- **Why:** 2025-10-10. The fade bought into a market-wide liquidation with no stop; its 184 alerts
+  averaged -10.4%.
+- **After the result, without that day:** buying every drop +0.107% (+0.022 to +0.194), the model +0.033%.
+- **Cross-arm:** shorts lost in both periods. Buying every drop did as well as or better than the full model in
+  both. A 10% stop held the account drawdown near 5.5% in both, but the average trade stayed below zero.
+- **Proposed, not agreed:** drops only, no model, three slots, a wide disaster stop, tested once on the
+  still unopened year before June 2025 with the rules written first.
+
 ## Maintenance rule
 
 Every round: add a card per new arm (trader terms FIRST, then numbers),

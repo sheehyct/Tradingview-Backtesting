@@ -8,6 +8,10 @@ carries them out with the code the known period was read with.
     uv run python -m analysis.momentum.spike_fade_unseen fetch                   # ~3 GB into its own folder
     uv run python -m analysis.momentum.spike_fade_unseen build --period unseen
     uv run python -m analysis.momentum.spike_fade_unseen run --period unseen --write
+    uv run python -m analysis.momentum.spike_fade_unseen after --write           # ADDED AFTER the result
+
+`after` was written once the result was read, to explain it: the unseen year with 2025-10-10 (the market-wide
+liquidation) left out of the scoring, and a wide stop on both periods. It changes no reading.
 """
 
 from __future__ import annotations
@@ -194,6 +198,69 @@ def run(period: str) -> dict:
     return out
 
 
+CRASH = int(pd.Timestamp("2025-10-10").value // 10**6 // wf.DAY)
+STOPS, SLIP = (3.0, 5.0, 10.0), 1.0
+
+
+def _placebo(i: int | None) -> dict:
+    """The deployed walk (None) or a scrambled copy, taught on everything, scored without the crash day."""
+    ev, m = st._EV["ev"], st._EV["m"]
+    pred = st.walk(ev, st._EV["x"], placebo=i)
+    return st.read(ev, pred, m & (ev["day"].to_numpy() != CRASH))
+
+
+def after() -> dict:
+    out: dict = {"without the crash day": {}, "stops": {}}
+    for period in ("unseen", "known"):
+        path = sm.TABLE if period == "known" else TABLES[period]
+        _load(path)
+        ev, m = st._EV["ev"], st._EV["m"]
+        day, r10 = ev["day"].to_numpy(), ev["r10"].to_numpy()
+        days = np.arange(day[m].min(), day.max() + 1)
+        buy, rated = (ev["side"] == "down").to_numpy(), st.walk(ev, st._EV["x"]) > wf.COST
+        rules = {"every spike": m, "buys only": m & buy, "the model": m & rated, "the model, buys only": m & buy & rated}  # fmt: skip
+        if period == "unseen":
+            calm, keep = days[days != CRASH], day != CRASH
+            for name, pick in {**rules, "shorts only": m & ~buy}.items():
+                out["without the crash day"][name] = sa.trade_stats(r10[pick & keep] - st.COST, day[pick & keep], calm)  # fmt: skip
+            with ProcessPoolExecutor(WORKERS, initializer=_load, initargs=(path,)) as pool:
+                real, *fake = pool.map(_placebo, [None, *range(PLACEBOS)])
+            for c in ("avg", "buys_rated_less_skipped"):
+                out["without the crash day"][f"placebo {c}"] = {
+                    "real": real[c],
+                    "at_or_above": sum(f[c] >= real[c] for f in fake),
+                }
+        against = ev["mae_a_10"].to_numpy() * 100
+        for stop in (None, *STOPS):
+            r = r10 if stop is None else np.where(against > stop, -(stop + SLIP), r10)
+            for name, pick in rules.items():
+                part = ev[pick].reset_index(drop=True)
+                worst = np.maximum(against[pick], 0)
+                if stop is not None:
+                    worst = np.minimum(worst, stop + SLIP)
+                book = sa.by_day(part, (r[pick] - st.COST) / 100, worst / 100, days)
+                _, a = sa.job((name, book, {"frac": 0.1}, "history", sa.SEED))
+                out["stops"][f"{period} | {name} | {'no stop' if stop is None else f'{stop:.0f}%'}"] = {
+                    "avg": float(r[pick].mean() - st.COST),
+                    "hit": int((against[pick] > stop).sum()) if stop is not None else 0,
+                    "of": int(pick.sum()), "ret": a["ret"], "dd": a["dd"],
+                }  # fmt: skip
+    return out
+
+
+def after_text(o: dict) -> list[str]:
+    out = ["unseen year without 2025-10-10 (after the result)"]
+    for k, s in o["without the crash day"].items():
+        if "real" in s:
+            out.append(f"  {k:36} real {s['real']:+.3f}, at or above {s['at_or_above']} of {PLACEBOS}")  # fmt: skip
+        else:
+            out.append(f"  {k:24}{s['trades']:6,d} {s['avg']:+.3f} ({s['avg_lo']:+.3f} to {s['avg_hi']:+.3f}) win {s['win']:.0%} PF {s['profit_factor']:.2f} worst {s['worst']:+.1f} no best 5 days {s['without_best5']:+.3f}")  # fmt: skip
+    out += ["", f"a wide stop, filled {SLIP:.0f} point worse than the stop"]
+    for k, s in o["stops"].items():
+        out.append(f"  {k:44} avg {s['avg']:+.3f} hit {s['hit']:4d} of {s['of']:5,d} | 10% x 3: ret {s['ret'][1]:+.1f} dd {s['dd'][1]:.1f}")  # fmt: skip
+    return out
+
+
 def text(o: dict) -> list[str]:
     d = [pd.Timestamp(x * wf.DAY, unit="ms").strftime("%Y-%m-%d") for x in o["days"]]
     out = [f"{o['period']}: {d[0]} to {d[1]}, {o['alerts']:,} alerts, {o['coins']} coins", ""]
@@ -216,7 +283,7 @@ def text(o: dict) -> list[str]:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split(chr(10))[0])
-    ap.add_argument("cmd", choices=["fetch", "build", "run"])
+    ap.add_argument("cmd", choices=["fetch", "build", "run", "after"])
     ap.add_argument("--period", choices=["known", "unseen"], default="known")
     ap.add_argument("--write", action="store_true", help="also write results/*.json")
     args = ap.parse_args(argv)
@@ -228,6 +295,13 @@ def main(argv: list[str] | None = None) -> None:
         print(f"{len(ev):,} alerts, {ev['symbol'].nunique()} coins")
         if args.period == "known":
             print("columns that differ from the known table:", differences(ev) or "none")
+    elif args.cmd == "after":
+        rep = after()
+        print(chr(10).join(after_text(rep)))
+        if args.write:
+            (RESULTS / "tvb55_after.json").write_text(
+                json.dumps(rep, indent=1) + "\n", encoding="utf-8", newline=""
+            )
     else:
         rep = run(args.period)
         print(chr(10).join(text(rep)))
