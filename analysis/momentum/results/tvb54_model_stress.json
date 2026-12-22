@@ -1,0 +1,1645 @@
+{
+ "rows": {
+  "deployed": {
+   "rated": 2864,
+   "of": 4800,
+   "avg": 0.059505315426773786,
+   "skipped_avg": -0.08988678522969969,
+   "total_500": 852.1161169114005,
+   "top_less_bottom": 0.24846233084011565,
+   "rank_corr": 0.07225274962030033,
+   "shorts_rated_less_skipped": 0.10302354648086991,
+   "buys_rated_less_skipped": 0.15907581334395413,
+   "avg_without_dec4": 0.030343701880501492
+  },
+  "placebo/0": {
+   "rated": 3083,
+   "of": 4800,
+   "avg": 0.01544946792647129,
+   "skipped_avg": -0.02983593619087333,
+   "total_500": 238.15354808655474,
+   "top_less_bottom": 0.08382322156911926,
+   "rank_corr": 0.007120171051858724,
+   "shorts_rated_less_skipped": -0.07861599845541081,
+   "buys_rated_less_skipped": 0.14038840373559172,
+   "avg_without_dec4": 0.000921957187226867
+  },
+  "placebo/1": {
+   "rated": 3062,
+   "of": 4800,
+   "avg": -0.038522596779037716,
+   "skipped_avg": 0.06579896347237914,
+   "total_500": -589.7809566870673,
+   "top_less_bottom": -0.09637694248645233,
+   "rank_corr": -0.046953192357047216,
+   "shorts_rated_less_skipped": -0.0901416016221949,
+   "buys_rated_less_skipped": -0.10166080381678251,
+   "avg_without_dec4": -0.03492586471862575
+  },
+  "placebo/2": {
+   "rated": 3043,
+   "of": 4800,
+   "avg": 0.0008773846782147154,
+   "skipped_avg": -0.0035671453604018064,
+   "total_500": 13.349407879037187,
+   "top_less_bottom": -0.056430230936524294,
+   "rank_corr": -0.0023862479903383506,
+   "shorts_rated_less_skipped": 0.09158828663047712,
+   "buys_rated_less_skipped": -0.059739577606081715,
+   "avg_without_dec4": -0.021028542293859608
+  },
+  "placebo/3": {
+   "rated": 3077,
+   "of": 4800,
+   "avg": -0.017572186781328138,
+   "skipped_avg": 0.029293108475756335,
+   "total_500": -270.3480936307333,
+   "top_less_bottom": -0.057075264883023606,
+   "rank_corr": -0.003033554877861864,
+   "shorts_rated_less_skipped": -0.05493833719222962,
+   "buys_rated_less_skipped": -0.04390351832288697,
+   "avg_without_dec4": -0.016093591117465916
+  },
+  "placebo/4": {
+   "rated": 2935,
+   "of": 4800,
+   "avg": -0.01284516536437414,
+   "skipped_avg": 0.018285773470251773,
+   "total_500": -188.50280172219033,
+   "top_less_bottom": -0.13035681672283,
+   "rank_corr": -0.04589734864738754,
+   "shorts_rated_less_skipped": 0.02216314909802799,
+   "buys_rated_less_skipped": -0.08202350287603906,
+   "avg_without_dec4": -0.01284516536437414
+  },
+  "placebo/5": {
+   "rated": 2994,
+   "of": 4800,
+   "avg": -0.053033171287153416,
+   "skipped_avg": 0.08592675637393067,
+   "total_500": -793.9065741686866,
+   "top_less_bottom": 0.022931302813400445,
+   "rank_corr": -0.023187757692170338,
+   "shorts_rated_less_skipped": -0.15055808690733927,
+   "buys_rated_less_skipped": -0.12454561218742277,
+   "avg_without_dec4": -0.057653293933559974
+  },
+  "placebo/6": {
+   "rated": 3001,
+   "of": 4800,
+   "avg": -0.006224726617155514,
+   "skipped_avg": 0.008383997640725512,
+   "total_500": -93.40202289041848,
+   "top_less_bottom": -0.02309381429333756,
+   "rank_corr": -0.023556565437906237,
+   "shorts_rated_less_skipped": 0.016140832377093683,
+   "buys_rated_less_skipped": -0.05154509221079413,
+   "avg_without_dec4": -0.02438568046974352
+  },
+  "placebo/7": {
+   "rated": 3083,
+   "of": 4800,
+   "avg": 0.03165555659952836,
+   "skipped_avg": -0.05893516238716625,
+   "total_500": 487.97040498172964,
+   "top_less_bottom": 0.10564143880010347,
+   "rank_corr": 0.022817700384860362,
+   "shorts_rated_less_skipped": 0.21926199395703624,
+   "buys_rated_less_skipped": 0.018824677528155906,
+   "avg_without_dec4": 0.005539518554119632
+  },
+  "placebo/8": {
+   "rated": 3117,
+   "of": 4800,
+   "avg": -0.004148153505107659,
+   "skipped_avg": 0.005544980185978647,
+   "total_500": -64.6489723771031,
+   "top_less_bottom": 0.02331879693121469,
+   "rank_corr": -0.039640165708896224,
+   "shorts_rated_less_skipped": -0.05253222333773693,
+   "buys_rated_less_skipped": 0.02627293024653507,
+   "avg_without_dec4": -0.046846008686029846
+  },
+  "placebo/9": {
+   "rated": 2991,
+   "of": 4800,
+   "avg": -0.007704316576603705,
+   "skipped_avg": 0.010749595388724796,
+   "total_500": -115.21805440310813,
+   "top_less_bottom": -0.08382686598674037,
+   "rank_corr": -0.050250760087307084,
+   "shorts_rated_less_skipped": -0.15229312039908577,
+   "buys_rated_less_skipped": 0.08481303303380486,
+   "avg_without_dec4": -0.02463741568890497
+  },
+  "placebo/10": {
+   "rated": 2991,
+   "of": 4800,
+   "avg": -0.007763459102685513,
+   "skipped_avg": 0.010847381621732363,
+   "total_500": -116.10253088066166,
+   "top_less_bottom": 0.12692628711189108,
+   "rank_corr": -0.009943182626859143,
+   "shorts_rated_less_skipped": 0.052655488635167946,
+   "buys_rated_less_skipped": -0.1022170254193037,
+   "avg_without_dec4": -0.027244242311605986
+  },
+  "placebo/11": {
+   "rated": 3048,
+   "of": 4800,
+   "avg": -0.025496041593456184,
+   "skipped_avg": 0.04230270659499766,
+   "total_500": -388.5596738842722,
+   "top_less_bottom": -0.035382403147920585,
+   "rank_corr": -0.027042365828172734,
+   "shorts_rated_less_skipped": -0.16884101628535253,
+   "buys_rated_less_skipped": 0.018729976722641387,
+   "avg_without_dec4": -0.021573210330938963
+  },
+  "placebo/12": {
+   "rated": 3055,
+   "of": 4800,
+   "avg": 0.003170455672957595,
+   "skipped_avg": -0.00761222630561835,
+   "total_500": 48.42871040442738,
+   "top_less_bottom": -0.011181315200601658,
+   "rank_corr": -0.02290315715543491,
+   "shorts_rated_less_skipped": -0.004155805817357534,
+   "buys_rated_less_skipped": 0.032682691990018026,
+   "avg_without_dec4": -0.019474439316165344
+  },
+  "placebo/13": {
+   "rated": 3044,
+   "of": 4800,
+   "avg": 0.006093155506625689,
+   "skipped_avg": -0.012611137918329796,
+   "total_500": 92.73782681084306,
+   "top_less_bottom": 0.02314873700578503,
+   "rank_corr": 0.02483686400910928,
+   "shorts_rated_less_skipped": -0.015726652909633695,
+   "buys_rated_less_skipped": 0.06593494139979755,
+   "avg_without_dec4": -0.007727246885421084
+  },
+  "placebo/14": {
+   "rated": 3077,
+   "of": 4800,
+   "avg": -0.0001866071885443868,
+   "skipped_avg": -0.001754731574734436,
+   "total_500": -2.8709515957553933,
+   "top_less_bottom": -0.05859778657596844,
+   "rank_corr": 0.005170920692348798,
+   "shorts_rated_less_skipped": 0.05774994291015485,
+   "buys_rated_less_skipped": -0.016454981959518916,
+   "avg_without_dec4": -0.0007565622605958389
+  },
+  "placebo/15": {
+   "rated": 3131,
+   "of": 4800,
+   "avg": -0.018580612096357967,
+   "skipped_avg": 0.03270120051005285,
+   "total_500": -290.8794823684839,
+   "top_less_bottom": -0.05150196788940395,
+   "rank_corr": -0.037904139148120713,
+   "shorts_rated_less_skipped": 0.12396553870019028,
+   "buys_rated_less_skipped": -0.18939754994488464,
+   "avg_without_dec4": -0.036241213575013226
+  },
+  "placebo/16": {
+   "rated": 3113,
+   "of": 4800,
+   "avg": -0.05692926280961802,
+   "skipped_avg": 0.10291831790392551,
+   "total_500": -886.1039756317047,
+   "top_less_bottom": -0.1707712338970914,
+   "rank_corr": -0.055361135213635414,
+   "shorts_rated_less_skipped": -0.22114031591904038,
+   "buys_rated_less_skipped": -0.10246511850742639,
+   "avg_without_dec4": -0.050069832166313166
+  },
+  "placebo/17": {
+   "rated": 3129,
+   "of": 4800,
+   "avg": -0.02982044046097585,
+   "skipped_avg": 0.053686753668446954,
+   "total_500": -466.5407910119671,
+   "top_less_bottom": -0.21776580770721032,
+   "rank_corr": -0.0499125321101024,
+   "shorts_rated_less_skipped": -0.05083617551111602,
+   "buys_rated_less_skipped": -0.08755154672890893,
+   "avg_without_dec4": -0.023239447483625365
+  },
+  "placebo/18": {
+   "rated": 3133,
+   "of": 4800,
+   "avg": -0.01616893613065229,
+   "skipped_avg": 0.02823016441206666,
+   "total_500": -253.28638448666817,
+   "top_less_bottom": -0.004893620215930452,
+   "rank_corr": -0.0011925675436948472,
+   "shorts_rated_less_skipped": 0.10373483422579777,
+   "buys_rated_less_skipped": -0.14698734445343126,
+   "avg_without_dec4": -0.002200196022816875
+  },
+  "placebo/19": {
+   "rated": 3179,
+   "of": 4800,
+   "avg": 0.02004145174273997,
+   "skipped_avg": -0.041523360834416385,
+   "total_500": 318.5588754508523,
+   "top_less_bottom": 0.13491098515969938,
+   "rank_corr": -0.012653986721447982,
+   "shorts_rated_less_skipped": -0.0051983606844486704,
+   "buys_rated_less_skipped": 0.10365243985324231,
+   "avg_without_dec4": -0.006991831355644719
+  },
+  "placebo/20": {
+   "rated": 3065,
+   "of": 4800,
+   "avg": -0.0457218482876451,
+   "skipped_avg": 0.0786973326681347,
+   "total_500": -700.6873250081612,
+   "top_less_bottom": -0.3227014404963612,
+   "rank_corr": -0.05334754717366128,
+   "shorts_rated_less_skipped": -0.014790813830461269,
+   "buys_rated_less_skipped": -0.20401692645071065,
+   "avg_without_dec4": -0.022170630842142405
+  },
+  "placebo/21": {
+   "rated": 3105,
+   "of": 4800,
+   "avg": 0.021224178654017753,
+   "skipped_avg": -0.041002163742267644,
+   "total_500": 329.50537360362597,
+   "top_less_bottom": 0.1950448437547806,
+   "rank_corr": 0.02050581974990342,
+   "shorts_rated_less_skipped": 0.06502310685283119,
+   "buys_rated_less_skipped": 0.07801091563920007,
+   "avg_without_dec4": -0.014155512412007111
+  },
+  "placebo/22": {
+   "rated": 2965,
+   "of": 4800,
+   "avg": 0.03884434864227665,
+   "skipped_avg": -0.0647253877639067,
+   "total_500": 575.8674686217513,
+   "top_less_bottom": 0.1558866347631388,
+   "rank_corr": 0.018235658686395994,
+   "shorts_rated_less_skipped": 0.1405475639932163,
+   "buys_rated_less_skipped": 0.08910515921215859,
+   "avg_without_dec4": 0.03097224096263039
+  },
+  "placebo/23": {
+   "rated": 2869,
+   "of": 4800,
+   "avg": 0.018722958867420217,
+   "skipped_avg": -0.029680870954452168,
+   "total_500": 268.58084495314307,
+   "top_less_bottom": -0.05228334257992448,
+   "rank_corr": -0.013487254609653755,
+   "shorts_rated_less_skipped": 0.06542652306319484,
+   "buys_rated_less_skipped": 0.07909132994999477,
+   "avg_without_dec4": 0.011224384402797521
+  },
+  "placebo/24": {
+   "rated": 3041,
+   "of": 4800,
+   "avg": 0.012502217831577685,
+   "skipped_avg": -0.023659373080299178,
+   "total_500": 190.09622212913877,
+   "top_less_bottom": 0.15285776443006233,
+   "rank_corr": 0.014816760741469153,
+   "shorts_rated_less_skipped": 0.052726829069313016,
+   "buys_rated_less_skipped": 0.03615625458115543,
+   "avg_without_dec4": -0.005626390426631024
+  },
+  "placebo/25": {
+   "rated": 3034,
+   "of": 4800,
+   "avg": -0.07300121424260958,
+   "skipped_avg": 0.12337944008474457,
+   "total_500": -1107.428420060387,
+   "top_less_bottom": -0.1928587532251173,
+   "rank_corr": -0.06520030019196205,
+   "shorts_rated_less_skipped": -0.0513311840196252,
+   "buys_rated_less_skipped": -0.3312057346206292,
+   "avg_without_dec4": -0.05657537035655819
+  },
+  "placebo/26": {
+   "rated": 2850,
+   "of": 4800,
+   "avg": -0.027230385901257953,
+   "skipped_avg": 0.03795333692111108,
+   "total_500": -388.03299909292576,
+   "top_less_bottom": -0.0867752462397837,
+   "rank_corr": -0.036844259884650114,
+   "shorts_rated_less_skipped": 0.13605590358134215,
+   "buys_rated_less_skipped": -0.19940243767756505,
+   "avg_without_dec4": -0.03268864744559907
+  },
+  "placebo/27": {
+   "rated": 3176,
+   "of": 4800,
+   "avg": 0.010124496150035987,
+   "skipped_avg": -0.022015389528899563,
+   "total_500": 160.7769988625718,
+   "top_less_bottom": 0.20423646786367783,
+   "rank_corr": 0.029225675061374138,
+   "shorts_rated_less_skipped": -0.12183217005831759,
+   "buys_rated_less_skipped": 0.1428615892226905,
+   "avg_without_dec4": -0.013743200424244942
+  },
+  "placebo/28": {
+   "rated": 3059,
+   "of": 4800,
+   "avg": 0.005917992198526401,
+   "skipped_avg": -0.012464520940672456,
+   "total_500": 90.51569067646129,
+   "top_less_bottom": -0.016015067260713858,
+   "rank_corr": -0.039353026425386094,
+   "shorts_rated_less_skipped": -0.07948844128274507,
+   "buys_rated_less_skipped": 0.11160806553474406,
+   "avg_without_dec4": -0.009631733596476212
+  },
+  "placebo/29": {
+   "rated": 2957,
+   "of": 4800,
+   "avg": 0.01423264605797872,
+   "skipped_avg": -0.0247875893737719,
+   "total_500": 210.42967196721546,
+   "top_less_bottom": 0.1483728174949585,
+   "rank_corr": 0.015653538289377548,
+   "shorts_rated_less_skipped": -0.01948716482558198,
+   "buys_rated_less_skipped": 0.09446092389349472,
+   "avg_without_dec4": -0.015023332318507037
+  },
+  "placebo/30": {
+   "rated": 3305,
+   "of": 4800,
+   "avg": 0.01821071493741916,
+   "skipped_avg": -0.042664886749557755,
+   "total_500": 300.93206434085164,
+   "top_less_bottom": 0.12597674997822078,
+   "rank_corr": -0.0014416714502689914,
+   "shorts_rated_less_skipped": -0.007901123450236205,
+   "buys_rated_less_skipped": 0.11931197322321575,
+   "avg_without_dec4": 0.01851333926410749
+  },
+  "placebo/31": {
+   "rated": 3089,
+   "of": 4800,
+   "avg": 0.013239948151383123,
+   "skipped_avg": -0.02600572335595615,
+   "total_500": 204.49099919811238,
+   "top_less_bottom": 0.1984842289287337,
+   "rank_corr": 0.03223114151635938,
+   "shorts_rated_less_skipped": 0.09303159730549733,
+   "buys_rated_less_skipped": -0.004150731401529356,
+   "avg_without_dec4": -0.0060035394488540325
+  },
+  "placebo/32": {
+   "rated": 3082,
+   "of": 4800,
+   "avg": -0.016839211639010077,
+   "skipped_avg": 0.028114585243894374,
+   "total_500": -259.49225135714516,
+   "top_less_bottom": -0.00867766228004434,
+   "rank_corr": 0.0076439347486510585,
+   "shorts_rated_less_skipped": 0.010089016880727643,
+   "buys_rated_less_skipped": -0.07551378288040075,
+   "avg_without_dec4": -0.008549673280068074
+  },
+  "placebo/33": {
+   "rated": 2927,
+   "of": 4800,
+   "avg": -0.01567223028930951,
+   "skipped_avg": 0.022570755597645722,
+   "total_500": -229.36309028404452,
+   "top_less_bottom": -0.12164654243758878,
+   "rank_corr": -0.05721393633280834,
+   "shorts_rated_less_skipped": -0.0298249592868804,
+   "buys_rated_less_skipped": -0.04476935043447036,
+   "avg_without_dec4": -0.020522325593944322
+  },
+  "placebo/34": {
+   "rated": 3014,
+   "of": 4800,
+   "avg": -0.03202920438514835,
+   "skipped_avg": 0.0520371943977708,
+   "total_500": -482.6801100841858,
+   "top_less_bottom": -0.0352485423175954,
+   "rank_corr": -0.0452170783943664,
+   "shorts_rated_less_skipped": -0.06984115147161536,
+   "buys_rated_less_skipped": -0.0855663885396668,
+   "avg_without_dec4": -0.03833903651119313
+  },
+  "placebo/35": {
+   "rated": 3085,
+   "of": 4800,
+   "avg": 0.0023214673711961023,
+   "skipped_avg": -0.006273655779917488,
+   "total_500": 35.808634200700325,
+   "top_less_bottom": 0.108416576902329,
+   "rank_corr": -0.011064234053421872,
+   "shorts_rated_less_skipped": -0.08435191863999043,
+   "buys_rated_less_skipped": 0.0704649368706559,
+   "avg_without_dec4": -0.0445296979365886
+  },
+  "placebo/36": {
+   "rated": 3134,
+   "of": 4800,
+   "avg": 0.005814763072039937,
+   "skipped_avg": -0.01309787532424471,
+   "total_500": 91.11733733886598,
+   "top_less_bottom": 0.06412167434827537,
+   "rank_corr": -0.015696044205735896,
+   "shorts_rated_less_skipped": 0.08119759621558681,
+   "buys_rated_less_skipped": -0.014856981278495315,
+   "avg_without_dec4": -0.011128154625471336
+  },
+  "placebo/37": {
+   "rated": 2903,
+   "of": 4800,
+   "avg": -0.0133530599581893,
+   "skipped_avg": 0.018537870446075383,
+   "total_500": -193.81966529311754,
+   "top_less_bottom": -0.08060296738184813,
+   "rank_corr": -0.03633355403412626,
+   "shorts_rated_less_skipped": -0.09469404115640438,
+   "buys_rated_less_skipped": 0.025895469411083852,
+   "avg_without_dec4": -0.040346031016105365
+  },
+  "placebo/38": {
+   "rated": 3085,
+   "of": 4800,
+   "avg": 0.047074277737609416,
+   "skipped_avg": -0.08677652457314491,
+   "total_500": 726.1207341026252,
+   "top_less_bottom": 0.19180301462221136,
+   "rank_corr": 0.02802795192897638,
+   "shorts_rated_less_skipped": -0.03553260448059939,
+   "buys_rated_less_skipped": 0.25896276006968316,
+   "avg_without_dec4": 0.02316602139386685
+  },
+  "placebo/39": {
+   "rated": 2977,
+   "of": 4800,
+   "avg": -0.03913581082704483,
+   "skipped_avg": 0.061936212841302185,
+   "total_500": -582.5365441605621,
+   "top_less_bottom": -0.21694189788606066,
+   "rank_corr": -0.02991990741344207,
+   "shorts_rated_less_skipped": -0.11607264127836328,
+   "buys_rated_less_skipped": -0.08704551319979743,
+   "avg_without_dec4": -0.017549179940038327
+  },
+  "placebo/40": {
+   "rated": 3132,
+   "of": 4800,
+   "avg": 0.03195378794381554,
+   "skipped_avg": -0.06215638888636017,
+   "total_500": 500.3963192001513,
+   "top_less_bottom": 0.022873417599904737,
+   "rank_corr": -0.0032938121032850837,
+   "shorts_rated_less_skipped": 0.13762908900203977,
+   "buys_rated_less_skipped": 0.04580353353985418,
+   "avg_without_dec4": 0.02165455248708291
+  },
+  "placebo/41": {
+   "rated": 3105,
+   "of": 4800,
+   "avg": -0.020939503975436712,
+   "skipped_avg": 0.036235732755936584,
+   "total_500": -325.0857992186551,
+   "top_less_bottom": -0.1964046712769724,
+   "rank_corr": -0.05322072262233555,
+   "shorts_rated_less_skipped": 0.016328562187807812,
+   "buys_rated_less_skipped": -0.07997281248624484,
+   "avg_without_dec4": -0.01832955238087707
+  },
+  "placebo/42": {
+   "rated": 2978,
+   "of": 4800,
+   "avg": 0.0002414510517307275,
+   "skipped_avg": -0.002369173465682009,
+   "total_500": 3.595206160270603,
+   "top_less_bottom": 0.033314980127215,
+   "rank_corr": 0.01871888054469027,
+   "shorts_rated_less_skipped": -0.03940789795316829,
+   "buys_rated_less_skipped": 0.03531062303172881,
+   "avg_without_dec4": -0.01773544114926686
+  },
+  "placebo/43": {
+   "rated": 2918,
+   "of": 4800,
+   "avg": -0.02514276818385745,
+   "skipped_avg": 0.03707173471736318,
+   "total_500": -366.8329878024801,
+   "top_less_bottom": -0.1397492296328162,
+   "rank_corr": -0.03406665130938878,
+   "shorts_rated_less_skipped": -0.007507104059120733,
+   "buys_rated_less_skipped": -0.0886122981122023,
+   "avg_without_dec4": -0.015021854045986084
+  },
+  "placebo/44": {
+   "rated": 3143,
+   "of": 4800,
+   "avg": -0.03433794740872735,
+   "skipped_avg": 0.06296112002607815,
+   "total_500": -539.6208435281499,
+   "top_less_bottom": -0.04934967756488555,
+   "rank_corr": -0.014614488114839926,
+   "shorts_rated_less_skipped": -0.11041967861725935,
+   "buys_rated_less_skipped": -0.0862967611369782,
+   "avg_without_dec4": -0.0346433598295581
+  },
+  "placebo/45": {
+   "rated": 3142,
+   "of": 4800,
+   "avg": -0.008491310289983359,
+   "skipped_avg": 0.013921655071597816,
+   "total_500": -133.39848465563847,
+   "top_less_bottom": -0.01751620381028087,
+   "rank_corr": -0.0071722150517902,
+   "shorts_rated_less_skipped": 0.08798792614535336,
+   "buys_rated_less_skipped": -0.09113849029308223,
+   "avg_without_dec4": 0.001793078378651121
+  },
+  "placebo/46": {
+   "rated": 2953,
+   "of": 4800,
+   "avg": 0.0037060736086629645,
+   "skipped_avg": -0.007873106761667734,
+   "total_500": 54.72017683190874,
+   "top_less_bottom": 0.029702131973629423,
+   "rank_corr": 0.03929021128017571,
+   "shorts_rated_less_skipped": 0.08359356437348141,
+   "buys_rated_less_skipped": -0.04197746366839397,
+   "avg_without_dec4": 0.011200347080168059
+  },
+  "placebo/47": {
+   "rated": 3093,
+   "of": 4800,
+   "avg": 0.003354413911675014,
+   "skipped_avg": -0.008185585853092765,
+   "total_500": 51.876011144054374,
+   "top_less_bottom": 0.00848930542983328,
+   "rank_corr": -0.014636415742076367,
+   "shorts_rated_less_skipped": 0.1329110262486744,
+   "buys_rated_less_skipped": -0.09682724957672335,
+   "avg_without_dec4": -0.011240279802175748
+  },
+  "placebo/48": {
+   "rated": 3155,
+   "of": 4800,
+   "avg": -0.01334740630604838,
+   "skipped_avg": 0.02341244624508458,
+   "total_500": -210.55533447791328,
+   "top_less_bottom": -0.14730704658564325,
+   "rank_corr": -0.07906920104593133,
+   "shorts_rated_less_skipped": -0.09170707969299284,
+   "buys_rated_less_skipped": 0.014922726778281506,
+   "avg_without_dec4": -0.012758943295353688
+  },
+  "placebo/49": {
+   "rated": 3068,
+   "of": 4800,
+   "avg": 0.040340368054613315,
+   "skipped_avg": -0.07353455081638118,
+   "total_500": 618.8212459577685,
+   "top_less_bottom": 0.11623524918341037,
+   "rank_corr": -0.0181288995705201,
+   "shorts_rated_less_skipped": 0.06027945706002557,
+   "buys_rated_less_skipped": 0.14536912725069467,
+   "avg_without_dec4": -0.003184431297910753
+  },
+  "placebo/50": {
+   "rated": 3048,
+   "of": 4800,
+   "avg": -0.028097608173134513,
+   "skipped_avg": 0.046828719685670914,
+   "total_500": -428.2075485585699,
+   "top_less_bottom": -0.09365025674978554,
+   "rank_corr": -0.015745400336680808,
+   "shorts_rated_less_skipped": 0.014938177401099463,
+   "buys_rated_less_skipped": -0.1350068841794293,
+   "avg_without_dec4": -0.017667614546324054
+  },
+  "placebo/51": {
+   "rated": 3024,
+   "of": 4800,
+   "avg": 0.020808440782988366,
+   "skipped_avg": -0.03745625999446809,
+   "total_500": 314.62362463878435,
+   "top_less_bottom": -0.03222083815196878,
+   "rank_corr": -0.0311649423196472,
+   "shorts_rated_less_skipped": 0.04302643314037984,
+   "buys_rated_less_skipped": 0.0818115128462379,
+   "avg_without_dec4": -0.02362987663552036
+  },
+  "placebo/52": {
+   "rated": 3023,
+   "of": 4800,
+   "avg": -0.030992795645180204,
+   "skipped_avg": 0.05069984716542557,
+   "total_500": -468.45610617689874,
+   "top_less_bottom": -0.2263842661203937,
+   "rank_corr": -0.0503633892848296,
+   "shorts_rated_less_skipped": 0.009716712755925151,
+   "buys_rated_less_skipped": -0.14557070609134812,
+   "avg_without_dec4": -0.004392978762889153
+  },
+  "placebo/53": {
+   "rated": 2925,
+   "of": 4800,
+   "avg": 0.014700261479655558,
+   "skipped_avg": -0.024851124080219205,
+   "total_500": 214.99132413996244,
+   "top_less_bottom": -0.037241411707399016,
+   "rank_corr": -0.0030202543115542555,
+   "shorts_rated_less_skipped": -0.03489967576386728,
+   "buys_rated_less_skipped": 0.10436059757132793,
+   "avg_without_dec4": -0.0032761038932237474
+  },
+  "placebo/54": {
+   "rated": 3073,
+   "of": 4800,
+   "avg": -0.0040479066328985985,
+   "skipped_avg": 0.005119643462929278,
+   "total_500": -62.19608541448679,
+   "top_less_bottom": -0.039256534669414964,
+   "rank_corr": -0.0222232892518325,
+   "shorts_rated_less_skipped": -0.03900257165038385,
+   "buys_rated_less_skipped": 0.007282518316796327,
+   "avg_without_dec4": -0.02155100197592837
+  },
+  "placebo/55": {
+   "rated": 3017,
+   "of": 4800,
+   "avg": -0.052567647249770505,
+   "skipped_avg": 0.08693157539547898,
+   "total_500": -792.982958762788,
+   "top_less_bottom": -0.1705233233748372,
+   "rank_corr": -0.05142555653988951,
+   "shorts_rated_less_skipped": 0.07763158128974894,
+   "buys_rated_less_skipped": -0.2646655754522374,
+   "avg_without_dec4": -0.04541890707909669
+  },
+  "placebo/56": {
+   "rated": 3046,
+   "of": 4800,
+   "avg": 0.0630008575237815,
+   "skipped_avg": -0.11145849762819665,
+   "total_500": 959.5030600871919,
+   "top_less_bottom": 0.25028127459238275,
+   "rank_corr": 0.06254249465623613,
+   "shorts_rated_less_skipped": 0.20404674898758365,
+   "buys_rated_less_skipped": 0.14748792865070115,
+   "avg_without_dec4": 0.04726118599041919
+  },
+  "placebo/57": {
+   "rated": 3096,
+   "of": 4800,
+   "avg": 0.037932873498364605,
+   "skipped_avg": -0.07103155467919917,
+   "total_500": 587.2008817546844,
+   "top_less_bottom": 0.19889065445201767,
+   "rank_corr": 0.05366661509274404,
+   "shorts_rated_less_skipped": 0.24237291261951416,
+   "buys_rated_less_skipped": 0.005732408728552338,
+   "avg_without_dec4": 0.043270417647810255
+  },
+  "placebo/58": {
+   "rated": 3226,
+   "of": 4800,
+   "avg": -0.03956967635423194,
+   "skipped_avg": 0.07881460171304555,
+   "total_500": -638.2588795937608,
+   "top_less_bottom": -0.08282786898622928,
+   "rank_corr": -0.047967026418686276,
+   "shorts_rated_less_skipped": -0.03688486092434029,
+   "buys_rated_less_skipped": -0.17681481248565278,
+   "avg_without_dec4": -0.056967222081478294
+  },
+  "placebo/59": {
+   "rated": 3068,
+   "of": 4800,
+   "avg": -0.04805319940247368,
+   "skipped_avg": 0.08304250747365514,
+   "total_500": -737.136078833946,
+   "top_less_bottom": -0.22946643967654273,
+   "rank_corr": -0.05068117498812822,
+   "shorts_rated_less_skipped": -0.0697219052748154,
+   "buys_rated_less_skipped": -0.16211092260664442,
+   "avg_without_dec4": -0.038608678126957785
+  },
+  "seed/0": {
+   "rated": 2921,
+   "of": 4800,
+   "avg": 0.05273429790783153,
+   "skipped_avg": -0.08389274987290815,
+   "total_500": 770.1844209438793,
+   "top_less_bottom": 0.25949181008322003,
+   "rank_corr": 0.07878844310194959,
+   "shorts_rated_less_skipped": 0.029133267785645064,
+   "buys_rated_less_skipped": 0.19998880440660752,
+   "avg_without_dec4": 0.02402492608674746
+  },
+  "seed/1": {
+   "rated": 2840,
+   "of": 4800,
+   "avg": 0.059122029027275924,
+   "skipped_avg": -0.08750212003055213,
+   "total_500": 839.5328121873183,
+   "top_less_bottom": 0.2569854172752622,
+   "rank_corr": 0.07931457005905619,
+   "shorts_rated_less_skipped": 0.04902817696303204,
+   "buys_rated_less_skipped": 0.20128755164711865,
+   "avg_without_dec4": 0.030889038485372597
+  },
+  "seed/2": {
+   "rated": 2872,
+   "of": 4800,
+   "avg": 0.05010321112196979,
+   "skipped_avg": -0.07650104520991484,
+   "total_500": 719.4821117114864,
+   "top_less_bottom": 0.25276435372042416,
+   "rank_corr": 0.07688710116632431,
+   "shorts_rated_less_skipped": 0.03820390724074628,
+   "buys_rated_less_skipped": 0.17137454492564475,
+   "avg_without_dec4": 0.02432550873854386
+  },
+  "seed/3": {
+   "rated": 2967,
+   "of": 4800,
+   "avg": 0.04397683537248932,
+   "skipped_avg": -0.07314613386393581,
+   "total_500": 652.3963527508793,
+   "top_less_bottom": 0.2263082825979345,
+   "rank_corr": 0.07497353829140425,
+   "shorts_rated_less_skipped": 0.05592286434423419,
+   "buys_rated_less_skipped": 0.13853102559057467,
+   "avg_without_dec4": 0.01765917722111235
+  },
+  "seed/4": {
+   "rated": 2849,
+   "of": 4800,
+   "avg": 0.04659350728722167,
+   "skipped_avg": -0.0698833906118468,
+   "total_500": 663.724511306473,
+   "top_less_bottom": 0.24503091919518113,
+   "rank_corr": 0.07428048778415752,
+   "shorts_rated_less_skipped": 0.014955171530133201,
+   "buys_rated_less_skipped": 0.17292864030089997,
+   "avg_without_dec4": 0.019026565411080013
+  },
+  "seed/5": {
+   "rated": 2895,
+   "of": 4800,
+   "avg": 0.04274399359928269,
+   "skipped_avg": -0.06684590776500887,
+   "total_500": 618.7193073496168,
+   "top_less_bottom": 0.2166706529973548,
+   "rank_corr": 0.07341600062889697,
+   "shorts_rated_less_skipped": 0.026757955476629857,
+   "buys_rated_less_skipped": 0.15261712828364163,
+   "avg_without_dec4": 0.014740588455712134
+  },
+  "seed/6": {
+   "rated": 2837,
+   "of": 4800,
+   "avg": 0.05819008210251392,
+   "skipped_avg": -0.08593115422682146,
+   "total_500": 825.42631462416,
+   "top_less_bottom": 0.27652683675880974,
+   "rank_corr": 0.0762078135033663,
+   "shorts_rated_less_skipped": 0.06008333414382251,
+   "buys_rated_less_skipped": 0.187653292544653,
+   "avg_without_dec4": 0.02872002940235753
+  },
+  "seed/7": {
+   "rated": 2903,
+   "of": 4800,
+   "avg": 0.061579763711755206,
+   "skipped_avg": -0.09613265518062405,
+   "total_500": 893.8302702761268,
+   "top_less_bottom": 0.19180934355289878,
+   "rank_corr": 0.0806702844940541,
+   "shorts_rated_less_skipped": 0.0745036797283056,
+   "buys_rated_less_skipped": 0.19951343794034124,
+   "avg_without_dec4": 0.03401877240151839
+  },
+  "seed/8": {
+   "rated": 2907,
+   "of": 4800,
+   "avg": 0.039818509426901655,
+   "skipped_avg": -0.0630480716991134,
+   "total_500": 578.7620345200157,
+   "top_less_bottom": 0.266351522507846,
+   "rank_corr": 0.06801972698468196,
+   "shorts_rated_less_skipped": -0.00580708338399015,
+   "buys_rated_less_skipped": 0.16591590922010427,
+   "avg_without_dec4": 0.010723794534150788
+  },
+  "seed/9": {
+   "rated": 2901,
+   "of": 4800,
+   "avg": 0.060960071979651156,
+   "skipped_avg": -0.09501988501073544,
+   "total_500": 884.2258440648401,
+   "top_less_bottom": 0.3138129002362622,
+   "rank_corr": 0.08338799923270017,
+   "shorts_rated_less_skipped": 0.0923528910278731,
+   "buys_rated_less_skipped": 0.18168692863285935,
+   "avg_without_dec4": 0.033367736668048875
+  },
+  "seed/10": {
+   "rated": 2867,
+   "of": 4800,
+   "avg": 0.07489660706746157,
+   "skipped_avg": -0.11294680045775005,
+   "total_500": 1073.6428623120617,
+   "top_less_bottom": 0.2814654211756088,
+   "rank_corr": 0.08533498121797395,
+   "shorts_rated_less_skipped": 0.15460218317446764,
+   "buys_rated_less_skipped": 0.19003267810624794,
+   "avg_without_dec4": 0.047243236915615716
+  },
+  "seed/11": {
+   "rated": 2887,
+   "of": 4800,
+   "avg": 0.054857252353035485,
+   "skipped_avg": -0.08466831174366543,
+   "total_500": 791.8644377160674,
+   "top_less_bottom": 0.24918490069028043,
+   "rank_corr": 0.07703299141077935,
+   "shorts_rated_less_skipped": 0.03611747239754397,
+   "buys_rated_less_skipped": 0.1968057168702593,
+   "avg_without_dec4": 0.02713744643314503
+  },
+  "seed/12": {
+   "rated": 2863,
+   "of": 4800,
+   "avg": 0.03770830361275927,
+   "skipped_avg": -0.05759239342578644,
+   "total_500": 539.7943662166492,
+   "top_less_bottom": 0.28183181146441,
+   "rank_corr": 0.0699482677320351,
+   "shorts_rated_less_skipped": -0.005318987527394015,
+   "buys_rated_less_skipped": 0.149308279681515,
+   "avg_without_dec4": 0.009287137816107141
+  },
+  "seed/13": {
+   "rated": 2876,
+   "of": 4800,
+   "avg": 0.0641524165115195,
+   "skipped_avg": -0.09776504298833089,
+   "total_500": 922.5117494356505,
+   "top_less_bottom": 0.2967903098507497,
+   "rank_corr": 0.07530318148860071,
+   "shorts_rated_less_skipped": 0.10398897086068147,
+   "buys_rated_less_skipped": 0.18310603582078125,
+   "avg_without_dec4": 0.0352037309670656
+  },
+  "seed/14": {
+   "rated": 2873,
+   "of": 4800,
+   "avg": 0.052564876151955486,
+   "skipped_avg": -0.08023688739335062,
+   "total_500": 755.0944459228408,
+   "top_less_bottom": 0.210548775555438,
+   "rank_corr": 0.06793168225419331,
+   "shorts_rated_less_skipped": 0.1068252069486908,
+   "buys_rated_less_skipped": 0.12607607702702814,
+   "avg_without_dec4": 0.028398504912400674
+  },
+  "seed/15": {
+   "rated": 2908,
+   "of": 4800,
+   "avg": 0.04587704855943926,
+   "skipped_avg": -0.07241440276599784,
+   "total_500": 667.0522860542471,
+   "top_less_bottom": 0.24785398448455706,
+   "rank_corr": 0.07415109606271046,
+   "shorts_rated_less_skipped": 0.011401973122584091,
+   "buys_rated_less_skipped": 0.17742800148140367,
+   "avg_without_dec4": 0.018061642816385726
+  },
+  "seed/16": {
+   "rated": 2861,
+   "of": 4800,
+   "avg": 0.06508636290298088,
+   "skipped_avg": -0.09789049875598085,
+   "total_500": 931.060421327142,
+   "top_less_bottom": 0.23097920692448543,
+   "rank_corr": 0.07765185694358111,
+   "shorts_rated_less_skipped": 0.13333085956966298,
+   "buys_rated_less_skipped": 0.15670311111681368,
+   "avg_without_dec4": 0.039028375750286226
+  },
+  "seed/17": {
+   "rated": 2882,
+   "of": 4800,
+   "avg": 0.0443648218249066,
+   "skipped_avg": -0.0685385867162666,
+   "total_500": 639.2970824969042,
+   "top_less_bottom": 0.2676644093972501,
+   "rank_corr": 0.06640991428788912,
+   "shorts_rated_less_skipped": 0.03780928553937954,
+   "buys_rated_less_skipped": 0.1457774369812641,
+   "avg_without_dec4": 0.016264176244669214
+  },
+  "seed/18": {
+   "rated": 2891,
+   "of": 4800,
+   "avg": 0.05488771121564395,
+   "skipped_avg": -0.08500679200987175,
+   "total_500": 793.4018656221333,
+   "top_less_bottom": 0.1804297686514366,
+   "rank_corr": 0.07747854688219005,
+   "shorts_rated_less_skipped": 0.11012443706775119,
+   "buys_rated_less_skipped": 0.13430589098388251,
+   "avg_without_dec4": 0.032325497464754493
+  },
+  "seed/19": {
+   "rated": 2859,
+   "of": 4800,
+   "avg": 0.041245010462349435,
+   "skipped_avg": -0.06260539811142482,
+   "total_500": 589.5974245592854,
+   "top_less_bottom": 0.2819961519052182,
+   "rank_corr": 0.07824716240704217,
+   "shorts_rated_less_skipped": 0.02000045472424052,
+   "buys_rated_less_skipped": 0.14302118246400009,
+   "avg_without_dec4": 0.011679880147517328
+  },
+  "without clock": {
+   "rated": 2937,
+   "of": 4800,
+   "avg": 0.07130280938478785,
+   "skipped_avg": -0.11433920772170718,
+   "total_500": 1047.0817558156098,
+   "top_less_bottom": 0.28883703392224414,
+   "rank_corr": 0.06015170371818988,
+   "shorts_rated_less_skipped": 0.10011250533488844,
+   "buys_rated_less_skipped": 0.22715979639975006,
+   "avg_without_dec4": 0.045993578657718234
+  },
+  "without crowd": {
+   "rated": 2837,
+   "of": 4800,
+   "avg": 0.06045953755965648,
+   "skipped_avg": -0.08921105495627306,
+   "total_500": 857.6185402837274,
+   "top_less_bottom": 0.24751409272295447,
+   "rank_corr": 0.09662023855576184,
+   "shorts_rated_less_skipped": 0.07861243934384005,
+   "buys_rated_less_skipped": 0.17577595210325106,
+   "avg_without_dec4": 0.04444068160684991
+  },
+  "without prior levels": {
+   "rated": 2789,
+   "of": 4800,
+   "avg": 0.016673517208223146,
+   "skipped_avg": -0.02491299468729631,
+   "total_500": 232.51219746867213,
+   "top_less_bottom": 0.13164334552995532,
+   "rank_corr": 0.046096037702212815,
+   "shorts_rated_less_skipped": -0.07359395864189296,
+   "buys_rated_less_skipped": 0.10803184825646306,
+   "avg_without_dec4": -0.011099636595987443
+  },
+  "without coin and line size": {
+   "rated": 3308,
+   "of": 4800,
+   "avg": 0.013986813715257632,
+   "skipped_avg": -0.0334222336410796,
+   "total_500": 231.3418988503613,
+   "top_less_bottom": 0.2538756832042855,
+   "rank_corr": 0.055508068349835626,
+   "shorts_rated_less_skipped": 0.0019410035524286204,
+   "buys_rated_less_skipped": 0.05290852470160927,
+   "avg_without_dec4": -0.0018804028650977744
+  },
+  "clock only": {
+   "rated": 3245,
+   "of": 4800,
+   "avg": 0.005279994729089341,
+   "skipped_avg": -0.013331945799558459,
+   "total_500": 85.66791447947455,
+   "top_less_bottom": 0.10139626534963964,
+   "rank_corr": 0.05261717111870868,
+   "shorts_rated_less_skipped": 0.010601143021987787,
+   "buys_rated_less_skipped": 0.029879081289296894,
+   "avg_without_dec4": -0.011244052556403067
+  },
+  "window 30": {
+   "rated": 2755,
+   "of": 4800,
+   "avg": 0.06665127181599363,
+   "skipped_avg": -0.09155102526918388,
+   "total_500": 918.1212692653128,
+   "top_less_bottom": 0.3709053129123011,
+   "rank_corr": 0.07022370260892628,
+   "shorts_rated_less_skipped": -0.02588417392915952,
+   "buys_rated_less_skipped": 0.28077879419444485,
+   "avg_without_dec4": 0.019882167568323547
+  },
+  "window 60": {
+   "rated": 2917,
+   "of": 4800,
+   "avg": 0.06045486725472049,
+   "skipped_avg": -0.09556263441552743,
+   "total_500": 881.7342389100984,
+   "top_less_bottom": 0.18680102503290574,
+   "rank_corr": 0.07178047630242147,
+   "shorts_rated_less_skipped": 0.12567293259168502,
+   "buys_rated_less_skipped": 0.151666381075137,
+   "avg_without_dec4": 0.04122535929510879
+  },
+  "window all": {
+   "rated": 3191,
+   "of": 4800,
+   "avg": 0.039188274945396215,
+   "skipped_avg": -0.07995486524125406,
+   "total_500": 625.2489267537965,
+   "top_less_bottom": 0.20633230320686805,
+   "rank_corr": 0.09704650195873844,
+   "shorts_rated_less_skipped": 0.15254728452005917,
+   "buys_rated_less_skipped": 0.06930698680732351,
+   "avg_without_dec4": 0.02310582696242494
+  },
+  "Dec 4 not taught, not scored": {
+   "rated": 2819,
+   "of": 4733,
+   "avg": 0.02933898226230157,
+   "skipped_avg": -0.07271231229884559,
+   "total_500": 413.5329549871408,
+   "top_less_bottom": 0.13292382305145117,
+   "rank_corr": 0.05957272905168741,
+   "shorts_rated_less_skipped": 0.0967930882133667,
+   "buys_rated_less_skipped": 0.08253215783905328,
+   "avg_without_dec4": 0.02933898226230157
+  },
+  "rule: every alert": {
+   "rated": 4800,
+   "of": 4800,
+   "avg": -0.0007494985046705288,
+   "skipped_avg": null,
+   "total_500": -17.987964112092385,
+   "avg_without_dec4": -0.011930017904619124
+  },
+  "rule: buys only": {
+   "rated": 2742,
+   "of": 4800,
+   "avg": 0.059068571022423216,
+   "skipped_avg": -0.08044879230607532,
+   "total_500": 809.8301087174225,
+   "avg_without_dec4": 0.0409571658762202
+  },
+  "rule: another coin already alerting": {
+   "rated": 2348,
+   "of": 4800,
+   "avg": -0.028768048592972308,
+   "skipped_avg": 0.02608066283600345,
+   "total_500": -337.73689048149487,
+   "shorts_rated_less_skipped": 0.016185573461999968,
+   "buys_rated_less_skipped": -0.1258461865192705,
+   "avg_without_dec4": -0.040070653740577514
+  },
+  "rule: buys, another coin already alerting": {
+   "rated": 1428,
+   "of": 4800,
+   "avg": -0.001238463655301586,
+   "skipped_avg": -0.000542427853691553,
+   "total_500": -8.84263049885325,
+   "buys_rated_less_skipped": -0.1258461865192705,
+   "avg_without_dec4": -0.019239349305997532
+  }
+ },
+ "sides": {
+  "34 coins | buys | all, before scoring": [
+   687,
+   0.12114220436159624,
+   -0.17361996556459688,
+   0.3910789174155318
+  ],
+  "34 coins | buys | all": [
+   2742,
+   0.059068571022423216,
+   -0.026000783468482093,
+   0.14674661647351778
+  ],
+  "34 coins | buys | rated": [
+   1783,
+   0.11470449552893382,
+   0.0045336088108378445,
+   0.2350299262481732
+  ],
+  "34 coins | buys | skipped": [
+   959,
+   -0.04437131781502031,
+   -0.19106330917438907,
+   0.09629904401897343
+  ],
+  "34 coins | buys | rated above 0.2%": [
+   1136,
+   0.16833272666517446,
+   0.023423368245500696,
+   0.33658016924849543
+  ],
+  "34 coins | shorts | all, before scoring": [
+   788,
+   0.11314006656995244,
+   -0.0064988464624861,
+   0.22927175671138528
+  ],
+  "34 coins | shorts | all": [
+   2058,
+   -0.08044879230607532,
+   -0.17367395112343248,
+   0.012412280118154166
+  ],
+  "34 coins | shorts | rated": [
+   1081,
+   -0.0315401407454291,
+   -0.11049247218966209,
+   0.05381681316679544
+  ],
+  "34 coins | shorts | skipped": [
+   977,
+   -0.13456368722629902,
+   -0.285811653681245,
+   0.010081334410894623
+  ],
+  "34 coins | shorts | rated above 0.2%": [
+   430,
+   0.0031270814910063158,
+   -0.10141401364493018,
+   0.1076447479477752
+  ],
+  "the other coins | buys | all, before scoring": [
+   3138,
+   0.22433534125365057,
+   -0.10191280944001234,
+   0.5112452789174496
+  ],
+  "the other coins | buys | all": [
+   11628,
+   0.08449133364323204,
+   -0.02232504089652083,
+   0.182290524385605
+  ],
+  "the other coins | buys | rated": [
+   8264,
+   0.14209665391207488,
+   0.04174456064757208,
+   0.2349935524052993
+  ],
+  "the other coins | buys | skipped": [
+   3364,
+   -0.05702185503147583,
+   -0.23522641653313517,
+   0.10407601897567507
+  ],
+  "the other coins | buys | rated above 0.2%": [
+   5674,
+   0.20414741558807614,
+   0.09248655932321856,
+   0.31387483843455855
+  ],
+  "the other coins | shorts | all, before scoring": [
+   4048,
+   0.1310245737951749,
+   0.03387315797837407,
+   0.221794558439651
+  ],
+  "the other coins | shorts | all": [
+   9895,
+   -0.05781554304314997,
+   -0.12543717129826232,
+   0.00460038683549252
+  ],
+  "the other coins | shorts | rated": [
+   6682,
+   -0.005227449995799098,
+   -0.05573726968887845,
+   0.04663918349911174
+  ],
+  "the other coins | shorts | skipped": [
+   3213,
+   -0.16718175460318685,
+   -0.3098847794747098,
+   -0.034185093665356096
+  ],
+  "the other coins | shorts | rated above 0.2%": [
+   3453,
+   0.011210115269080174,
+   -0.05847983403667928,
+   0.07658813384063928
+  ],
+  "month 2026-06 | buys": [
+   486,
+   0.07070164227152312
+  ],
+  "month 2026-06 | shorts": [
+   474,
+   0.10123487741813426
+  ],
+  "month 2026-07 | buys": [
+   428,
+   0.12774825943686835
+  ],
+  "month 2026-07 | shorts": [
+   527,
+   0.07273161794355014
+  ],
+  "month 2026-08 | buys": [
+   458,
+   0.05112913178428513
+  ],
+  "month 2026-08 | shorts": [
+   457,
+   -0.06102634122303585
+  ],
+  "month 2026-09 | buys": [
+   443,
+   0.11896263763050045
+  ],
+  "month 2026-09 | shorts": [
+   399,
+   -0.19378318277409623
+  ],
+  "month 2026-10 | buys": [
+   697,
+   -0.10528340430285615
+  ],
+  "month 2026-10 | shorts": [
+   347,
+   -0.07481873844958761
+  ],
+  "month 2026-11 | buys": [
+   651,
+   0.04724073832921526
+  ],
+  "month 2026-11 | shorts": [
+   413,
+   -0.21575118786174818
+  ],
+  "month 2026-12 | buys": [
+   266,
+   0.4611454296098441
+  ],
+  "month 2026-12 | shorts": [
+   229,
+   0.2513176158666971
+  ]
+ },
+ "accounts": {
+  "cut 0.032% | 10% x 3 | market": {
+   "ret": [
+    4.308246187679051,
+    5.486374352226786,
+    6.7592360788789305
+   ],
+   "dd": [
+    5.051433012074654,
+    5.67209713298889,
+    6.594027980814402
+   ],
+   "ratio": [
+    0.6828569658434458,
+    0.9706048651945023,
+    1.2764040223481343
+   ],
+   "taken": 1541.0
+  },
+  "cut 0.032% | 10% x 3 | late": {
+   "ret": [
+    -9.587227717941163,
+    -8.812700747237784,
+    -7.972395314935592
+   ],
+   "dd": [
+    12.414866524826143,
+    13.12553911173148,
+    13.947764593798146
+   ],
+   "ratio": [
+    -0.6993689831679049,
+    -0.6678015252746428,
+    -0.6363067226398234
+   ],
+   "taken": 1541.0
+  },
+  "cut 0.032% | 5% x 6 | market": {
+   "ret": [
+    2.9207764715701434,
+    3.558559081229795,
+    4.286950581844654
+   ],
+   "dd": [
+    3.4984877135510657,
+    3.776191953335395,
+    4.357855294423863
+   ],
+   "ratio": [
+    0.6904740403901176,
+    0.9365789918084921,
+    1.1965997327801379
+   ],
+   "taken": 1931.0
+  },
+  "cut 0.032% | 5% x 6 | late": {
+   "ret": [
+    -4.933503626909516,
+    -4.511111354980085,
+    -3.947191465919228
+   ],
+   "dd": [
+    7.998806328259157,
+    8.588608990666696,
+    9.107250856573959
+   ],
+   "ratio": [
+    -0.5539565626921347,
+    -0.5234964193436136,
+    -0.4907070541617984
+   ],
+   "taken": 1931.0
+  },
+  "cut 0.032% | 3% x 10 | market": {
+   "ret": [
+    2.336782598302478,
+    2.687904476612135,
+    3.1291815812911548
+   ],
+   "dd": [
+    2.5625496956620615,
+    2.961191944242658,
+    3.2056311678715033
+   ],
+   "ratio": [
+    0.7400762253803013,
+    0.9207993303769428,
+    1.1556953561704146
+   ],
+   "taken": 2276.0
+  },
+  "cut 0.032% | 3% x 10 | late": {
+   "ret": [
+    -2.50071405026692,
+    -2.2439892637600654,
+    -1.9698648364999627
+   ],
+   "dd": [
+    5.740714973804594,
+    6.02270618309943,
+    6.3652500636796185
+   ],
+   "ratio": [
+    -0.39879334222415186,
+    -0.3709988268512571,
+    -0.3372090208656374
+   ],
+   "taken": 2276.0
+  },
+  "cut 0.1% | 10% x 3 | market": {
+   "ret": [
+    5.2312628697584245,
+    6.2902941616958525,
+    7.614725864920256
+   ],
+   "dd": [
+    3.9207904849125423,
+    4.399925041314429,
+    5.456559112428798
+   ],
+   "ratio": [
+    1.0287604704081912,
+    1.424660773277726,
+    1.9380142590199205
+   ],
+   "taken": 1258.0
+  },
+  "cut 0.1% | 10% x 3 | late": {
+   "ret": [
+    -6.874716214976007,
+    -6.068923329538729,
+    -5.040491184129848
+   ],
+   "dd": [
+    9.265922385747022,
+    10.176502878142513,
+    11.106500774643223
+   ],
+   "ratio": [
+    -0.6293820137931815,
+    -0.5970375382419182,
+    -0.5454092088140631
+   ],
+   "taken": 1258.0
+  },
+  "cut 0.2% | 10% x 3 | market": {
+   "ret": [
+    7.939682275949334,
+    8.905525001200687,
+    9.886554740416443
+   ],
+   "dd": [
+    3.588374245709496,
+    4.077679327323996,
+    5.0294368275407075
+   ],
+   "ratio": [
+    1.602021283780016,
+    2.175216532078501,
+    2.6499711027516857
+   ],
+   "taken": 838.0
+  },
+  "cut 0.2% | 10% x 3 | late": {
+   "ret": [
+    -3.718605352001475,
+    -2.792614909891528,
+    -2.1961055612166516
+   ],
+   "dd": [
+    7.247484622938921,
+    7.845199207681841,
+    8.744041662027282
+   ],
+   "ratio": [
+    -0.41890429688379155,
+    -0.3571906381420713,
+    -0.2893223989506127
+   ],
+   "taken": 838.0
+  },
+  "buys only, no model | 10% x 3 | market": {
+   "ret": [
+    9.391245236103437,
+    10.552502633261573,
+    11.53305240569644
+   ],
+   "dd": [
+    4.351791116771436,
+    4.873529937653798,
+    5.965519531145004
+   ],
+   "ratio": [
+    1.6670706791932661,
+    2.158246161214124,
+    2.569134806349021
+   ],
+   "taken": 1122.0
+  },
+  "buys only, no model | 10% x 3 | late": {
+   "ret": [
+    -3.0570003521639455,
+    -2.2577176246423916,
+    -1.371635198229721
+   ],
+   "dd": [
+    6.837680387810133,
+    7.517779395359353,
+    8.01936819792249
+   ],
+   "ratio": [
+    -0.39505350117282495,
+    -0.2975371801644303,
+    -0.19050443280225748
+   ],
+   "taken": 1122.0
+  },
+  "buys, cut 0.032% | 10% x 3 | market": {
+   "ret": [
+    10.022074938626393,
+    11.417937784285748,
+    12.707886161690679
+   ],
+   "dd": [
+    2.533497885191364,
+    3.3972179388358503,
+    4.2614791020567635
+   ],
+   "ratio": [
+    2.3605432372012594,
+    3.389684448393009,
+    4.7588368147598565
+   ],
+   "taken": 877.0
+  },
+  "buys, cut 0.032% | 10% x 3 | late": {
+   "ret": [
+    -1.4083809551612991,
+    -0.3555007868985549,
+    0.38646514343325883
+   ],
+   "dd": [
+    5.5969996095896715,
+    6.333972496917817,
+    7.488216633851041
+   ],
+   "ratio": [
+    -0.2030912366721997,
+    -0.05371931090080482,
+    0.06995512312617828
+   ],
+   "taken": 877.0
+  },
+  "buys, cut 0.2% | 10% x 3 | market": {
+   "ret": [
+    10.133924263860797,
+    11.020156880477261,
+    11.920074824378581
+   ],
+   "dd": [
+    1.9637451661262295,
+    2.5782166956990538,
+    3.370548885231777
+   ],
+   "ratio": [
+    3.0315708149931053,
+    4.363082794582414,
+    5.970572875664617
+   ],
+   "taken": 542.0
+  },
+  "buys, cut 0.2% | 10% x 3 | late": {
+   "ret": [
+    0.9797023234802738,
+    1.750942961477231,
+    2.4299286325825005
+   ],
+   "dd": [
+    3.651773867100279,
+    4.255955122321725,
+    5.180191371370775
+   ],
+   "ratio": [
+    0.18911643525063196,
+    0.41472223314751633,
+    0.6429591150549182
+   ],
+   "taken": 542.0
+  }
+ },
+ "prop": {
+  "buys only, no model | 2 x room": {
+   "passed": [
+    0.8266666666666667,
+    86.0
+   ],
+   "failed": [
+    0.17333333333333334,
+    36.5
+   ],
+   "open": [
+    0.0,
+    null
+   ]
+  },
+  "buys only, no model | 4 x room": {
+   "passed": [
+    0.7366666666666667,
+    36.0
+   ],
+   "failed": [
+    0.2633333333333333,
+    22.0
+   ],
+   "open": [
+    0.0,
+    null
+   ]
+  },
+  "buys, rated | 2 x room": {
+   "passed": [
+    1.0,
+    82.5
+   ],
+   "failed": [
+    0.0,
+    null
+   ],
+   "open": [
+    0.0,
+    null
+   ]
+  },
+  "buys, rated | 4 x room": {
+   "passed": [
+    0.7966666666666666,
+    40.0
+   ],
+   "failed": [
+    0.20333333333333334,
+    24.0
+   ],
+   "open": [
+    0.0,
+    null
+   ]
+  }
+ }
+}

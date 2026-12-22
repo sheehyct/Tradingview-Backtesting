@@ -752,6 +752,42 @@ order inside the minute is the neutral one:
 
 The 4 x room arm was described at launch as 92% passed and none failed in its better case.
 
+## Stress tests of the tree model (TVB-54, 2026-12-22)
+
+EXPLORATORY, same 155 days, so not new evidence. `spike_fade_model_stress.py`, results in
+`results/tvb54_model_stress.json`. The list of rows was written before the first run and all are shown;
+the split by side was ADDED AFTER it, because "buys only" matched the model. 34 MFP coins, line fill,
+0.045% a round trip.
+
+| What | Rated | Average trade | Without Dec 4 |
+|---|---|---|---|
+| Deployed model | 2,864 | +0.060% | +0.030% |
+| Placebo: results slid along the teaching alerts, 60 runs, 5% / middle / 95% | | -0.053 / -0.005 / +0.039% | -0.050 / -0.016 / +0.024% |
+| Other seeds, 20 runs, 5% / middle / 95% | | +0.040 / +0.053 / +0.066% | +0.011 / +0.026 / +0.039% |
+| Without the clock (hour, weekend, US open) | 2,937 | +0.071% | +0.046% |
+| Without the counts of other coins | 2,837 | +0.060% | +0.044% |
+| Without the prior day / week / month levels | 2,789 | +0.017% | -0.011% |
+| Without coin and line size | 3,308 | +0.014% | -0.002% |
+| Clock only | 3,245 | +0.005% | -0.011% |
+| Taught on 30 days / 60 days / all history | | +0.067 / +0.060 / +0.039% | +0.020 / +0.041 / +0.023% |
+| No model: buy every down alert | 2,742 | +0.059% | +0.041% |
+| No model: another MFP coin already alerting | 2,348 | -0.029% | -0.040% |
+
+- The model beat 59 of 60 placebos on the average trade (57 of 60 without December 4).
+- **Buying every down alert with no model made the same average as the model.** Inside the buys the model
+  still sorted: rated +0.115% (+0.005% to +0.235%), skipped -0.044%; 1 of 60 placebos did as well. Inside
+  the shorts it separated bad (-0.032%) from worse (-0.135%); 9 of 60 placebos did as well.
+- Shorts are not steady: after cost they made +0.101% in June, +0.073% in July, then -0.061%, -0.194%,
+  -0.075%, -0.216% from August to November and +0.251% in December. "Never short" may be this period.
+- 10% of the account a trade, three slots, middle run: deployed +5.5% with a 5.7% drawdown; every buy, no
+  model +10.6% / 4.9%; rated buys +11.4% / 3.4%. Filled at the minute's close: -8.8%, -2.3%, -0.4%.
+- Prop test, random order: every buy 2 x room 83% passed / 17% failed, 4 x room 74 / 26; rated buys 100 / 0
+  and 80 / 20. Picked after a look back, so expect less.
+- Ten slots of 3% halved both return and drawdown. A forecast cut of 0.2% gave +8.9% / 4.1%.
+- Correlation of forecast and result: 0.61 on the alerts taught on, 0.07 on the week after (middle of 23
+  rebuilds; above zero in 17).
+- The arms trade above a forecast of 0.032%, a resting order's cost, but send market orders (about 0.045%).
+
 ## Not counted
 
 - Costs and fills are now counted for MyFundedPerps (the deployment check above), with an estimated
@@ -786,5 +822,6 @@ The 4 x room arm was described at launch as 92% passed and none failed in its be
     uv run python -m analysis.momentum.spike_fade_model check                       # TVB-51 the live inputs against the full list, on history
     uv run python -m analysis.momentum.spike_fade_model fit                         # teach on the last 45 days of the alert table, save the model
     uv run python -m analysis.momentum.spike_fade_accounts --write                  # TVB-53 the model arms as an account: return, drawdown, prop test
+    uv run python -m analysis.momentum.spike_fade_model_stress --write              # TVB-54 placebos, seeds, inputs left out, plain rules
     uv run python -m analysis.momentum.spike_fade_model_arm watch                   # no account, no order: rate live alerts on 34 coins
     uv run python -m analysis.momentum.spike_fade_model_arm_report                  # the model arms' accounts and the model's sorting (--watch for the watch log)

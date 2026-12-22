@@ -59,6 +59,7 @@ def account(
     mult: float | None = None,
     floor: float | None = None,
     target: float | None = None,
+    slots: int = MAX_OPEN,
 ) -> dict:
     """Run (minute ms, result after cost, worst point against, all as fractions) in the order given.
 
@@ -88,7 +89,7 @@ def account(
             dd_closed = max(dd_closed, 1 - eq / peak)
             if target is not None and eq >= target:
                 return done("passed", at)
-        if now == 1 << 62 or len(open_) >= MAX_OPEN:
+        if now == 1 << 62 or len(open_) >= slots:
             continue
         stake = eq * frac if frac is not None else mult * (eq - FLOOR)
         if stake < MIN_STAKE or notional + stake > POWER * eq + 1e-6:

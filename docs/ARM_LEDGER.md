@@ -1094,6 +1094,19 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
   at -1.0% in the middle case; 2 x room never touched it and ended at +4.3%.
 - **Not counted:** the same history the filter was built on, so this is not new evidence.
 
+### TVB-54 stress tests of the model behind `model_edge` and `model_full` (2026-12-22) -- EXPLORATORY, no arm changed
+
+- **In trader terms:** is the model finding something, and could a plain rule do the same job?
+- **Numbers (history, 155 days, 34 coins, after 0.045%):** the model averaged +0.060% a trade; only
+  1 of 60 copies taught on scrambled results did as well. Buying every drop and never shorting, with
+  no model, averaged +0.059%. Drops the model rated averaged +0.115%.
+- **What it leans on:** taking out the prior day, week and month highs and lows cost most of the
+  edge; taking out the time of day cost nothing. 30, 45 or 60 days of teaching read alike.
+- **Cross-arm:** shorts lost money and used slots, but they paid in June, July and December, so
+  "never short" may belong to this period and not to the trade.
+- **Proposed, not agreed:** run every spike, buys only, the model, and the model on buys only, once,
+  on Binance history before June 2026 with the rules written first; then a buys-only sandbox arm.
+
 ## Maintenance rule
 
 Every round: add a card per new arm (trader terms FIRST, then numbers),
