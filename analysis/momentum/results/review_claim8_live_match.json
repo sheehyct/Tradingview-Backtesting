@@ -1,0 +1,51 @@
+{
+ "window": [
+  "2026-12-19T15:30Z",
+  "2026-12-21T23:59Z"
+ ],
+ "lines_compared": 2260,
+ "line_max_diff_pct": 2.220446049250313e-14,
+ "live_touches": 48,
+ "live_touches_after_archive": 17,
+ "replay_alerts": 53,
+ "found": 48,
+ "found_same_minute": 45,
+ "live_only": 0,
+ "replay_only": [
+  {
+   "k": 1797735600000,
+   "symbol": "ETHUSDT",
+   "side": "down",
+   "depth_pct": 0.011204834779561008,
+   "why": "no outage, coin not held: see the tape check in rb_extra live"
+  },
+  {
+   "k": 1797735600000,
+   "symbol": "SOLUSDT",
+   "side": "down",
+   "depth_pct": 0.025348807940619684,
+   "why": "no outage, coin not held: see the tape check in rb_extra live"
+  },
+  {
+   "k": 1797802200000,
+   "symbol": "1000PEPEUSDT",
+   "side": "down",
+   "depth_pct": 0.03797743941741829,
+   "why": "no outage, coin not held: see the tape check in rb_extra live"
+  },
+  {
+   "k": 1797805800000,
+   "symbol": "1000PEPEUSDT",
+   "side": "down",
+   "depth_pct": 0.3687157681178049,
+   "why": "no outage, coin not held: see the tape check in rb_extra live"
+  },
+  {
+   "k": 1797805800000,
+   "symbol": "DOGEUSDT",
+   "side": "down",
+   "depth_pct": 0.06762021012016073,
+   "why": "no outage, coin not held: see the tape check in rb_extra live"
+  }
+ ]
+}

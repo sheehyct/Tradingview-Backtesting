@@ -1,0 +1,18 @@
+{
+ "detection": {
+  "cases": 18,
+  "theirs_alerts_before": 2730,
+  "theirs_identity_same": 18,
+  "theirs_result_same": 18,
+  "theirs_all_columns_same": 18,
+  "theirs_after_changed": 18,
+  "mine_same": 18,
+  "changed_columns": {}
+ },
+ "account": {
+  "cases": 8,
+  "theirs_same": 8,
+  "theirs_trades_before": 10071,
+  "mine_same": 8
+ }
+}
