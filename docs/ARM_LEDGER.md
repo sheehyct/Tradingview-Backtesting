@@ -1079,6 +1079,21 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
 - **Not counted:** fills, fast-move spread, swap; one period; the choice to add the levels was
   made on this same history. The model's edge over every alert has a range through zero.
 
+### TVB-53 the model arms read as an ordinary account, and one correction (2026-12-22) -- EXPLORATORY, no arm changed
+
+- **In trader terms:** the same rated trades as `model_edge` and `model_full`, asked a plainer
+  question: how much drawdown for how much return, with no pass or fail line.
+- **Numbers (history, 155 days, alert-line fill, market-order cost 0.045%):** at 10% of the
+  account a trade, rated alerts returned +5.6% with a 5.7% drawdown; every alert returned -3.5%
+  with 11.6%. Doubling the size roughly doubled both. A fill at the close of the alert minute
+  instead of at the line turns the rated account to -8.8%.
+- **Correction to the card above:** its "kind ordering" of same-minute alerts was alphabetical by
+  coin, not the order they came. With a random order and market-order cost, 2 x room passes 96%
+  and fails 0%; 4 x room passes 56% and fails 43%, not 92% and 0%.
+- **Cross-arm:** left to run with no target, 4 x room touched its floor in 67% of runs and ended
+  at -1.0% in the middle case; 2 x room never touched it and ended at +4.3%.
+- **Not counted:** the same history the filter was built on, so this is not new evidence.
+
 ## Maintenance rule
 
 Every round: add a card per new arm (trader terms FIRST, then numbers),

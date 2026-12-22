@@ -125,3 +125,4 @@ analysis/bench/results/*.csv.gz
 analysis/pairs/results/pairs_rows_*.csv.gz
 analysis/pairs/results/pairs_cells.json
 analysis/momentum/results/tvb49_scalp_page.html
+analysis/momentum/results/tvb53_spike_fade_paper.html

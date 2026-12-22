@@ -710,6 +710,48 @@ a refused order is logged with its reason and frees the coin.
 trade from closed balance, as the arm does, and assumes every taken alert fills. Swap. The model's
 edge over taking every alert had a range through zero on all coins and rests on one period.
 
+## The model arms' trades as an account: return against drawdown (TVB-53, 2026-12-22)
+
+EXPLORATORY, on the same 155 days and the same walk-forward forecasts as the model-arm section above, so
+it is a wider reading of old data and not new evidence. `spike_fade_accounts.py`, results in
+`results/tvb53_spike_fade_accounts.json`. $10,000, three trades open at most, 34 MFP coins. Fill at the
+alert line with 0.045% a round trip (a market order both ways, what the arms send) unless a row says
+otherwise. Drawdown counts open trades at their worst point. Middle of 300 draws of the order inside a
+minute.
+
+| Trade size | Rated: return | Rated: drawdown | Every alert: return | Every alert: drawdown |
+|---|---|---|---|---|
+| 10% of the account | +5.6% | 5.7% | -3.5% | 11.6% |
+| 20% | +11.0% | 11.2% | -7.5% | 22.1% |
+| 40% | +22.3% | 21.6% | -15.5% | 40.0% |
+
+- Rated alerts returned about as much as their deepest drawdown at every size; size moved both together.
+- The average rated trade is +0.060% (90% range -0.015% to +0.144%); every alert -0.001%; skipped ones
+  -0.090%. All three ranges include zero.
+- **The fill.** Filled at the CLOSE of the alert minute, the 10% account goes from +5.6% to -8.8%. The
+  rated set still averages +0.016% there; trades that found a free slot average -0.059% and those that came
+  with the slots full +0.103%. Without December 4: -0.029%, -0.064% and +0.013%.
+- **A few days.** With every rated alert taken at $500 and 0.032%, December 4 is +$429 of +$1,038. The
+  three-slot 10% account made only $33 that day. Without the best five days the average trade is +0.013%
+  (0.000% at 0.045%).
+- **Days redrawn at random** (10% a trade): -4.0% to +14.1%, drawdown 3.1% to 9.1%, 15% of redraws lost.
+- **The arms' own sizing with no target:** 2 x room +4.3% with an 8.9% drawdown and the floor never
+  touched; 4 x room -1.0%, with the floor touched in 67% of runs.
+
+### Correction to the TVB-51 pass and fail table
+
+"In the order they came" there is ALPHABETICAL BY COIN inside a minute: one-minute bars do not say which
+coin came first. The numbers reproduce; the label was wrong, and it read as the realistic case. A random
+order inside the minute is the neutral one:
+
+| Rated alerts, random order | Passed | Failed | Open after three years |
+|---|---|---|---|
+| 2 x room (`model_edge`), 0.045% | 96% | 0% | 4% |
+| 4 x room (`model_full`), 0.045% | 56% | 43% | 2% |
+| 4 x room, TVB-51's own 0.032% | 62% | 37% | 1% |
+
+The 4 x room arm was described at launch as 92% passed and none failed in its better case.
+
 ## Not counted
 
 - Costs and fills are now counted for MyFundedPerps (the deployment check above), with an estimated
@@ -743,5 +785,6 @@ edge over taking every alert had a range through zero on all coins and rests on 
     uv run python -m analysis.momentum.spike_fade_walkforward --write               # TVB-51 walk-forward what-if on the replayed alerts
     uv run python -m analysis.momentum.spike_fade_model check                       # TVB-51 the live inputs against the full list, on history
     uv run python -m analysis.momentum.spike_fade_model fit                         # teach on the last 45 days of the alert table, save the model
+    uv run python -m analysis.momentum.spike_fade_accounts --write                  # TVB-53 the model arms as an account: return, drawdown, prop test
     uv run python -m analysis.momentum.spike_fade_model_arm watch                   # no account, no order: rate live alerts on 34 coins
     uv run python -m analysis.momentum.spike_fade_model_arm_report                  # the model arms' accounts and the model's sorting (--watch for the watch log)
