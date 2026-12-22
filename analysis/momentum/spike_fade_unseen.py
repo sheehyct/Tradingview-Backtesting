@@ -5,7 +5,7 @@ carries them out with the code the known period was read with.
 
     uv run python -m analysis.momentum.spike_fade_unseen build --period known    # rehearsal: must match
     uv run python -m analysis.momentum.spike_fade_unseen run --period known
-    uv run python -m analysis.momentum.spike_fade_unseen fetch                   # ~3 GB into its own folder
+    uv run python -m analysis.momentum.spike_fade_unseen fetch --period unseen   # ~3 GB into its own folder
     uv run python -m analysis.momentum.spike_fade_unseen build --period unseen
     uv run python -m analysis.momentum.spike_fade_unseen run --period unseen --write
     uv run python -m analysis.momentum.spike_fade_unseen after --write           # ADDED AFTER the result
@@ -34,12 +34,24 @@ from analysis.momentum import spike_fade_walkforward as wf
 
 RESULTS = Path(__file__).parent / "results"
 KNOWN_ROOT = ba.ROOT
-ROOTS = {"known": KNOWN_ROOT, "unseen": KNOWN_ROOT.with_name("binance_um_2025_26")}
+ROOTS = {
+    "known": KNOWN_ROOT,
+    "unseen": KNOWN_ROOT.with_name("binance_um_2025_26"),
+    "reserve": KNOWN_ROOT.with_name("binance_um_2024_25"),
+}
 TABLES = {
     "known": sm.TABLE.with_name("scalp_binance_rehearsal.parquet"),
     "unseen": sm.TABLE.with_name("scalp_binance_2025_26.parquet"),
+    "reserve": sm.TABLE.with_name("scalp_binance_2024_25.parquet"),
 }
-START, END, DAILY_START = "2025-06-01", "2026-05-31", "2025-04-01"
+SPANS = {  # first minute bars, last day, first daily bars
+    "unseen": ("2025-06-01", "2026-05-31", "2025-04-01"),
+    "reserve": (
+        "2024-06-01",
+        "2025-05-31",
+        "2024-04-01",
+    ),  # TVB-56, rules in SPIKE_FADE_SWITCH_PREREG.md
+}
 PLACEBOS, WORKERS = 60, 10
 
 
@@ -51,11 +63,12 @@ def coin_map() -> dict[str, str]:
     return out
 
 
-def fetch() -> None:
-    ba.ROOT = ROOTS["unseen"]
+def fetch(period: str) -> None:
+    ba.ROOT = ROOTS[period]
+    first, last, daily = SPANS[period]
     symbols = ",".join(sorted(set(coin_map().values())))
-    for interval, start in (("1d", DAILY_START), ("1m", START)):
-        ba.main(["--symbols", symbols, "--interval", interval, "--start", start, "--end", END,
+    for interval, start in (("1d", daily), ("1m", first)):
+        ba.main(["--symbols", symbols, "--interval", interval, "--start", start, "--end", last,
                  "--no-funding", "--workers", "16"])  # fmt: skip
 
 
@@ -284,11 +297,11 @@ def text(o: dict) -> list[str]:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split(chr(10))[0])
     ap.add_argument("cmd", choices=["fetch", "build", "run", "after"])
-    ap.add_argument("--period", choices=["known", "unseen"], default="known")
+    ap.add_argument("--period", choices=["known", *SPANS], default="known")
     ap.add_argument("--write", action="store_true", help="also write results/*.json")
     args = ap.parse_args(argv)
     if args.cmd == "fetch":
-        fetch()
+        fetch(args.period)
     elif args.cmd == "build":
         ev = build(args.period)
         ev.to_parquet(TABLES[args.period], index=False)

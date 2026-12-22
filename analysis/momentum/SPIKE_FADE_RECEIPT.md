@@ -891,7 +891,7 @@ after the fact, so the 10% is a lead, not a finding.
     uv run python -m analysis.momentum.spike_fade_model fit                         # teach on the last 45 days of the alert table, save the model
     uv run python -m analysis.momentum.spike_fade_accounts --write                  # TVB-53 the model arms as an account: return, drawdown, prop test
     uv run python -m analysis.momentum.spike_fade_model_stress --write              # TVB-54 placebos, seeds, inputs left out, plain rules
-    uv run python -m analysis.momentum.spike_fade_unseen fetch                      # TVB-55 the unseen year, ~3 GB in its own folder
+    uv run python -m analysis.momentum.spike_fade_unseen fetch --period unseen      # TVB-55 the unseen year, ~3 GB in its own folder
     uv run python -m analysis.momentum.spike_fade_unseen build --period unseen
     uv run python -m analysis.momentum.spike_fade_unseen run --period unseen --write   # the reading fixed in advance
     uv run python -m analysis.momentum.spike_fade_unseen after --write              # looked at after the result: the crash day, stops

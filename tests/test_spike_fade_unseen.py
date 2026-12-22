@@ -20,6 +20,6 @@ def test_a_gap_is_the_difference_of_averages_with_days_redrawn():
     assert su.gap(v, a, ~a, day, np.array([5, 6])) == pytest.approx([2.0, 2.0, 2.0])
 
 
-def test_the_unseen_year_has_its_own_folder_and_table():
-    assert su.ROOTS["unseen"] != su.ROOTS["known"]
-    assert len({*su.TABLES.values(), su.sm.TABLE}) == 3
+def test_every_year_has_its_own_folder_and_table():
+    assert len(set(su.ROOTS.values())) == len(su.ROOTS) == 3
+    assert len({*su.TABLES.values(), su.sm.TABLE}) == 4
