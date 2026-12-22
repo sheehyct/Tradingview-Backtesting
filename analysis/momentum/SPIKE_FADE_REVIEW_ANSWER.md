@@ -6,8 +6,9 @@ Written 2026-12-22 in answer to `SPIKE_FADE_REVIEW_PACKET.md`, in the order its 
   of the packet (`analysis/momentum/review/`), before the project's replay code was opened. The project's code
   was read afterwards for claim 5 only, and its saved alert tables were compared with mine row by row.
 - **What was touched.** Nothing was started, stopped or traded. No account and no server was contacted. The
-  year folders were not merged (they are joined in memory). New data: public Binance archive files only, about
-  1.2 GB, in `data/review_rebuild/` (not in the repository).
+  year folders were not merged (they are joined in memory). New data: public Binance archive files, about
+  1.2 GB, in `data/review_rebuild/` (not in the repository). For December 22 only, a few minutes of
+  TradingView's Binance bars around each touch.
 - **Reading the tables.** "x% / y%" is account return / drawdown. Ranges in brackets are 5% to 95%.
 
 Contents: the short version. Claim by claim. 1 would any finding change a rule or stop the start. 2 worth
@@ -21,7 +22,8 @@ knowing, changes nothing. 3 better ideas. What was not checked. How to rerun.
   result on all 21,177 rows the two builds share.
 - **Claim 8, never done before: confirmed for December 19 to 21.** All 48 touches Sandbox 5 logged in that
   window are in the replay, and the line the live program computed equals mine on 2,260 coin-bars. December 22
-  (17 touches) could not be checked: that archive day was not published yet.
+  (17 touches): that archive day was not published yet. On TradingView's Binance bars all 17 are through the
+  logged line in the minute live touched. The trade-by-trade check of that day is still to do.
 - **Claim 9, never done before: the three-slot benefit survives the true first-touch order when there is no
   switch.** +39.7% / 4.3% and +34.5% / 12.2%, against +41.6% / 3.7% and +31.0% / 14.3% in random order.
 - **The same test does not confirm the loss switch.** In the true order on 2025-10-10 the three slots held ETH,
@@ -45,7 +47,7 @@ knowing, changes nothing. 3 better ideas. What was not checked. How to rerun.
 | 5 | Nothing uses later information | **Confirmed**, on the project's own code | - | 18 of 18 and 8 of 8 test cases unchanged |
 | 6 | A fill at the end of the minute halves or removes the profit | **Confirmed, with a reason** | +41.7 to +22.1, +13.4 to -4.2, +16.6 to -0.5 | +41.6 to +22.1, +12.8 to -4.7, +16.8 to -0.4 |
 | 7 | Shorts lose in the two blind years | **Confirmed** | -0.078% (-0.179 to +0.013), -0.105% (-0.211 to -0.010) | -0.078% (-0.181 to +0.016), -0.105% (-0.214 to -0.009) |
-| 8 | The replay matches live | **Confirmed for Dec 19 to 21. Could not check Dec 22** | at least 90% of touches found | 48 of 48 found; 17 touches wait for the archive |
+| 8 | The replay matches live | **Confirmed for Dec 19 to 21. Dec 22: on bars only** | at least 90% of touches found | 48 of 48 found. Dec 22: 17 of 17 on TradingView's bars; the trade-by-trade check waits for the archive |
 | 9 | The three-slot benefit survives a realistic order | **Confirmed with no switch. Not confirmed for the loss switch** | Three-slot average trade +0.129% | +0.134% in the true order, +0.133% in random order |
 
 ### Claims 1 to 4 and 7: the rebuild
@@ -131,9 +133,15 @@ All 65 touches in the Sandbox 5 log (45 buys, 20 shorts) fall between December 1
   before costs. Correlation 0.86. 10 shorts in one quarter-hour: live -0.029%, replay -0.229%, filled 0.24%
   better than the line 3.5 s after the touch.
 - **Exits.** All 66 closes were accepted at the first try.
-- **December 22.** The archive day was not published when this was written. As a spot check only, both ETH
-  touches of that day (05:15 and 20:15 bars) are through the logged line on TradingView's Binance bars.
-  To finish it:
+- **December 22, on bars only.** The archive day was not published when this was written, so the 1-minute
+  bars around each touch were read from TradingView's Binance bars instead (`rb_tv_dec22.py`).
+  - 17 of 17 touches (7 buys, 10 shorts): the logged line is traded through in the minute live touched, and
+    not in the minute before.
+  - For the 9 shorts in the 20:15 bar only the minutes from 20:22 on were read, not the whole bar.
+  - TradingView's bars against the archive, December 20: 15 ETH bars the same in every value. A whole day of
+    ETH and of PEPE: same open, high, low and close. ETH's volume is 0.03% lower on TradingView. Not chased.
+  - Not done on bars: touch timing to the second, the drops the replay finds that live did not see, and
+    results. To finish those once the archive has the day:
 
       uv run python -m analysis.momentum.review.rb_fetch live 2026-12-22 2026-12-22
       uv run python -m analysis.momentum.review.rb_live_match
@@ -429,7 +437,8 @@ from +0.060% to +0.017%. The new plan ignores levels. Is that a gap?
 
 ## What was not checked
 
-- **December 22** of claim 8 (archive not published). Commands above.
+- **December 22** of claim 8 beyond the bars: touch timing to the second, replay-only drops and results
+  (archive not published). Commands above.
 - **Survivors (packet 9.5).** No list of coins the venue or Binance dropped is in the repository.
 - **Packet section 6** (28-day ranges at the live size) and **4.4** (pass and fail rates). Not in the claims
   list. 1(a) bears on the loss-switch columns of both.
@@ -452,6 +461,7 @@ Data fetched from the public Binance archive, each file checked against its publ
 | `rb_lookahead` | Claim 5 | `review_claim5_lookahead.json` |
 | `rb_live_match` | Claim 8: lines and touches | `review_claim8_live_match.json` |
 | `rb_first_touch build` then `rb_claim9` | Claim 9 | `review_claim9_first_touch.json` |
+| `rb_tv_dec22` | Claim 8, December 22 on TradingView's bars (recorded by hand in the script, no download) | `review_claim8_dec22_tv_bars.json` |
 | `rb_extra` | Every other number here (sections `tables`, `live`, `late`, `trace`, `sizes`, `watch`, `baseline`) | `review_extra_checks.json`, `review_claim8_touch_detail.json` |
 
 - `rb_core.py` is the line, the alert and the result. `rb_account.py` is the three-slot account.

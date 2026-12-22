@@ -1,0 +1,279 @@
+{
+ "source": "TradingView connector, BINANCE:<coin>USDT.P 1-minute bars, pulled by hand 2026-12-22",
+ "touches_in_log_dec22": 17,
+ "checked": 17,
+ "found": 17,
+ "same_minute": 17,
+ "whole_bar_looked_at": 8,
+ "touches": [
+  {
+   "coin": "FILUSDT",
+   "side": "buy",
+   "bar": "05:15",
+   "line": 0.43591343437741037,
+   "live_touch": "05:22:42.616",
+   "first_minute_through": "05:22",
+   "minutes_looked_from": "05:15",
+   "whole_bar_looked_at": true,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "ETHUSDT",
+   "side": "buy",
+   "bar": "05:15",
+   "line": 1470.428520835541,
+   "live_touch": "05:27:10.254",
+   "first_minute_through": "05:27",
+   "minutes_looked_from": "05:15",
+   "whole_bar_looked_at": true,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "ETCUSDT",
+   "side": "buy",
+   "bar": "05:15",
+   "line": 4.7718686030360375,
+   "live_touch": "05:27:25.376",
+   "first_minute_through": "05:27",
+   "minutes_looked_from": "05:15",
+   "whole_bar_looked_at": true,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "DOGEUSDT",
+   "side": "buy",
+   "bar": "05:15",
+   "line": 0.047210449687089664,
+   "live_touch": "05:28:30.410",
+   "first_minute_through": "05:28",
+   "minutes_looked_from": "05:15",
+   "whole_bar_looked_at": true,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "LINKUSDT",
+   "side": "buy",
+   "bar": "05:15",
+   "line": 7.558222927238078,
+   "live_touch": "05:28:30.902",
+   "first_minute_through": "05:28",
+   "minutes_looked_from": "05:15",
+   "whole_bar_looked_at": true,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "SOLUSDT",
+   "side": "buy",
+   "bar": "05:15",
+   "line": 56.94402536258833,
+   "live_touch": "05:28:31.176",
+   "first_minute_through": "05:28",
+   "minutes_looked_from": "05:15",
+   "whole_bar_looked_at": true,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "AVAXUSDT",
+   "side": "buy",
+   "bar": "05:15",
+   "line": 5.639431215232309,
+   "live_touch": "05:28:31.243",
+   "first_minute_through": "05:28",
+   "minutes_looked_from": "05:15",
+   "whole_bar_looked_at": true,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "FILUSDT",
+   "side": "sell",
+   "bar": "19:30",
+   "line": 0.4419512368437661,
+   "live_touch": "19:40:53.976",
+   "first_minute_through": "19:40",
+   "minutes_looked_from": "19:30",
+   "whole_bar_looked_at": true,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "AVAXUSDT",
+   "side": "sell",
+   "bar": "20:15",
+   "line": 5.664381294789406,
+   "live_touch": "20:28:06.079",
+   "first_minute_through": "20:28",
+   "minutes_looked_from": "20:22",
+   "whole_bar_looked_at": false,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "DOGEUSDT",
+   "side": "sell",
+   "bar": "20:15",
+   "line": 0.049245826025539105,
+   "live_touch": "20:28:06.096",
+   "first_minute_through": "20:28",
+   "minutes_looked_from": "20:22",
+   "whole_bar_looked_at": false,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "1000PEPEUSDT",
+   "side": "sell",
+   "bar": "20:15",
+   "line": 0.00398375488657485,
+   "live_touch": "20:28:19.628",
+   "first_minute_through": "20:28",
+   "minutes_looked_from": "20:22",
+   "whole_bar_looked_at": false,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "BCHUSDT",
+   "side": "sell",
+   "bar": "20:15",
+   "line": 180.5634436601961,
+   "live_touch": "20:28:20.026",
+   "first_minute_through": "20:28",
+   "minutes_looked_from": "20:22",
+   "whole_bar_looked_at": false,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "ETHUSDT",
+   "side": "sell",
+   "bar": "20:15",
+   "line": 1501.0590220868608,
+   "live_touch": "20:28:20.435",
+   "first_minute_through": "20:28",
+   "minutes_looked_from": "20:22",
+   "whole_bar_looked_at": false,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "ETCUSDT",
+   "side": "sell",
+   "bar": "20:15",
+   "line": 4.892113372467633,
+   "live_touch": "20:28:36.732",
+   "first_minute_through": "20:28",
+   "minutes_looked_from": "20:22",
+   "whole_bar_looked_at": false,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "LINKUSDT",
+   "side": "sell",
+   "bar": "20:15",
+   "line": 7.711881238394605,
+   "live_touch": "20:28:37.268",
+   "first_minute_through": "20:28",
+   "minutes_looked_from": "20:22",
+   "whole_bar_looked_at": false,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "1000SHIBUSDT",
+   "side": "sell",
+   "bar": "20:15",
+   "line": 0.003175326312039169,
+   "live_touch": "20:28:38.010",
+   "first_minute_through": "20:28",
+   "minutes_looked_from": "20:22",
+   "whole_bar_looked_at": false,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  },
+  {
+   "coin": "SOLUSDT",
+   "side": "sell",
+   "bar": "20:15",
+   "line": 59.04791762175476,
+   "live_touch": "20:28:38.102",
+   "first_minute_through": "20:28",
+   "minutes_looked_from": "20:22",
+   "whole_bar_looked_at": false,
+   "checked": true,
+   "found": true,
+   "same_minute": true
+  }
+ ],
+ "tradingview_against_archive": {
+  "day_2026_12_20": {
+   "ETHUSDT": {
+    "tradingview": {
+     "o": 1563.16,
+     "h": 1583.46,
+     "l": 1513.26,
+     "c": 1540.74,
+     "v": 4099868.416,
+     "bars": 1440
+    },
+    "archive": {
+     "o": 1563.16,
+     "h": 1583.46,
+     "l": 1513.26,
+     "c": 1540.74,
+     "v": 4101148.4639999997,
+     "bars": 1440
+    },
+    "prices_same": true,
+    "volume_difference_pct": -0.0312
+   },
+   "1000PEPEUSDT": {
+    "tradingview": {
+     "o": 0.0041341,
+     "h": 0.0041622,
+     "l": 0.003935,
+     "c": 0.0040194,
+     "v": 38623130756,
+     "bars": 1440
+    },
+    "archive": {
+     "o": 0.0041341,
+     "h": 0.0041622,
+     "l": 0.003935,
+     "c": 0.0040194,
+     "v": 38623130756.0,
+     "bars": 1440
+    },
+    "prices_same": true,
+    "volume_difference_pct": 0.0
+   }
+  },
+  "eth_0300_to_0314": {
+   "values": 75,
+   "same": 75
+  }
+ }
+}
