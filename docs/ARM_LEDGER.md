@@ -1147,6 +1147,17 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
   month in six loses.
 - **Cross-arm:** a month cannot settle the edge. It can settle the fills.
 - **Status:** `SPIKE_FADE_REVIEW_PACKET.md` goes to a second model first. Rules not yet confirmed by the owner.
+- **Changed 2026-12-23, after the review, confirmed by the owner:**
+  - The switch account now stops buying for a day after ANY drop alert, bought or skipped, would have closed
+    3% or more down (middle of the book at the touch to the middle ten minutes later, less 0.045%). The
+    first version read only the three trades it held, and on 2025-10-10 those three closed 0.5%, 2.8% and
+    2.6% down, so it never tripped.
+  - Both accounts keep retrying the ten-minute sell until flat and log every try.
+  - New switch, three slots, 10% a trade, true order: +21.1% with a 3.1% drawdown (Jul 2024 to May 2025) and
+    +29.1% with 5.9% (Jul 2025 to Dec 2026); no switch +39.7% / 4.3% and +34.6% / 12.2%. About half the
+    return given up in a calm year, drawdown halved over the crash. The numbers and the 28-day figures above
+    this line are for the first version.
+  - Still open before a start: the rule table as a whole and ending the two PC programs.
 
 ## Maintenance rule
 

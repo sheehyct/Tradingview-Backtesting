@@ -4,6 +4,13 @@ Written 2026-12-22 for a second model to check before two new sandbox accounts a
 own. Full detail: `SPIKE_FADE_RECEIPT.md` (every table), `SPIKE_FADE_UNSEEN_PREREG.md` and
 `SPIKE_FADE_SWITCH_PREREG.md` (rules written before each closed year was opened), `docs/ARM_LEDGER.md`.
 
+**Amended 2026-12-23, after the review (`SPIKE_FADE_REVIEW_ANSWER.md`).** Two rules in section 2 were changed
+and confirmed by the owner: Sandbox 9's loss switch now reads every alert, and the timed exit retries until
+flat. Both are marked "changed 2026-12-23" where they stand. Sections 1 and 3 to 12 are left as written on
+2026-12-22: every loss-switch number in them is for the first rule (a switch that reads only the trades it
+holds). The review found that rule does not trip on 2025-10-10 in the true order of touches. For the new rule
+see the answer, sections 1(a) and 3.2.
+
 Contents: 1 short version. 2 what would be deployed. 3 how history was replayed. 4 findings. 5 live fills so
 far. 6 what a 28-day run should look like. 7 test against live, known differences. 8 what has been wrong
 before. 9 weak points. 10 what to prove. 11 how to answer. 12 files and commands.
@@ -26,7 +33,8 @@ before. 9 weak points. 10 what to prove. 11 how to answer. 12 files and commands
 - **The fill matters most.** Filled at the end of the alert minute instead of at the line, the account's
   profit halves in one period and disappears in the other two.
 - **The kill switch is insurance.** It cut the drawdown from 14.4% to 6.1% over the days that hold the crash
-  (hindsight), and only cost money on the year tested blind.
+  (hindsight), and only cost money on the year tested blind. (Figures for the first rule; see the amendment
+  note at the top.)
 - **The model is not used.** It did not clearly beat buying every drop in any period.
 
 ---
@@ -44,7 +52,7 @@ Status: **not built, not started.** Simulated money only (MyFundedPerps sandbox)
 | Line | Last closed 15-minute close, less the larger of 0.75% and 3 x the normal range |
 | Entry | First moment in the bar that the middle of bid and ask is at or below the line: one market buy |
 | Repeat | At most one buy a coin a 15-minute bar; none while that coin is already held |
-| Exit | Market sell 10 minutes after the entry fill, win or lose |
+| Exit | Market sell 10 minutes after the entry fill, win or lose. A refused close is retried until the position is flat, and every try is logged (changed 2026-12-23: the first build stopped after four refusals) |
 | Stop, target, shorts, model | None |
 | Open at once | 3. Further alerts are logged and skipped, not queued |
 | Size | 2 x (closed balance - $9,500), read at the alert: $1,000 at the start, $2,000 at $10,500, $500 at $9,750 |
@@ -56,8 +64,16 @@ Status: **not built, not started.** Simulated money only (MyFundedPerps sandbox)
 ### The only difference
 
 - **API Sandbox 8:** no kill switch.
-- **API Sandbox 9:** after any trade closes 3% or more down after costs, no new buy for 24 hours. Open trades
-  run to their time. The pause carries into the next $10,000 if the account fails meanwhile.
+- **API Sandbox 9 (changed 2026-12-23):** after any alert, taken or skipped, would have closed 3% or more
+  down after costs, no new buy for 24 hours. "Would have closed": in at the middle of the book at the touch,
+  out at the middle ten minutes later, less 0.045% (the replay's round-trip cost), the same reading for a
+  taken and a skipped alert. Open trades run to their time. The pause carries into the next $10,000 if the
+  account fails meanwhile.
+  - Why: the switch then trips the same way whichever three coins hold the slots. Run once at 3% and 24
+    hours, nothing tuned: +21.1% / 3.1% on July 2024 to May 2025 and +29.1% / 5.9% on July 2025 to December
+    2026 in the true order, against +39.7% / 4.3% and +34.6% / 12.2% with no switch (answer 3.1 and 3.2).
+  - The first rule, replaced: "after any trade closes 3% or more down after costs, no new buy for 24 hours".
+  - An alert with no book ten minutes on has no reading and cannot trip the switch; it is logged as such.
 
 ### Where it runs, and what has to happen first
 
@@ -68,10 +84,12 @@ Status: **not built, not started.** Simulated money only (MyFundedPerps sandbox)
   6 and 7 stay untouched on the server until 2027-01-17.
 - **Build:** a separate program and service reusing `ModelArm` in `spike_fade_model_arm.py`, with the forecast
   test taken out, up alerts ignored, the 24-hour pause added and saved in the state file, and new order-id
-  prefixes. The pause must survive a restart.
+  prefixes. The pause must survive a restart. Changed 2026-12-23: every down alert, taken or skipped, is
+  followed for ten minutes so the switch can read it, and the timed close is retried until flat.
 
-**What the owner has and has not agreed:** they asked for two sandbox accounts and supplied them. The rules
-above and ending the PC programs were put to them and are not yet confirmed.
+**What the owner has and has not agreed:** they asked for two sandbox accounts and supplied them. On
+2026-12-23 they confirmed the two changes marked above. The rule table as a whole and ending the PC programs
+are still to be confirmed before anything is built or started.
 
 ---
 
