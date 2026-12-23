@@ -24,8 +24,8 @@
   ],
   "readings compared": 38,
   "reading gap in points, median and most": [
-   0.0541,
-   1.9863
+   0.0503,
+   2.3641
   ],
   "bad by both / only outside / only program": [
    15,
@@ -33,7 +33,7 @@
    0
   ],
   "bad readings": 15,
-  "first bad reading": "05:19:18.500",
+  "first bad reading": "05:19:18.302",
   "first alert refused by the switch": null,
   "trades": 4,
   "result, $": -185.18,
@@ -61,8 +61,8 @@
   ],
   "readings compared": 38,
   "reading gap in points, median and most": [
-   0.0541,
-   1.9863
+   0.0503,
+   2.3641
   ],
   "bad by both / only outside / only program": [
    15,
@@ -70,7 +70,7 @@
    0
   ],
   "bad readings": 15,
-  "first bad reading": "05:19:18.500",
+  "first bad reading": "05:19:18.302",
   "first alert refused by the switch": null,
   "trades": 4,
   "result, $": -185.18,

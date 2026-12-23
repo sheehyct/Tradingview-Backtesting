@@ -62,7 +62,11 @@ AFTER THE CODEX REVIEW (TVB-60, 2026-12-23; docs/reviews/tvb59-codex-audit.md)
 - A sell, a result or a "nothing there" read is applied only to the trade it was meant for.
 - A position on the account with no trade in the book for ten seconds is given one from MFP's fills, and a
   trade in the book with no position for a minute is settled.
-- A reading that is due is taken before the next alert is judged.
+- A reading that is due is taken before the next alert is judged. And it is taken from the book held
+  when its ten minutes were up, or after an outage from the first book that comes back: the arm's clock
+  looks four times a second, which let a book up to a quarter second later stand in for either.
+- A buy still on its way when the $10,000 account fails is saved as that account's, so a restart that
+  finds it on MFP closes it on arrival and does not count it in the new account.
 - A stop and a failed arm keep looking until MFP shows nothing open, and say so when they could not check.
   A stop that could not confirm both accounts flat ends with an error.
 - `check` reads. It cannot send an order, and it writes no file of the run.
@@ -561,12 +565,19 @@ class DropArm(ModelArm):
 
     # ---- the loss switch
 
-    def take_readings(self) -> None:
-        """Read every alert whose ten minutes are up; a coin whose feed is down waits up to 5 more."""
+    def take_readings(self, only: str | None = None, before: bool = False) -> None:
+        """Read every alert whose ten minutes are up; a coin whose feed is down waits up to 5 more.
+        The hub also calls this for one coin around each of its books (`only`): just before the new
+        book replaces the one held (`before`: what was already due is read at the price held when its
+        time was up), and just after (a reading that waited for a price gets the first one back)."""
         now = now_ms()
         for key, r in list(self.readings.items()):
+            if only is not None and r["s"] != only:
+                continue
             late = now - r["due"]
-            if late < 0:
+            if late < 0 or (
+                before and late == 0
+            ):  # a book at the very millisecond is the reading's
                 continue
             top = self.hub.book_now(r["s"]) if late <= READ_LATE_MS else None
             if top is None and late <= READ_LATE_MS:
@@ -1146,9 +1157,15 @@ class DropHub(SaysWhy, ModelHub):
     def on_book(self, e: dict) -> None:
         s = e.get("symbol")
         if s in self.closed and e.get("bids") and e.get("asks"):
+            for (
+                a
+            ) in self.arms:  # the arms' own clock looks four times a second: too coarse for this
+                a.take_readings(s, before=True)
             self.top[s] = (float(e["bids"][0]["px"]), float(e["asks"][0]["px"]))
             self.book_ws[s] = self.line_of.get(s, self).ws_market
             self.book_at[s] = now_ms()
+            for a in self.arms:
+                a.take_readings(s)
         super().on_book(e)
 
     def book_now(self, s: str) -> tuple[float, float] | None:

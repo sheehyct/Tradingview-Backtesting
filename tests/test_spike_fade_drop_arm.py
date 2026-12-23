@@ -1695,3 +1695,65 @@ def test_a_buy_on_its_way_when_the_account_fails_and_the_program_dies_stays_the_
 
     asyncio.run(before())
     assert asyncio.run(after()) == (clock.ms, 1)
+
+
+def test_a_reading_is_the_book_held_at_ten_minutes_not_one_that_comes_after(tmp_path, clock):
+    """The clock that looks for due readings runs four times a second. A book that arrives between
+    the ten minutes and the clock's next look must not become the reading."""
+
+    async def scenario():
+        hub, (_, switch) = _build(tmp_path, clock)
+        hub.on_book(_book("ADAUSDT", 98.9))
+        clock.ms += 10 * MIN - 1_000
+        hub.on_book(_book("ADAUSDT", 94.9))  # the price held when the ten minutes are up
+        clock.ms += 1_100
+        hub.on_book(_book("ADAUSDT", 98.9))  # a tenth of a second after them it is back up
+        switch.take_readings()
+        return switch
+
+    switch = asyncio.run(scenario())
+    (row,) = _log(switch, "reading")
+    assert row["pct"] == pytest.approx(da.reading(98.9, 94.9), abs=1e-4) and row["bad"]
+    assert row["late_ms"] == 100 and row["book_age_ms"] == 1_100
+    assert switch.pause_until == clock.ms + DAY
+
+
+def test_after_an_outage_the_first_book_back_is_the_reading_not_a_later_one(tmp_path, clock):
+    """The feed is down at the ten minutes and back ten seconds later, 4% down; a tenth of a second
+    after that the price is back up, before the clock has looked."""
+
+    async def scenario():
+        hub, (_, switch) = _build(tmp_path, clock)
+        hub.on_book(_book("ADAUSDT", 98.9))
+        clock.ms += 9 * MIN
+        hub.on_book(_book("ADAUSDT", 98.8))
+        hub.ws_market.state = State.CLOSED
+        clock.ms += MIN + 10_000
+        hub.ws_market = Socket()
+        hub.on_book(_book("ADAUSDT", 94.9))
+        clock.ms += 100
+        hub.on_book(_book("ADAUSDT", 98.9))
+        switch.take_readings()
+        return switch
+
+    switch = asyncio.run(scenario())
+    (row,) = _log(switch, "reading")
+    assert row["pct"] == pytest.approx(da.reading(98.9, 94.9), abs=1e-4) and row["bad"]
+    assert row["late_ms"] == 10_000 and switch.pause_until == clock.ms - 100 + DAY
+
+
+def test_a_book_in_the_last_moment_of_the_five_minutes_is_still_read(tmp_path, clock):
+    async def scenario():
+        hub, (_, switch) = _build(tmp_path, clock)
+        hub.on_book(_book("ADAUSDT", 98.9))
+        hub.ws_market.state = State.CLOSED
+        clock.ms += 15 * MIN - 100
+        hub.ws_market = Socket()
+        hub.on_book(_book("ADAUSDT", 94.9))  # a tenth of a second inside the five minutes
+        clock.ms += 200  # and the clock's next look falls outside them
+        switch.take_readings()
+        return switch
+
+    switch = asyncio.run(scenario())
+    (row,) = _log(switch, "reading")
+    assert row["late_ms"] == 5 * MIN - 100 and row["bad"] and switch.pause_until > 0
