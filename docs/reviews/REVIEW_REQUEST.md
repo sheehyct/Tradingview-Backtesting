@@ -29,7 +29,7 @@
 
 | Repo | Local path | Range / commits |
 |------|------------|-----------------|
-| tradingview-backtesting (this repo, `main`) | `C:/Strat_Trading_Bot/tradingview-backtesting` | `4a9f1ed..{pending push}` (4a9f1ed is the commit the session started from; the range also holds ae5a609, TVB-58, another session). |
+| tradingview-backtesting (this repo, `main`) | `C:/Strat_Trading_Bot/tradingview-backtesting` | `4a9f1ed..52d03cb` (4a9f1ed is the commit the session started from; the range also holds ae5a609, TVB-58, another session). |
 
 Raw bars, trade data, the model file and the sandbox logs are gitignored and re-fetchable or
 re-recordable; the rerun commands are at the end of the answer.

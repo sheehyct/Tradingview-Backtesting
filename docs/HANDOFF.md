@@ -104,7 +104,7 @@ is `analysis/momentum/SPIKE_FADE_RECEIPT.md`, the review packet and `docs/ARM_LE
 - Review status: N/A for this session's own commits (the session is itself a review, and TVB-58
   checked it: packet section 13). A Codex review before deployment is the owner's open decision;
   its subject would be the TVB-59 program once committed.
-- Commits to review: `4a9f1ed..HEAD-OF-CLOSE` on `main` (see REVIEW_REQUEST.md for the pinned sha).
+- Commits to review: `4a9f1ed..52d03cb` on `main`.
   4a9f1ed is the commit the session started from. The range also holds ae5a609 (TVB-58, another
   session).
 - Scope / what changed: a second, separate rebuild of the packet's nine claims, the live logs and
