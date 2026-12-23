@@ -22,7 +22,7 @@
 
 | Repo | Local path | Range / commits |
 |------|------------|-----------------|
-| tradingview-backtesting (this repo, `main`) | `C:/Strat_Trading_Bot/tradingview-backtesting` | `{pending push}` |
+| tradingview-backtesting (this repo, `main`) | `C:/Strat_Trading_Bot/tradingview-backtesting` | `e0aa79b..1f670ed` (e0aa79b is the TVB-51 close-out, so the range starts with TVB-52's first commit; it holds this session, TVB-52, and the second model's TVB-57 review session) |
 
 The new program is `bd7446e` (one commit). It is built on three older files that this range does not show; read them
 whole at the head commit, because they run on the server today and the new program inherits them:

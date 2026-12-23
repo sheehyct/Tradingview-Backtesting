@@ -110,7 +110,9 @@ model's review session, which ran beside this one; its text is unchanged except 
 > See docs/EXTERNAL_REVIEW_PROTOCOL.md.
 
 - Review status: REQUESTED
-- Commits to review: {pending push}
+- Commits to review: `e0aa79b..1f670ed` on `main` (e0aa79b is the TVB-51 close-out; the range holds TVB-52 to
+  TVB-59, both sessions). This session's own commits: 5498cbc, b434347, 09af3ff, 2f5fd79, a1b1ea9, e970f23,
+  4a9f1ed, ae5a609, bd7446e, 8083d38, 1f670ed.
 - Scope / what changed: the drops-only program and its rollout plan first; then the evidence behind it, TVB-52 to
   TVB-58, the second model's review included.
 - Focus areas: the program against packet section 2, line by line; the timed close and the loss switch through a
