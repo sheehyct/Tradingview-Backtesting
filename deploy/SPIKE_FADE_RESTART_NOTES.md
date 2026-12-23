@@ -195,7 +195,12 @@ Still in that program and not changed: a close is given up after 4 real tries (a
 all the sandbox programs were accepted at the first); an alert in the first minutes after 00:00 UTC is rated
 with the prior-day level unknown; its stop does not read the account again to confirm it is flat; and it
 keeps a slot by the clock alone when the account stream is silent (the fault the Codex review found in the
-new program, which the new program no longer has).
+new program, which the new program no longer has). From the check against MyFundedPerps' documents, also
+still there and fixed only in the new program: a buy answered 409 (that order id was used before, so an
+order may exist) is taken as refused; a position's late "closed" event is applied without comparing the
+position's id; and it does not use the buy's own "filled" answer, so a trade exists for it only once the
+account stream shows the fill. The comment at `model_arm:450` ("a fill's id is its order's") is wrong for
+a partial fill; the key built there does not depend on it.
 
 ## 4. Rollout order, if the owner says go
 
