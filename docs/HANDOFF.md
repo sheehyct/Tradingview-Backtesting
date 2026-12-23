@@ -122,12 +122,14 @@ ruff clean; secret scan clean; pushed.
 
 ### Open
 
-- [ ] **The owner's decision on the start.** Both reviews are done. A second Codex pass over the changed
-      program is ready to request if wanted (`docs/reviews/REVIEW_REQUEST.md`); it is not a gate anyone set.
+- [x] **The owner's decision on the start: deploy, in the next session, with no second Codex pass first**
+      (2026-12-23, at the close). A second pass is kept for the step that risks money, or for something on
+      the sandbox nobody can explain.
 - [ ] The rollout, restart notes section 4. The owner says each again in that session: ending the two PC
       programs, connecting to the server, the restart of Sandbox 6 and 7, the start of 8 and 9.
-- [ ] After the start: redo the strategy page (the drops-only strategy, TVB-55 to TVB-60, packet section
-      13's drawdowns, the 2026-08-22 morning).
+- [ ] After the start: update the document that explains the strategies (the owner repeated this at the
+      close; taken to mean the private strategy page): the drops-only strategy, TVB-55 to TVB-60, packet
+      section 13's drawdowns, the 2026-08-22 morning.
 - [ ] 2026-12-25 22:45 ET: the wick-fill week and its market twin end, if not ended before. Close-out:
       both reports with `--write`, receipt, ledger.
 - [ ] Not built: Codex's fuller split of the report (admitted, sent, filled, settled, by trade across
@@ -142,7 +144,8 @@ ruff clean; secret scan clean; pushed.
 > See docs/EXTERNAL_REVIEW_PROTOCOL.md.
 
 - Review status: N/A (not requested; the owner's order was one Codex review and one Claude review, both
-  done. The work order is written in case a second pass is wanted)
+  done. At the close the owner decided not to wait for a second pass before the sandbox start; the work
+  order stays written for later)
 - Commits to review: `060f308..HEAD` on `main` at the close of TVB-60 (5c99e8d, f94e331, 6e3938f, 8e88ffe,
   fcb8b45, da562e4, the record commit 67cfa20 and the three small commits after it)
 - Scope / what changed: the drops-only program after the fold; two edits to the shared runner; the

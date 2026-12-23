@@ -21,6 +21,9 @@
 
 ### If a second pass is wanted (not requested; the owner decides)
 
+Owner, 2026-12-23: not before the sandbox start. Worth requesting before this logic goes near a paid
+evaluation or a live account, or if the sandbox run shows something nobody can explain.
+
 The program was largely rewritten after this review, so the text below describes the old one. A second
 pass would review `060f308..HEAD` on `main` and write to `docs/reviews/tvb60-codex-audit.md`. Read first:
 the TVB-60 entry at the top of `docs/HANDOFF.md`, then `docs/reviews/tvb60-claude-review.md` (sections 3,
