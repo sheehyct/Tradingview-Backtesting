@@ -966,6 +966,24 @@ gives the same balance to the cent when one coin may hold two slots. After 0.045
 - **Sandbox 5 to 2026-12-22:** 45 market buys from 10 quarter-hours filled 0.72 s after the touch in the middle
   case, 0.07% better than the line on average, +0.21% a trade before fees; 20 shorts -0.08%.
 
+## The new loss switch and the model rebuild, checked (TVB-58, 2026-12-23)
+
+EXPLORATORY and hindsight, no new prices. `spike_fade_amended_switch.py`, results in `results/tvb58_*.json`, full
+tables in `SPIKE_FADE_REVIEW_PACKET.md` section 13. The switch reads every drop alert, bought or skipped. True order
+of touches on the eleven liquidation days, one trade a coin, after 0.045%.
+
+- **Return / drawdown at 10% a trade:** no switch +39.3% / 4.3% and +32.9% / 12.2%; first switch +22.2% / 2.8% and
+  +27.4% / 12.7%; new switch +20.7% / 3.2% and +28.3% / 5.9%.
+- **TVB-56's 6.1% drawdown for the first switch came from the random order of coins.** In the true order it did
+  not trip on 2025-10-10 (found by the review).
+- **Margin of the new one that day:** 13 bad readings in hand before the collapse, the first 8 minutes 41 seconds
+  ahead. At 5% none, although one-minute bars say it works.
+- **Prop account at 2 x room, July 2025 to December 2026:** 90% passed and none failed, against 73% / 18% with no
+  switch. At 4 x room no difference.
+- **28 days:** +$159 in the middle (-$163 to +$533), 20% lose; behind no switch in 73% of months.
+- **The review's model rebuild agrees with TVB-56's saved forecasts** on 88% to 91% of alerts and to about 0.02 of a
+  point on picked drops.
+
 ## Not counted
 
 - Costs and fills are now counted for MyFundedPerps (the deployment check above), with an estimated

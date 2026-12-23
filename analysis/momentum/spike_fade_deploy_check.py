@@ -62,23 +62,31 @@ def drops(period: str) -> tuple[dict, pd.DataFrame]:
 
 def run(
     d: dict, order: np.ndarray, *, frac: float | None = None, mult: float = 2.0, loss: float | None = None,
-    one_a_coin: bool = True, until: int | None = None,
+    one_a_coin: bool = True, until: int | None = None, watch: np.ndarray | None = None, first: bool = False,
 ) -> dict:  # fmt: skip
     """One account over `order`. With `frac` it has no floor and no target; else the live prop rules, with
-    a new $10,000 after a pass or a fail and the 24 hour pause carried into it."""
+    a new $10,000 after a pass or a fail and the 24 hour pause carried into it.
+
+    loss   the first switch: 24 hours off after a HELD trade closes that far down.
+    watch  the switch as amended 2026-12-23: the sorted minutes at which any drop, bought or skipped, was read
+           3% or more down. Each one starts the 24 hours again, also while the switch is already on.
+    first  stop at the first pass or fail."""
     minute, coin, against, mark = d["minute"], d["coin"], d["against"], d["mark"]
     bal, total, quiet = BASE, 0.0, -1
     held: list[tuple[int, int, float]] = []  # (alert, minute it closes, dollars)
     took, ends, refused = [], [], []
+    peak, dd, begin = BASE, 0.0, int(minute[order[0]]) if len(order) else 0
 
     def close_due(now: int) -> None:
         """Walk the open trades minute by minute up to `now`, closing and checking the floor."""
-        nonlocal bal, total, quiet, held
+        nonlocal bal, total, quiet, held, peak, dd
         t = min((minute[j] for j, _, _ in held), default=now)
         t = max(t, close_due.at)
         while held and t < now:
+            worst = bal - sum(s * (against[j][t - minute[j]] + COST) for j, _, s in held)
+            peak = max(peak, bal)
+            dd = max(dd, 1 - worst / peak)
             if frac is None:
-                worst = bal - sum(s * (against[j][t - minute[j]] + COST) for j, _, s in held)
                 if worst <= FLOOR:
                     total += worst - BASE
                     for j, _, _ in held:
@@ -86,6 +94,7 @@ def run(
                         if loss is not None and took[-1][1] <= -loss:
                             quiet = t + DAY_MIN
                     ends.append("failed")
+                    ended.append(t)
                     held, bal = [], BASE
                     break
             for j, due, s in [x for x in held if x[1] == t]:
@@ -98,17 +107,26 @@ def run(
             if frac is None and bal >= TARGET:
                 total += bal - BASE
                 ends.append("passed")
+                ended.append(t)
                 held, bal = [], BASE
                 break
             t += 1
         close_due.at = now
 
-    close_due.at = -1
+    close_due.at, ended = -1, []
     for j in order:
         now = int(minute[j])
         if until is not None and now >= until:
             break
         close_due(now)
+        if first and ends:
+            break
+        if watch is not None:
+            i = (
+                np.searchsorted(watch, now) - 1
+            )  # read before this minute, of an alert this run has seen
+            if i >= 0 and watch[i] >= begin + HOLD:
+                quiet = max(quiet, int(watch[i]) + DAY_MIN)
         size = bal * frac if frac is not None else mult * (bal - FLOOR)
         if (
             now < quiet
@@ -122,7 +140,13 @@ def run(
             continue
         held.append((int(j), now + HOLD, size))
     close_due(1 << 40)
-    return {"pnl": total + bal - BASE, "took": took, "ends": ends, "refused": len(refused)}
+    return {"pnl": total + bal - BASE, "took": took, "ends": ends, "ended": ended, "refused": len(refused), "dd": dd}  # fmt: skip
+
+
+def bad(d: dict, level: float) -> np.ndarray:
+    """The minutes at which a drop, bought or skipped, is read `level` or more down after costs."""
+    k = d["mark"][:, HOLD] - COST <= -level
+    return np.sort(d["minute"][k] + HOLD)
 
 
 def shuffled(minute: np.ndarray, rng: np.random.Generator) -> np.ndarray:
@@ -134,8 +158,8 @@ def agrees(d: dict) -> bool:
     o = shuffled(d["minute"], np.random.default_rng(1))
     tr = (d["minute"], None, d["against"], d["mark"])
     for loss, kw in ((None, {}), (0.03, {"loss": (3.0, 24)})):
-        x = sw.play(tr, o, 0, frac=0.1, **kw)["eq"] - sw.START
-        if abs(x - run(d, o, frac=0.1, loss=loss, one_a_coin=False)["pnl"]) > 1e-6:
+        x, y = sw.play(tr, o, 0, frac=0.1, **kw), run(d, o, frac=0.1, loss=loss, one_a_coin=False)
+        if abs(x["eq"] - sw.START - y["pnl"]) > 1e-6 or abs(x["dd"] - y["dd"]) > 1e-9:
             return False
     return True
 

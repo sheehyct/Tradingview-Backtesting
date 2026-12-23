@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from analysis.momentum import spike_fade_amended_switch as am
 from analysis.momentum import spike_fade_deploy_check as dc
 
 
@@ -47,3 +48,24 @@ def test_the_floor_counts_open_trades_and_starts_a_new_account():
 def test_target_ends_the_account_as_passed():
     x = go([(0, 0, 1.1, 0.0), (100, 1, 0.01, 0.0)])
     assert x["ends"] == ["passed"] and np.isclose(x["took"][1][1], 0.01 - dc.COST)
+
+
+def test_a_skipped_drop_that_went_bad_stops_new_trades_and_restarts_the_day():
+    full = [(0, 0, 0.01, 0.0), (0, 1, 0.01, 0.0), (0, 2, 0.01, 0.0)]
+    rows = [*full, (1, 3, -0.05, 0.05), (600, 4, -0.05, 0.05), (1500, 5, 0.01, 0.0), (610 + 1440, 6, 0.01, 0.0)]  # fmt: skip
+    d = book(rows)
+    x = dc.run(d, np.arange(len(rows)), watch=dc.bad(d, 0.03))
+    assert list(dc.bad(d, 0.03)) == [11, 610]
+    assert [j for j, _ in x["took"]] == [0, 1, 2, 6]
+    assert [j for j, _ in go(rows, loss=0.03)["took"]] == [0, 1, 2, 4, 6]
+
+
+def test_a_run_does_not_know_readings_from_before_it_started():
+    rows = [(0, 0, -0.05, 0.05), (100, 1, 0.01, 0.0)]
+    d = book(rows)
+    x = dc.run(d, np.array([1]), watch=dc.bad(d, 0.03))
+    assert [j for j, _ in x["took"]] == [1]
+
+
+def test_the_reading_is_middle_to_middle_less_the_round_trip():
+    assert np.isclose(am.reading(100.0, 97.0), -3.045)

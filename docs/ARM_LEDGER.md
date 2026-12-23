@@ -1158,6 +1158,10 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
     return given up in a calm year, drawdown halved over the crash. The numbers and the 28-day figures above
     this line are for the first version.
   - Still open before a start: the rule table as a whole and ending the two PC programs.
+- **The new switch replayed under the live rules (TVB-58, 2026-12-23, hindsight):** +20.7% / 3.2% and +28.3% / 5.9%.
+  Opened on any day of July 2025 to December 2026, 90% of prop accounts passed and none failed (no switch 73% / 18%).
+  A normal 28 days is +$159 (-$163 to +$533), behind the no-switch account in 73% of months. On 2025-10-10 it had 13
+  bad readings before the collapse, the first almost 9 minutes ahead. `SPIKE_FADE_REVIEW_PACKET.md` section 13.
 
 ## Maintenance rule
 

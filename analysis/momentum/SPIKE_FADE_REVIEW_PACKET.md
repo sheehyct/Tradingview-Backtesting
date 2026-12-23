@@ -6,14 +6,15 @@ own. Full detail: `SPIKE_FADE_RECEIPT.md` (every table), `SPIKE_FADE_UNSEEN_PRER
 
 **Amended 2026-12-23, after the review (`SPIKE_FADE_REVIEW_ANSWER.md`).** Two rules in section 2 were changed
 and confirmed by the owner: Sandbox 9's loss switch now reads every alert, and the timed exit retries until
-flat. Both are marked "changed 2026-12-23" where they stand. Sections 1 and 3 to 12 are left as written on
+flat. Both are marked "changed 2026-12-23" where they stand. **Section 13 holds the numbers for the new switch
+and replaces 4.3, 4.4 and 6 for it.** Sections 1 and 3 to 12 are left as written on
 2026-12-22: every loss-switch number in them is for the first rule (a switch that reads only the trades it
 holds). The review found that rule does not trip on 2025-10-10 in the true order of touches. For the new rule
 see the answer, sections 1(a) and 3.2.
 
 Contents: 1 short version. 2 what would be deployed. 3 how history was replayed. 4 findings. 5 live fills so
 far. 6 what a 28-day run should look like. 7 test against live, known differences. 8 what has been wrong
-before. 9 weak points. 10 what to prove. 11 how to answer. 12 files and commands.
+before. 9 weak points. 10 what to prove. 11 how to answer. 12 files and commands. 13 the new switch in numbers.
 
 ---
 
@@ -74,6 +75,20 @@ Status: **not built, not started.** Simulated money only (MyFundedPerps sandbox)
     2026 in the true order, against +39.7% / 4.3% and +34.6% / 12.2% with no switch (answer 3.1 and 3.2).
   - The first rule, replaced: "after any trade closes 3% or more down after costs, no new buy for 24 hours".
   - An alert with no book ten minutes on has no reading and cannot trip the switch; it is logged as such.
+    **Proposed instead, not yet confirmed: a late reading counts** (below).
+  - **Exact enough to build from (proposed 2026-12-23, the owner to confirm with the rule table):**
+    1. Drop alerts only. One reading for each, whatever happened to it: bought, slots full, coin held, too
+       small, or switch already on.
+    2. Reading = (middle at touch + 10:00) / (middle on the book that fired the alert) - 1, in %, less 0.045.
+       At -3.00 or lower the switch goes on. The bought trade's own fill and result are never used.
+    3. The 24 hours run from the moment of the reading, not from the touch. **Every new bad reading starts
+       them again, also while the switch is on.** The replay does this.
+    4. While the feed is connected, the last book held for the coin is its price, however old (books are sent
+       on change; one coin went 100 s without one). If the feed is down at the ten minutes, the first book
+       after it is back is used, up to 5 minutes late; after that there is no reading. Why: an outage hits
+       every coin at once and is likeliest in a crash, so "no reading" would leave the switch blind then.
+    5. Waiting readings and the end of the pause are saved, and picked up after a restart under rule 4.
+    6. Both accounts log every reading. Only Sandbox 9 acts on it.
 
 ### Where it runs, and what has to happen first
 
@@ -85,7 +100,8 @@ Status: **not built, not started.** Simulated money only (MyFundedPerps sandbox)
 - **Build:** a separate program and service reusing `ModelArm` in `spike_fade_model_arm.py`, with the forecast
   test taken out, up alerts ignored, the 24-hour pause added and saved in the state file, and new order-id
   prefixes. The pause must survive a restart. Changed 2026-12-23: every down alert, taken or skipped, is
-  followed for ten minutes so the switch can read it, and the timed close is retried until flat.
+  followed for ten minutes so the switch can read it, and the timed close is retried until flat. The close that
+  follows a failed account goes through the same code and needs the same retry.
 
 **What the owner has and has not agreed:** they asked for two sandbox accounts and supplied them. On
 2026-12-23 they confirmed the two changes marked above. The rule table as a whole and ending the PC programs
@@ -167,6 +183,8 @@ July 2024 to May 2025 still held up. (Three-slot rows here also refuse a second 
 
 ### 4.3 The kill switch
 
+**The first rule only. For the one to be deployed see section 13.**
+
 - **Why 3%.** On 2025-10-10 the first wave (20:53 to 20:56 UTC) closed 3% to 4% down before the collapse at
   21:12, so a 3% rule is tripped in time.
 - **Hindsight, July 2025 to December 2026:** no switch +30.3% / 14.4%; stop 10% +28.8% / 9.6%; loss switch
@@ -178,6 +196,8 @@ July 2024 to May 2025 still held up. (Three-slot rows here also refuse a second 
   bounced.
 
 ### 4.4 The prop account
+
+**The loss-switch rows are the first rule. For the one to be deployed see section 13.**
 
 $10,000, +10% to pass, floor $9,500. One account opened on every day, pass / fail in %, the rest still open:
 
@@ -268,6 +288,8 @@ Sandbox 5 by side, $500 a trade:
 ---
 
 ## 6. What a 28-day run should look like (TVB-57, exploratory)
+
+**The loss-switch column is the first rule. Compare the live run with section 13, not with this table.**
 
 `spike_fade_deploy_check.py` replays the exact live rules, including one trade a coin and the pause carried over,
 started on each of 786 days. The account is written separately from the TVB-56 code and gives the same balance to
@@ -413,3 +435,98 @@ is what the run is for.
 | `a1b1ea9`, then `e970f23` | TVB-56 rules, then its result |
 
 The rules commits come before the downloads; the file dates in the year folders can be checked against them.
+
+---
+
+## 13. The new switch in numbers, and the model rebuild checked (TVB-58, 2026-12-23)
+
+`spike_fade_amended_switch.py`. Live rules, one trade a coin, after 0.045%. True order of touches on the eleven
+liquidation days, random elsewhere. Written apart from the review's code. **All of it is hindsight: the new switch
+was designed after both years had been read.**
+
+### 13.1 Return and drawdown, 10% a trade
+
+| | Jul 2024 to May 2025 | Jul 2025 to Dec 2026 |
+|---|---|---|
+| No switch (Sandbox 8) | +39.3% / 4.3% | +32.9% / 12.2% |
+| First switch (replaced) | +22.2% / 2.8% | +27.4% / 12.7% |
+| **New switch (Sandbox 9)** | **+20.7% / 3.2%** | **+28.3% / 5.9%** |
+
+- The review's own code gives +21.1% / 3.1% and +29.1% / 5.9% (it lets one coin hold two slots).
+- In random order the new switch gives the same drawdowns: 3.2% and 5.9%. The coins in the slots no longer matter.
+
+### 13.2 Is 3% still touchy?
+
+| Switch at | Jul 2024 to May 2025 | Jul 2025 to Dec 2026 | 2025-10-10: bad readings in hand before the collapse |
+|---|---|---|---|
+| 2% | +17.0% / 3.3% | +30.8% / 4.4% | 22 |
+| 2.5% | +19.4% / 3.2% | +28.9% / 5.7% | 20 |
+| **3%** | +20.7% / 3.2% | +28.3% / 5.9% | **13** |
+| 3.5% | +22.2% / 2.9% | +33.8% / 5.8% | 8 |
+| 4% | +22.9% / 4.3% | +35.8% / 4.6% | 6 |
+| 5% | +26.6% / 4.3% | +36.8% / 4.6% | **0** |
+| 6% | +26.8% / 4.3% | +29.3% / 12.2% | 0 |
+
+- **Much less than before.** The first switch hung on one coin and 0.2 of a point. This one had 13 coins over the
+  line on that day.
+- **Do not move it to 5%.** It is the best row on one-minute bars and would have missed the crash live: read on
+  the book as the program will, no coin was 5% down in time. The bar replay trips on ONDO (-5.16%; book -4.96%).
+- The last column is read on every trade of that day, the way the program will: middle of the book to middle.
+- **The time margin was 8 minutes 41 seconds.** First bad reading 21:03:57 UTC, first touch of the collapse
+  21:12:38. A crash whose first wave comes less than ten minutes before the fall gets past any setting.
+- Over the eleven days the book reading trips on 100 drops, the bar reading on 116, both on 98. Live will switch
+  off slightly less often than the replay.
+
+### 13.3 The prop account, opened on every day (pass / fail in %, middle days to pass)
+
+| | Jul 2024 to May 2025, 2 x room | 4 x room | Jul 2025 to Dec 2026, 2 x room | 4 x room |
+|---|---|---|---|---|
+| No switch | 100 / 0, 64 days | 75 / 25 | 73 / 18, 75 days | 67 / 26 |
+| First switch | 100 / 0, 99 days | 81 / 19 | 71 / 19, 78 days | 64 / 28 |
+| **New switch** | **100 / 0, 102 days** | 81 / 19 | **90 / 0, 86 days** | 67 / 25 |
+
+- At 2 x room no account opened on any of these days failed with the new switch. **That is one crash avoided, not
+  many**: neighbouring days share most of their trades.
+- At 4 x room no switch helps. The size is the risk there.
+
+### 13.4 What a 28-day run should look like (replaces the switch column of section 6)
+
+786 start days, true order.
+
+| After 28 days, on $10,000 | No switch (Sandbox 8) | New switch (Sandbox 9) |
+|---|---|---|
+| Profit, middle (5% to 95%) | +$226 (-$191 to +$880) | +$159 (-$163 to +$533) |
+| Months that lost money | 15% | 20% |
+| Worst month | -$675 | -$285 |
+| Average trade, middle (5% to 95%) | +0.13% (-0.12 to +0.40) | +0.11% (-0.12 to +0.27) |
+| Trades, middle (5% to 95%) | 153 (104 to 233) | 142 (88 to 227) |
+| First account passed / failed / still open | 4 / 4 / 91% | 0 / 1 / 99% |
+
+- **Expect Sandbox 9 to look worse.** It finished behind in 73% of months and ahead in 19%; middle difference -$44.
+  That is what the insurance costs. It is not a reason to drop it, and beating Sandbox 8 is not a proof of it.
+
+### 13.5 The model rebuild (answer section 4.2)
+
+Checked against the forecasts this project saved in TVB-56, before the review was written.
+
+| | Jul 2024 to May 2025 | Jul 2025 to May 2026 | Jul 16 to Dec 17 2026 |
+|---|---|---|---|
+| Alerts given the same yes or no | 88% | 91% | 91% |
+| Picked / skipped drops, this project's code | +0.371 / +0.023 | -0.479 / +0.121 | +0.112 / -0.047 |
+| Picked / skipped drops, the review's code | +0.373 / +0.010 | -0.476 / +0.109 | +0.134 / -0.086 |
+| Picked less every drop, this project's code | +0.035 to +0.190 | -0.512 to +0.023 | -0.005 to +0.120 |
+| 2025-10-10: drops picked, of 136 | | 123 (review 126) | |
+
+- **The rebuild is right.** On the first year none of 60 scrambled copies sorts as well under this project's code
+  (the review: 1 of 60).
+- **Two lines in the answer need a correction.** (a) The model HAD been run on July 2024 to May 2025, in TVB-56
+  (+26.0% / 5.8%; drops only +28.1% / 3.8%). What is new is reading how it sorts the drops there. (b) "Beats every
+  drop: yes" on July to December 2026 does not survive a second build: the range touches zero.
+- Without its best five days the first year's gain over every drop also touches zero (-0.009 to +0.124).
+- **Nothing changes for the plan.** The model sorts drops in calm markets, picked 9 in 10 of the crash drops, and
+  did not raise the three-slot account.
+- Section 4.1 was read again from the copied logs: balances, 18 trades, the ZEC short and the averages agree.
+
+    uv run python -m analysis.momentum.spike_fade_amended_switch switch     # 13.1 to 13.4
+    uv run python -m analysis.momentum.spike_fade_amended_switch tape       # 13.2, last column
+    uv run python -m analysis.momentum.spike_fade_amended_switch model      # 13.5
