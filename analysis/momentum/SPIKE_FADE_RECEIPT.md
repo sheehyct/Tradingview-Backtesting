@@ -1059,8 +1059,9 @@ section 2). Still built, not started. Full account: `docs/reviews/tvb60-claude-r
   and MFP gave a new stream with a snapshot every time; none of 328 fills was a replayed one.
 - Random trades again on the fixed program, about 15,000 over 385 runs with stops, crashes, failed
   arms and position reads up to 9 seconds old added: never more than three open, no stop that said
-  "flat" with something open, and counts that match the program before the fixes. One more
-  contrived case turned up and was tightened (a replayed fill counts only for the buy it names).
+  "flat" with something open, and counts that match the program before the fixes. Two small cases
+  turned up and were closed (a replayed fill counts only for the buy it names; a late "closed"
+  event still gives back the slot of a trade already sold).
 - A limit it showed in 25 more runs (956 trades), the same before and after: if MFP's list of open
   positions leaves out a position that is open, the program believes it. A trade was booked twice
   in 10 of the 25 and once a fourth trade was open. Not built against; MFP's documents describe no

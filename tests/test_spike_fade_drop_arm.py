@@ -2062,6 +2062,48 @@ def test_a_replayed_fill_of_an_older_buy_is_not_taken_for_the_buy_on_its_way(
     assert _log(plain, "entry_clash") == []
 
 
+def _sold_with_its_position_already_counted(tmp_path, clock, sold):
+    """A trade whose position id is among those already counted (a read once left the position out and
+    the trade was taken up again), then its sell's fill if `sold`, then its position's closed event."""
+
+    async def scenario():
+        hub, (plain, _) = _build(tmp_path, clock)
+        hub.arms = [plain]
+        hub.on_book(_book("ETHUSDT", 98.9))
+        await _beat()
+        body = _filled(plain, "ETHUSDT", 98.91)
+        pid = plain.positions["ETHUSDT"]["id"]
+        plain.counted(pid)  # what a read that leaves the position out does to its id
+        if sold:
+            sell = f"{plain.prefix}x0-1-{body['client_order_id']}"
+            fill = _fill_frame(plain, "ETHUSDT", sell, "sell", body["size"], 99.5, True)
+            plain.on_account_frame(fill)
+        before = ("ETHUSDT" in plain.held, "ETHUSDT" in plain.legs)
+        pos = {"id": pid, "market_id": "binance|ETHUSDT"}
+        plain.on_account_frame(_frame(plain, "position", event="closed", position=pos))
+        plain.done.set()
+        return plain, before
+
+    return asyncio.run(scenario())
+
+
+def test_a_late_closed_event_gives_back_the_slot_of_a_trade_already_sold(tmp_path, clock, quick):
+    """The sell has filled and is booked; only the position's closed event is still to come, and it is
+    one of an id already counted. It must still give the slot back: left aside whole, the coin stayed
+    taken until the next read of the account, up to ten minutes."""
+    plain, before = _sold_with_its_position_already_counted(tmp_path, clock, sold=True)
+    assert before == (True, False)
+    assert "ETHUSDT" not in plain.held and "ETHUSDT" not in plain.positions
+    assert "ETHUSDT" not in plain.busy()
+
+
+def test_a_late_closed_event_does_not_drop_a_trade_that_is_not_sold_yet(tmp_path, clock, quick):
+    """The same event while the trade's record is still open: the trade stays, with its timed sell."""
+    plain, before = _sold_with_its_position_already_counted(tmp_path, clock, sold=False)
+    assert before == (True, True)
+    assert "ETHUSDT" in plain.held and "ETHUSDT" in plain.legs
+
+
 def test_a_failed_arm_sells_a_trade_the_stream_shows_after_its_first_read(
     tmp_path, clock, quick, monkeypatch
 ):

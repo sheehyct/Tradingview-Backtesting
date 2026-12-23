@@ -9,7 +9,7 @@
 
 **Date:** 2026-12-23
 **Status:** COMPLETE. Nothing was stopped, started, installed or connected to: no server, no MyFundedPerps
-(MFP) account, no order. The start is the owner's decision. Suite 810 passed, 3 skipped, no known failure;
+(MFP) account, no order. The start is the owner's decision. Suite 812 passed, 3 skipped, no known failure;
 ruff clean; secret scan clean; pushed.
 
 **Read with this entry:** `docs/reviews/tvb60-claude-review.md` (what was checked, changed and left) and
@@ -47,7 +47,7 @@ ruff clean; secret scan clean; pushed.
   fixed. One looked for orderings of events that go wrong: seven defects on rare paths, all real, all
   fixed, plus one more found while checking them (a buy whose answer was lost and whose fill came only as a
   replayed event had no sell). Its recheck of the fixed program, about 15,900 random trades: the realistic
-  mixes are clean and one more contrived case was tightened.
+  mixes are clean, and two small cases it turned up were closed.
 - **The evidence, restated** (receipt, section TVB-60; packet 13.1 to 13.4 corrected with dates):
 
 | Day and hours (UTC) | No switch | With the switch |
@@ -109,7 +109,7 @@ ruff clean; secret scan clean; pushed.
 ### Files created/modified
 
 - `analysis/momentum/spike_fade_drop_arm.py` (largely rewritten), `spike_fade_drop_arm_report.py`,
-  `spike_fade_drop_arm_replay.py`; `tests/test_spike_fade_drop_arm.py` (33 tests to 80)
+  `spike_fade_drop_arm_replay.py`; `tests/test_spike_fade_drop_arm.py` (33 tests to 82)
 - `analysis/momentum/spike_fade_sandbox.py` (two edits; shared with the running programs),
   `tests/test_spike_fade_model_arm.py`
 - `analysis/momentum/spike_fade_amended_switch.py` (commands `orders`, `triples`; `tape` corrected),
@@ -144,7 +144,7 @@ ruff clean; secret scan clean; pushed.
 - Review status: N/A (not requested; the owner's order was one Codex review and one Claude review, both
   done. The work order is written in case a second pass is wanted)
 - Commits to review: `060f308..HEAD` on `main` at the close of TVB-60 (5c99e8d, f94e331, 6e3938f, 8e88ffe,
-  fcb8b45, da562e4, the record commit 67cfa20 and the replayed-fill tightening after it)
+  fcb8b45, da562e4, the record commit 67cfa20 and the three small commits after it)
 - Scope / what changed: the drops-only program after the fold; two edits to the shared runner; the
   read-only check; the restart notes; the evidence corrections
 - Focus areas: any path that leaves a filled buy with no sell or sells the wrong position; the stop's

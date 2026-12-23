@@ -186,8 +186,8 @@ seen yet. Numbers 2, 5 and 6 need MFP to hold back a read at the wrong moment, w
 budget makes possible.
 
 **The recheck of the fixed program.** The second reader was then asked to run its random trades
-again on the file as fixed, and to read the fixes for a defect they bring in. What its result files
-show, read here (its own written account had not arrived when this was written):
+again on the file as fixed, and to read the fixes for a defect they bring in. Its runs, as its
+result files and its own report give them:
 
 | Mix of faults | Runs | Trades | Most open | Problem runs |
 |---|---|---|---|---|
@@ -208,6 +208,13 @@ show, read here (its own written account had not arrived when this was written):
   the trade while a new buy on that coin was on its way. It needs a buy MFP never showed for ninety
   seconds on a live stream, then a replay of it in the fraction of a second another buy is out.
   Tightened: only the fill that names the buy counts. Test added.
+- **One side effect of the fix for number 1, low, found by the same wrong reads as the last row:**
+  after such a read, a trade taken up again and sold kept its slot until the next read of the
+  account, up to ten minutes (40 seconds before the fixes). No wrong sell and no extra buy. Closed:
+  a late "closed" event still gives back the slot of a trade whose sell has filled. Two tests.
+- Sells more than 30 seconds late: 108 of the 10,719 in the first three rows, the latest 307 seconds.
+  The program before the fixes gives the same 307 on the same run: the stream was down, the first
+  read was refused as over the limit, and the next was allowed five minutes later.
 - **The last row is a limit, not a defect of the fixes.** When MFP's list of open positions leaves
   out a position that is open and more than ten seconds old, the program believes it: the trade is
   settled as an estimate, the position is found again later and booked a second time, and in one run
@@ -215,8 +222,11 @@ show, read here (its own written account had not arrived when this was written):
   problem runs of 25 each). MFP's documents describe no such answer and the logs show none.
   Section 9.
 
-Limits: none of this is MFP. The stand-in answers as the documents and the logs say MFP does, plus
-the faults named.
+Limits, the second reader's own: none of this is MFP. The stand-in is its own, with one arm and six
+coins. Most mixes give the same result before and after the fixes, so they show that nothing got
+worse, not that the fixes work: the proofs are the evidence for the fixes. The replayed-fill branch
+ran only 8 times in 260 runs. The first three rows were run again on the final program; the reads up
+to 9 seconds old were run on the program one small change earlier.
 
 ## 9. What is left as it is, and what none of this can show
 
@@ -256,11 +266,12 @@ What no test or replay here can show:
 
 ## 10. What was run
 
-- The whole suite: **810 passed, 3 skipped, no known failure** (before the session: 761 passed, 3
-  skipped, 1 known failure). The program's own test file went from 33 tests to 80. Ruff clean.
+- The whole suite: **812 passed, 3 skipped, no known failure** (before the session: 761 passed, 3
+  skipped, 1 known failure). The program's own test file went from 33 tests to 82. Ruff clean.
 - The second reader's ten proofs, kept outside the repo: 9 failed before its fixes, 10 pass after.
 - Its random trades on the fixed file: about 15,900 over 410 runs (section 8).
-- The five windows once more after the last tightening: the result files did not change.
+- The five windows once more after each of the last two small changes: the result files did not
+  change.
 - The changed program on the real trades of five windows: the four crash days of TVB-59 and
   2026-08-22 04:30 to 06:30 UTC. Trades, results, the failed account and the switch times of the four
   days are as stored before the changes. Receipt, section TVB-60.
@@ -272,4 +283,5 @@ What no test or replay here can show:
 The commit before any code of this session is `5c99e8d`. Each part is its own commit: `f94e331` the
 shared runner (the only one that touches the program on Sandbox 6 and 7, and only once that service
 is restarted), `6e3938f` the drops-only program, `8e88ffe` the evidence, `fcb8b45` the reading,
-`da562e4` the second reader's fixes, and one small commit after it for the replayed-fill tightening.
+`da562e4` the second reader's fixes, then two small commits from its recheck (`8bdf338` and the one
+after the restart-notes commit).

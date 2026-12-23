@@ -81,6 +81,7 @@ And from the check of this change against MFP's documents, the same day:
 And from a second reader of the change, the same day (rare paths, each with its test):
 - Every late event of a position already closed and booked is left aside, not only its "closed": a
   late "opened" could give the coin a position that was gone, or take the place of a new trade's.
+  Its "closed" still gives back the slot of a trade whose sell has filled.
 - A buy of unknown fate keeps its slot for as long as a position is on its coin, so a failed arm still
   knows to close it.
 - A buy's fill that MFP replays after a dropped stream is a trade: with the answer lost that fill is
@@ -1100,6 +1101,10 @@ class DropArm(ModelArm):
             if pid and (done or (frame.get("event") == "closed" and ours and pid != ours)):
                 if done and ours == pid:
                     self.positions.pop(s, None)
+                    if frame.get("event") == "closed" and s not in self.legs and s in self.held:
+                        # sold and booked already: this event is all that still held the slot
+                        self.held.pop(s, None)
+                        self.save_state()
                 self.log("position_ignored", s=s, id=pid, event=frame.get("event"), held=ours)
                 return  # an earlier position's: it must not stand in for the one on the coin now
         super().on_account_frame(frame)
