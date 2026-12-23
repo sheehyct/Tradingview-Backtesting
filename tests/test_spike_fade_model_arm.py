@@ -360,14 +360,10 @@ def test_touching_the_floor_fails_the_attempt_closes_everything_and_starts_again
     assert [x["counted"] for x in _log(tmp_path, FULL, "trade_closed")] == [False] * 3
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="known gap, found 2026-12-23 (TVB-59): the program running on API Sandbox 6 and 7 has it and was"
-    " left unchanged for the owner's word; deploy/SPIKE_FADE_RESTART_NOTES.md, section 3",
-)
 def test_the_first_trade_after_a_failed_account_gets_its_timed_close(tmp_path):
     """fail_attempt puts its own closing task in `closers` and nothing takes it out when it is done, so
-    on_entry_fill thinks the coin's next trade already has a timed close."""
+    on_entry_fill thought the coin's next trade already had a timed close. Found 2026-12-23 (TVB-59),
+    fixed in the shared file on the owner's ruling of the same day (TVB-60)."""
     calls = []
 
     async def scenario():
@@ -393,6 +389,41 @@ def test_the_first_trade_after_a_failed_account_gets_its_timed_close(tmp_path):
     held, already_finished = asyncio.run(scenario())
     assert held
     assert not already_finished
+
+
+def test_a_trade_due_with_no_price_yet_waits_for_one_and_is_not_given_up(tmp_path, monkeypatch):
+    """After a restart a trade can be due before the price feed has sent the coin's first book. Each
+    second without a price used to count as one of the four tries: after four seconds the trade was left
+    open "to close by hand". Found by the Codex review, fixed 2026-12-23 (TVB-60)."""
+    calls, naps = [], []
+
+    async def scenario():
+        r = _arm(tmp_path, calls, spec=FULL)
+        await _ready(r)
+        body = await _open(r, calls, "ETHUSDT", 98.9, 99.0)
+        r.closers.pop("ETHUSDT").cancel()  # the ten-minute wait is not the question here
+        del r.top["ETHUSDT"]  # as after a restart: the position is known, the price is not
+        real = asyncio.sleep
+
+        async def nap(seconds):
+            naps.append(seconds)
+            if len(naps) == 30:  # half a minute on, the first book arrives
+                r.top["ETHUSDT"] = (99.4, 99.5)
+            if seconds == 0.5:  # the wait for the position's closed event
+                position = {"market_id": "binance|ETHUSDT"}
+                r.on_account_frame(_frame("position", event="closed", position=position))
+            await real(0)
+
+        monkeypatch.setattr(sb.asyncio, "sleep", nap)
+        await r.close_now("ETHUSDT", body["client_order_id"])
+        return r
+
+    r = asyncio.run(scenario())
+    closes = [c for c in calls if c[1].endswith("/close")]
+    assert len(closes) == 1 and closes[0][2]["expected_price"] == 99.45
+    assert naps[:30] == [1.0] * 30 and "ETHUSDT" not in r.held
+    assert _log(tmp_path, FULL, "close")[0]["attempt"] == 0
+    assert _log(tmp_path, FULL, "close_failed") == []
 
 
 def test_reaching_the_target_on_closed_trades_passes_and_starts_again(tmp_path):

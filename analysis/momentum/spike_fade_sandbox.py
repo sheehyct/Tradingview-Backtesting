@@ -702,8 +702,9 @@ class Runner:
         for oid, o in list(self.orders.items()):
             if o["symbol"] == s and o["cid"] != f.get("client_order_id"):
                 asyncio.create_task(self.cancel(oid))
-        if s not in self.closers:
-            self.closers[s] = asyncio.create_task(self.close_when_due(s, self.held[s]))
+        # always this trade's own timed close: an earlier trade's finished one may still sit here
+        # (after a failed account; found 2026-12-23, TVB-59, fixed TVB-60)
+        self.closers[s] = asyncio.create_task(self.close_when_due(s, self.held[s]))
 
     async def cancel(self, order_id: str) -> None:
         status, body = await self.send("DELETE", f"/v1/orders/{order_id}")
@@ -716,8 +717,11 @@ class Runner:
             self.closers.pop(s, None)
 
     async def close_now(self, s: str, cid: str) -> None:
-        """Close one position with a market order; MFP wants the mid the client sees."""
-        for attempt in range(4):
+        """Close one position with a market order; MFP wants the mid the client sees. Four tries. A
+        second with no price for the coin yet (a restart, the feed still connecting) is waited out and
+        is not one of the four (TVB-60, 2026-12-23: it used to be, and gave the trade up in 4 s)."""
+        attempt, waited = 0, 0
+        while attempt < 4:
             p = self.positions.get(s)
             if self.held.get(s, {}).get("cid") != cid:
                 self.log("close_skipped", s=s, why="a different position is held now")
@@ -727,6 +731,12 @@ class Runner:
                 return
             top = self.top.get(s)
             if top is None:
+                if self.done.is_set():
+                    return  # the runner is stopping: its stop path closes what is open
+                waited += 1
+                if waited % 60 == 5:  # said after 5 s, then once a minute
+                    self.log("close_waiting", s=s, why="no price for the coin yet", seconds=waited)
+                    print(f"{s} is due to close and has no price yet: waiting for one.", flush=True)
                 await asyncio.sleep(1.0)
                 continue
             body = {
@@ -756,6 +766,7 @@ class Runner:
                         return
                     await asyncio.sleep(0.5)
             self.log("close_unconfirmed", s=s, status=status, order_status=order_status)
+            attempt += 1
             await asyncio.sleep(2.0)
         self.log("close_failed", s=s)
         print(f"Could not close {s}: close it by hand on {self.account_name}.", flush=True)
