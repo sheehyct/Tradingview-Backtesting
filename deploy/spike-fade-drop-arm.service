@@ -4,8 +4,12 @@
 #   a user "mfp", this repo at /home/mfp/tradingview-backtesting with `uv sync` run,
 #   the sandbox key at /home/mfp/.mfp_test_key.txt (mode 600, owner mfp).
 # The key allows 5 price connections: this program holds 2 and the model arms hold 2.
-# A stop or a reboot closes the arms' trades first; a crash restarts after 5 minutes, at most
-# 3 times an hour (every start and stop spends about 8 MFP reads; the key has 60 an hour for all).
+# A stop or a reboot closes the arms' trades first and then reads both accounts to confirm they are
+# flat (seconds when all is well, about two and a half minutes at most; if it could not confirm, the
+# unit ends as "failed").
+# A crash restarts after 5 minutes, at most 3 times an hour: a start and a stop together spend 8 of
+# MFP's counted reads when both accounts are flat, up to 14 when something was left open, and the
+# user has 60 an hour for every program (deploy/SPIKE_FADE_RESTART_NOTES.md, section 2.4).
 [Unit]
 Description=TVB-59 spike fade drop arms (MFP sandbox)
 After=network-online.target

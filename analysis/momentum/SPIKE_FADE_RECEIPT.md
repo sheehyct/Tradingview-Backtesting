@@ -1006,6 +1006,143 @@ dollars are kinder than a crash would be. Hours are UTC; $10,000 simulated accou
 - The first buy it refused on 2025-10-10 came at 21:12:38, the first second of the collapse.
 - Days already seen. This checks the program, it adds no evidence for the strategy.
 
+## After the Codex review: the program changed, the evidence restated (TVB-60, 2026-12-23)
+
+The Codex review of TVB-59 came back BLOCK (`docs/reviews/tvb59-codex-audit.md`). Everything it found before
+a start was confirmed in the code and changed; the owner ruled on the three points that were his (packet
+section 2). Still built, not started. Full account: `docs/reviews/tvb60-claude-review.md`.
+
+### The program, after the changes, on the same real trades
+
+| Day and hours (UTC) | Alerts | No switch: trades, result | With the switch: trades, result | Switch on at |
+|---|---|---|---|---|
+| 2025-10-10, 14:00 to 23:45 | 131 | 17, -$564, account failed 21:17 | 12, -$112 | 21:03:57 |
+| 2025-02-03, 00:15 to 03:00 | 56 | 7, +$221 | 4, -$20 | 02:04:16 |
+| 2024-12-09, 20:30 to 23:45 | 38 | 9, +$169 | 6, -$8 | 21:03:11 |
+| 2026-12-04, 22:15 to 23:45 | 66 | 6, +$36 | 3, -$54 | 22:56:58 |
+| **2026-08-22, 04:30 to 06:30 (new)** | 38 | 4, -$185 | 4, -$185 | 05:19:18 |
+
+- **The four days come out to the cent as before the changes**: same alerts, trades, results, failed account
+  and switch times. The floor ruling (fees counted, checked at a close) moved none of them.
+- **One change is visible in the readings.** Each is now taken from the book held when its ten minutes are
+  up; before, from the one held at the program's next look, up to a quarter second later. No trade, result
+  or bad-reading count moved on any of the five days. The middle gap between the program's reading and the
+  outside measure shrank: 0.051 to 0.028 points on 2025-10-10, 0.058 to 0.038 on 2024-12-09, 0.047 to 0.043
+  on 2026-12-04, 0.054 to 0.050 on 2026-08-22 (2025-02-03 unchanged at 0.046). The largest single gap is
+  unchanged on four days (4.76 points on 2025-10-10) and went from 1.99 to 2.36 on 2026-08-22.
+- **A fault in the test stand-in was found on the way, not in the program.** The stand-in venue made up a new
+  position id at each sale. The changed program checks that a "closed" event names the position it holds, so
+  it ignored those and held its slots a few seconds too long (one trade fewer on 2025-10-10 until fixed). In
+  the live logs a position keeps one id from open to close in 163 of 163; the stand-in now does too.
+- **2026-08-22 is the morning the slot-order test below fails on.** 34 of the 38 alerts came inside two
+  minutes (22 at 05:09, 12 at 05:10). The program bought the first three its feed showed: NEAR, SUI and
+  1000SHIB, $989 each. Sold ten minutes later at -$73, -$67 and -$40. **Lowest equity $9,564: $64 above the
+  floor.** The account did not fail.
+- **The switch did nothing for that account that morning.** The first bad reading came at 05:19:18, ten
+  minutes after the first alert, and by then every alert had passed. A wave that is over inside ten minutes
+  is carried by the three-trade cap and the size, not by the switch.
+- Against the measure outside the program, which now reads the touch at the crossing trade itself (see
+  below): all 329 alerts on the five days are alerts both saw, 3 more only outside. 108 bad readings are bad
+  in both; 1 (2024-12-09) is bad only outside, because the program reads the book it is sent, at most one
+  every 150 ms, and not the single trade that crossed.
+
+### Two more readers of the changed program
+
+- **MyFundedPerps' documents**, by a read-only agent: every request and field confirmed; six points that
+  would change behaviour, five fixed and one left (about ten seconds after MFP's "reconnect" notice).
+- **A second reader, asked for orderings of events that go wrong**: seven defects on rare paths, each real
+  (nine of its ten proofs failed on the program, all pass now), plus one found while checking them: a
+  buy whose answer was lost and whose fill came only as a replayed event had no sell. All fixed, each
+  with a test. About 5,000 random trades through the program with lost answers, refusals, stream drops
+  and a late feed: never more than three open, every trade booked once, the latest sell 224 seconds late.
+- How rare these paths are: the six arms run so far opened the account stream 125 times, 71 after a drop,
+  and MFP gave a new stream with a snapshot every time; none of 328 fills was a replayed one.
+- The five windows above were run again on the final program: the result files did not change.
+- Detail: `docs/reviews/tvb60-claude-review.md`, sections 7 and 8.
+
+### Which three coins get the slots (Codex C1)
+
+`spike_fade_amended_switch orders`, results in `results/tvb60_slot_order.json`. The $10,000 account at 2 x
+room, opened on every day with at least 60 days to run, under EIGHT orderings of the alerts that share a
+minute (TVB-58 used two). Bar replay, as TVB-58.
+
+| With the switch, July 2025 to December 2026, 459 start days | Passed | Failed | Still open |
+|---|---|---|---|
+| Orderings 0, 1 (the published two) | 417, 408 | 0, 0 | 42, 51 |
+| Orderings 2, 4, 5, 6, 7 | 406 to 415 | 0 | 44 to 53 |
+| **Ordering 3** | **308** | **101** | 50 |
+| All eight, with 2026-08-22 in its measured order | 386 to 417 | **0** | 42 to 73 |
+
+- **All 101 failures are one moment: 2026-08-22 05:11 UTC.** Codex's numbers reproduce exactly.
+- Without the switch each ordering fails 82 to 85 starts, all on 2025-10-10 at 21:17; ordering 3 fails 85
+  more on 2026-08-22. July 2024 to May 2025: no failure in any ordering, with or without.
+- **"90% passed and none failed" (TVB-58, packet 13.3) holds for the two orderings it used and for seven of
+  eight. It is not a property of the rule.** No failure odds follow from eight draws on one morning.
+- That morning's trades were fetched and its alerts put in the order the tape shows (first trade through
+  each line). In that order the bar replay does not fail it in any of the eight.
+
+`spike_fade_amended_switch triples`, results in `results/tvb60_triples.json`. The same morning on its real
+trades, not on bars: a fresh $10,000 account, $1,000 in each of three coins at their own touch, ten minutes,
+marked at the stand-in bid along the way.
+
+| 2026-08-22 05:09 UTC, 22 coins alerting, every set of three (1,540) | |
+|---|---|
+| Equity touches $9,500, marked at the last trade of each 150 ms | 132 sets (8.6%) |
+| Equity touches $9,500, marked at the lowest trade of each 150 ms | 169 sets (11.0%) |
+| Lowest equity, middle of all sets (5% to 95%) | $9,641 ($9,481 to $9,763) |
+| The three touched first on the tape (NEAR, SUI, 1000SHIB) | lowest $9,562; $9,815 after the sales |
+| The bar replay's failing draw (DOGE, WLD, XLM) | lowest $9,528 ($9,511 at the worst trade): no failure |
+
+- **About one set of three in ten takes the account out on the real prices.** The bar replay says 276 of
+  1,540 (Codex's count): it adds each coin's worst print of the minute at the same instant, which did not happen.
+- WLD is in 80 of the 132 failing sets and ONDO in 72. They were touched 8th and 6th.
+- **Read both ways.** The account survived the order the tape shows, and the failing draw of the bar replay
+  survives too on real prices. It did so with $62 and $28 to spare out of $500. Which three coins a live feed
+  shows first inside one second is not something a replay can settle.
+- Not in this table: slippage on a market buy in a crash, the 0.6 seconds the program leaves between two
+  orders, and any morning other than this one.
+
+### The touch price (Codex C2)
+
+The reading "as the program will take it" used the last trade of the touch's millisecond, not the trade that
+crossed. 275 of 578 touches had a later trade in the same millisecond and 46 of those were already back above
+the line. Largest change in one reading: 1.77 points. Corrected in `tape`; both counts are in the result.
+
+| Switch at | Bad by the book, corrected (as first published) | Bad by both, corrected (as first published) |
+|---|---|---|
+| 2% | 143 (144) | 142 (143) |
+| 3% | 101 (100) | 99 (98) |
+| 3.5% | 86 (84) | 83 (82) |
+| 6% | 57 (56) | 57 (56) |
+
+- 2.5%, 4% and 5% do not change. On 2025-10-10 the 13 bad readings in hand before the collapse at 3%, and
+  none at 5%, are unchanged.
+- "Live will switch off slightly less often than the replay" (packet 13.2) does not follow from these
+  counts: a second bad reading while the switch is on only moves its end.
+
+### Corrections to earlier sections, from the review (not rerun here unless said)
+
+- **TVB-58, "the coins in the slots no longer matter".** True for WHEN the switch trips, since it reads every
+  drop. Not true for what the account loses before it trips: the tables above.
+- **TVB-53, pass and fail of the prop account** (Codex C3, its numbers): the older simulation drew the tie
+  order again from day one each time a run was extended, so a run could fail inside a stretch it had already
+  been through. Keeping the first draw moves one case (4 x room, market costs) from 167 / 128 / 5 passed /
+  failed / open to 172 / 120 / 8. TVB-54 and TVB-55 use the same helper; TVB-58 and later do not. It also
+  checks the floor only at entries and leaves costs out of the worst move: a stress approximation.
+- **The tree model's liquidity rank** (Codex C4, its numbers): a missing rank was filled with the largest
+  rank in the whole table, which is a later row. A running maximum changes 157 of 6,128 decisions and the
+  picked-drop average from +0.371% to +0.353%. A future-dependent input, not shown to inflate the result.
+  The drops-only program has no model.
+- **"Unopened" year (TVB-55):** its minute data starts June 2025, but its daily warm-up bars include April
+  and May. No sign that outcomes informed the rules.
+- **"Opened on every day" (TVB-56):** the prop table covered 259 of 320 start days for the Elite account and
+  169 of 320 for Ascent. And "the newest period pays the least" is true against the oldest only; the middle
+  period is below the newest.
+- **TVB-56's crowd rule** counted ten alerts, not ten coins as written. With distinct coins the reserve year
+  goes from +10.874% / 3.933% to +10.840% / 3.938% (Codex's numbers). Not in the new program.
+- **The drop arms' report** called an alert "traded" when its buy was sent. It now says traded only when the
+  buy filled, and lists "sent, no fill seen" apart.
+
 ## Not counted
 
 - Costs and fills are now counted for MyFundedPerps (the deployment check above), with an estimated
@@ -1053,6 +1190,12 @@ dollars are kinder than a crash would be. Hours are UTC; $10,000 simulated accou
     uv run python -m analysis.momentum.spike_fade_switch --checks --write              # looked at after the result
     uv run python -m analysis.momentum.spike_fade_deploy_check --write                 # TVB-57 the exact live rules, pooled numbers, 28-day ranges
     uv run python -m analysis.momentum.spike_fade_drop_arm_replay 2025-10-10 14:00 23:45  # TVB-59 the program itself on a real crash day
+    uv run python -m analysis.momentum.review.rb_fetch trades 2026-08-22 2026-08-22 <the 34 coins>   # TVB-60 that morning's trades
+    uv run python -m analysis.momentum.review.rb_first_touch build added             # ...and its alerts in tape order, in their own file
+    uv run python -m analysis.momentum.spike_fade_drop_arm_replay 2026-08-22 04:30 06:30  # TVB-60 the program on that morning
+    uv run python -m analysis.momentum.spike_fade_amended_switch orders              # TVB-60 eight orderings of same-minute alerts (several minutes)
+    uv run python -m analysis.momentum.spike_fade_amended_switch triples             # TVB-60 every set of three coins on that morning's real trades
+    uv run python -m analysis.momentum.spike_fade_amended_switch tape                # TVB-58 the reading on real trades; TVB-60 at the crossing trade
     uv run python -m analysis.momentum.spike_fade_drop_arm check                    # reads only; Sandbox 8 and 9 (needs 2 free price connections)
     uv run python -m analysis.momentum.spike_fade_drop_arm_report                   # the drop arms' accounts, readings and switch
     uv run python -m analysis.momentum.spike_fade_model_arm watch                   # no account, no order: rate live alerts on 34 coins

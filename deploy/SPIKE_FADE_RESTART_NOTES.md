@@ -5,6 +5,13 @@ that day. Simulated money only (MyFundedPerps sandbox, one key for everything). 
 done yet.** For the reviewers (Codex, then Claude) and for the owner, who asked to understand every
 consequence of a restart before one happens.
 
+**Updated the same day in TVB-60**, after the Codex review (`docs/reviews/tvb59-codex-audit.md`), the
+owner's three rulings on it (review packet section 2) and the Claude review
+(`docs/reviews/tvb60-claude-review.md`). What changed here: section 2.2 (the new program was changed),
+section 2.4 (the read counts, recounted from the code and MFP's documents), section 3 (decided: fixed, and a
+second gap with it), section 4 (the order of the rollout) and section 5 (answered). Line numbers below
+that name `drop_arm` were dropped: the file was largely rewritten, so its functions are named instead.
+
 Short names: `sandbox` = `spike_fade_sandbox.py`, `arms` = `spike_fade_arms.py`, `model_arm` =
 `spike_fade_model_arm.py`, `drop_arm` = `spike_fade_drop_arm.py`, all in `analysis/momentum/`.
 The new program's classes are built on the first three files, so a change to any of them reaches it too.
@@ -19,8 +26,10 @@ The new program's classes are built on the first three files, so a change to any
 | Drops only (TVB-59), `spike-fade-drop-arm.service` | Sandbox 8, 9 | nowhere | built, not installed, not started | 28 days from its first start |
 
 The server runs the code of commit `a0d1019`. The twelve files its program loads or is installed from are
-unchanged between that commit and `bd7446e`, so pulling the new code changes nothing for it, running or
-restarted. **That stops being true the moment section 3's fix is made.**
+unchanged between that commit and `bd7446e`. **TVB-60 changed one of them, `sandbox`** (the two edits of
+section 3). A pull still changes nothing for the running process, which keeps the code it loaded; the next
+restart of the model service loads the changed file. The same holds for the two PC programs: either one, if
+restarted before the rollout, runs the changed file.
 
 ## 2. What a stop or restart does
 
@@ -28,7 +37,8 @@ restarted. **That stops being true the moment section 3's fix is made.**
 
 - **A clean stop closes open trades early.** `systemctl stop` or `restart` and a server reboot arrive as
   Ctrl-C (`model_arm:804`); the program then closes each open trade with one order at a fresh quote, sent again
-  only if MyFundedPerps is busy or silent (`sandbox:918`). A trade cut short this way is not a ten-minute trade.
+  only if MyFundedPerps is busy or silent (`sandbox`, `flatten`). A trade cut short this way is not a
+  ten-minute trade. It does not read the account again afterwards: nothing in its output says "flat".
 - **That trade's booked result is an estimate.** The closing step does not write the result to the state
   file. After the restart the program finds a trade in its book that the account no longer has, waits 60
   seconds for a closing fill, then books it at the price of that moment and marks it `estimated`
@@ -55,18 +65,45 @@ state files show nothing held, about 5 minutes before a quarter hour. Read the s
 
 ### 2.2 The new program, Sandbox 8 and 9
 
-- **A clean stop** closes what its state file lists, tries again for up to a minute, then takes one last look at
-  both accounts (`drop_arm`, `flatten_all`). The result comes from MyFundedPerps' answer and is saved, so it is
-  not an estimate.
-- **Kept across a restart:** the account, open trades and their position ids, waiting ten-minute readings, and
-  the end of the loss switch's pause. A stop does not reset the switch.
-- **Lost, and this one matters: alerts that fire while it is down are never read.** If a crash begins during an
-  outage, the switch does not know about those alerts. It can still turn on from an alert seen before the outage
-  (its reading counts if it is at most 5 minutes late; after that it is logged as no reading). Otherwise it needs
-  a new alert after the restart, plus ten minutes.
+As changed in TVB-60. Every line here has a test in `tests/test_spike_fade_drop_arm.py`.
+
+- **A clean stop** has two steps (`flatten_all`). First it closes what its state file lists, on both
+  accounts at once, trying again for up to a minute (`stop_arm`). Then it takes a last look at both accounts
+  (`last_look`): it reads the working orders, asks MyFundedPerps to cancel its own and reads them again;
+  reads the positions, closes the ones its own buys opened (up to 20 seconds more) and reads them again.
+  A position that is in the state file is sold at once. For one that is not, it reads the account's fills
+  (15 seconds at most) to see whether its own buy opened it; if MyFundedPerps will not say, the position is
+  named, left alone, and the stop is not a clean one.
+  For each account it prints `flat, confirmed by MFP`, or says in capitals what is not (`STILL OPEN`,
+  `STILL WORKING`, `COULD NOT READ`). If either account is not confirmed flat the process ends with an
+  error, so after `systemctl stop` the unit shows `failed` and not `inactive`. That is the signal to look.
+  The whole stop takes seconds when all is well and about two and a half minutes at most (a minute of
+  closes, then a look that is cut off after a minute and then says `COULD NOT CHECK`); the service allows three.
+- A close made by the stop is booked from MyFundedPerps' own answer and saved: not an estimate.
+- **Kept across a restart:** the $10,000 account, open trades with their position ids and the account each
+  was bought in, waiting ten-minute readings, and the end of the loss switch's pause. A stop does not reset
+  the switch. A trade that was due while the program was down is sold at once at the start. If the account
+  had failed, its trades are saved as due at that moment, so a crash in that second leaves nothing waiting.
+- **A buy whose fate was unknown at the stop** (sent, no answer) is not in the state file. If it filled,
+  the start's first snapshot shows its position; after ten seconds the program reads the account's fills,
+  takes the trade into its book and counts its ten minutes from that fill. A position that none of its buys
+  opened stops that arm: it does not trade around a stranger's position.
+- **Lost, and this one matters: alerts that fire while it is down are never read.** If a crash begins during
+  an outage, the switch does not know about those alerts. It can still turn on from an alert seen before the
+  outage (its reading counts if it is at most 5 minutes late; after that it is logged as no reading).
+  Otherwise it needs a new alert after the restart, plus ten minutes. **Ruled by the owner on 2026-12-23: no
+  wait after a restart.** The start line says how many minutes the program was away, and nothing else changes.
+- **It does not buy while its account stream is down** (the connection dropped, a new stream whose snapshot
+  has not arrived, or MyFundedPerps reporting its own feed behind). Sells keep running the whole time. An
+  alert in that time is logged as not traded, "account stream down", and is still read for the switch.
 - It trades again from the next quarter hour. Its bar history takes a little over three minutes to load.
 - **If MyFundedPerps has ended one of the two accounts, a restart starts neither.**
-- A crash restarts it after 5 minutes, at most 3 starts an hour.
+- A crash restarts it after 5 minutes, at most 3 starts an hour. A crash also runs the two closing steps
+  above on its way out, unless the process was killed outright (power cut, `kill -9`, the 180 seconds running out).
+- **`check` is read-only** (TVB-60): it loads no state, writes no file, sends nothing but reads, and takes
+  nothing from the account stream but the first snapshot. It ends with an error unless both accounts
+  answered, are active and empty, and all 34 coins have a line and a book. It still needs 2 free price
+  connections.
 
 ### 2.3 The two programs on the owner's PC
 
@@ -80,79 +117,138 @@ state files show nothing held, about 5 minutes before a quarter hour. Read the s
 - **They cannot run beside the new program:** the key allows 5 price connections. Today 4 are in use. After the
   rollout 4 are again in use (2 and 2).
 - Starting Sandbox 2 again counts 7 new days unless `--days` is given. The other program keeps its end dates.
+- Either one, restarted after a pull of the TVB-60 code, runs the two edits of section 3. They change
+  nothing for a program that has not had a failed account and whose price feed is up.
 
 ### 2.4 Shared by everything on the one key
 
 | Limit | Use after the rollout | What to watch |
 |---|---|---|
-| 5 price connections | 4 | `check` and `watch` need 2 each: never while both services run. After a network drop, reconnects can be refused for about a minute, for both programs |
-| 60 reads an hour, 30 a minute | none in normal running; about 8 for each start and stop | both services at their restart limits: 56 of 60. trade-terminal and the MFP connector share it |
+| 5 price connections | 4 | every `check` and `watch` needs 2: never while both services run. After a network drop, reconnects can be refused for about a minute, for both programs |
+| 60 counted reads an hour, 30 a minute | none in normal running; 8 for each start-and-stop of either service when it is flat | both services at their restart limits, flat each time: 56 of 60. See below |
 | 30 bar-history requests a minute | 30 while both load after a reboot | exactly at the limit; refused ones are asked again |
 | 8 account sockets | 4 | 8 for a moment after a network drop |
+
+**The read count, recounted in TVB-60.** MyFundedPerps' page on limits says the market list
+(`GET /v1/markets`) is outside the key's read budget and uses only the per-address one, and that orders,
+closes and cancels are not counted. One market's quote is counted. The budget belongs to the user, not to
+one key: trade-terminal and the MFP connector in Claude spend from the same 60.
+
+| Step | Counted reads |
+|---|---|
+| A start of either service | 2 (the account list, once an account) |
+| A stop of the new service, both accounts flat | 6 (account list, working orders, positions, an account) |
+| ...with something still open or working on an account | up to 6 more (orders again, positions again, and the fills if a position is not in the state file; an account) |
+| A stop of the model service, flat | 6; plus 1 for each position it closes (the quote) and 1 for the fills |
+| The new program while running | none, unless the account stream fails it: then at most about 5 position reads an hour an account |
+
+So 56 is the flat case: 3 starts-and-stops of the new service (24) and 4 of the model service (32). **It
+leaves 4.** A crash loop with trades open on both, or the connector used in the same hour, goes over. Over
+the limit MyFundedPerps answers reads with "busy" and a wait that grows from 1 to 5 to 15 minutes; orders
+and closes still go through. A stop in that state closes its trades from the state file (no reads needed)
+and then says `COULD NOT READ`, which is correct: it could not confirm. The Codex review counted 84 for this
+hour by counting the market list; by MyFundedPerps' own page that read is not counted. This was checked
+against the page, not against a live count.
+
+**No `check` of the older programs is read-only.** The model service's `check` and the PC programs' build
+the trading program itself with its real state folder: one run beside the live service can take a position
+into its book, start a sell and overwrite the state file. Only the new program's `check` is safe to run
+(and only with 2 price connections free).
 
 A connection closed with code 4029 (too many) ends that whole program, not one account. Its service starts it
 again after 5 minutes.
 
-## 3. The gap in the program on Sandbox 6 and 7
+## 3. The two gaps in the program on Sandbox 6 and 7: fixed in the code, not yet on the server
 
-**In trader terms:** if one of these $10,000 accounts fails, the next trade on a coin that was open at that
-moment gets no ten-minute sell. It stays open, and holds one of the three slots, until the new account also
-hits its floor or the service is restarted.
+**Ruled by the owner on 2026-12-23: fix both with the rollout** (two small edits to the shared file, then a
+restart of the model service at a flat moment as the first step on the server). The edits are made and
+tested. **The server still runs the old code until that restart**, so until then both gaps are live there.
 
-**Mechanism:** `fail_attempt` stores its own closing task under the coin (`model_arm:531`) and nothing removes
-it when it is done. The next fill finds an entry there and starts no timer (`sandbox:705`).
+**Gap 1, in trader terms:** if one of these $10,000 accounts fails, the next trade on a coin that was open at
+that moment gets no ten-minute sell. It stays open, and holds one of the three slots, until the new account
+also hits its floor or the service is restarted.
+
+**Mechanism:** `fail_attempt` stores its own closing task under the coin (`model_arm:531`) and nothing removed
+it when it was done. The next fill found an entry there and started no timer.
+**Fix:** `sandbox`, `on_entry_fill`: a new trade always gets its own timed close.
 **Proof:** `test_the_first_trade_after_a_failed_account_gets_its_timed_close` in
-`tests/test_spike_fade_model_arm.py`, marked as a known failure. It will complain when the gap is fixed.
+`tests/test_spike_fade_model_arm.py`. It was marked as a known failure; the mark is gone and it passes.
 
-**When it can happen:** only after a failed account, and neither had failed by 2026-12-23 ($9,926.98 and
+**Gap 2, found by the Codex review:** a trade that is due while the price feed has not yet sent that coin's
+first book (the seconds after a restart) was given up after four seconds and left open "to close by hand".
+**Mechanism:** each second without a price counted as one of the close's four tries.
+**Fix:** `sandbox`, `close_now`: a second without a price is waited out and is not a try; it says so after
+5 seconds and then once a minute, and stops waiting when the program stops.
+**Proof:** `test_a_trade_due_with_no_price_yet_waits_for_one_and_is_not_given_up`, same file. It failed
+before the edit.
+
+**When gap 1 can happen:** only after a failed account, and neither had failed by 2026-12-23 ($9,926.98 and
 $9,843.33). Size comes from the room above $9,500, so with three full trades open a failure takes an average
 move of about 17% against them at 2 x the room (Sandbox 6) and 8% at 4 x (Sandbox 7). That means a crash,
 which is also when the next alerts come quickly and a missing sell is worst.
 
-| Option | What it takes | What it risks |
-|---|---|---|
-| A. Fix it, with the rollout | one line: drop the coin's old entry in `closers` when a new trade fills, as `drop_arm:591` does. Remove the known-failure mark. Run both programs' tests. Pull, restart at a flat moment | the restart costs in 2.1. The file is shared, so the new program must be tested with it, and started after it |
-| B. Leave it, restart if an account fails | someone sees `attempt ... FAILED` in the log | the leftover lives in memory only, so a restart does clear it, but nobody may be watching in a crash |
-| C. Leave it | nothing | as described above, through 2027-01-17 |
+**What the two edits change for the other programs on that file** (the two on the PC, and the new one):
+nothing unless an account has failed or a close is due with no price. The new program replaces both
+functions with its own and does not run either edit.
 
-The author's suggestion is A. It is the owner's decision and none has been made.
+Still in that program and not changed: a close is given up after 4 real tries (all 163 closes in the logs of
+all the sandbox programs were accepted at the first); an alert in the first minutes after 00:00 UTC is rated
+with the prior-day level unknown; its stop does not read the account again to confirm it is flat; and it
+keeps a slot by the clock alone when the account stream is silent (the fault the Codex review found in the
+new program, which the new program no longer has).
 
-Also in that program and not proposed for change: a close is given up after 4 tries (`sandbox:718`; all 163 closes
-in the logs of all the sandbox programs were accepted at the first), and an alert in the first minutes after 00:00 UTC is rated with the prior-day
-level unknown.
-
-## 4. Rollout order, if the reviews are clean and the owner says go
+## 4. Rollout order, if the owner says go
 
 Each of the three is the owner's to say again in that session: ending the PC programs, connecting to the
-server, starting the new service.
+server, starting the new service. The reviews are folded (TVB-60); the tests and the crash-day replays were
+rerun on the final code (receipt, section TVB-60).
 
-1. Fold the reviews. Decide section 3. Run all tests, then the crash-day replay (`spike_fade_drop_arm_replay`):
-   its four result files must come out unchanged unless a rule was changed on purpose.
-2. PC: Ctrl-C the Sandbox 2 tab, wait a minute, Ctrl-C the Sandbox 3 to 5 tab. Confirm on MyFundedPerps that
-   the four accounts have no orders and no positions. Write their reports (`spike_fade_sandbox_report`,
-   `spike_fade_arms_report`). Wait 75 seconds for the connections to clear.
-3. Server, read only: service healthy, nothing held, working tree clean, commit `a0d1019`.
-4. Pull as user mfp. `uv sync` is not needed: the locked packages did not change. pytest is not installed there,
+1. PC: Ctrl-C the Sandbox 2 tab, wait a minute, Ctrl-C the Sandbox 3 to 5 tab. Look at the four accounts on
+   the MyFundedPerps website (not through the connector: its reads count): no orders, no positions. Write
+   their reports (`spike_fade_sandbox_report`, `spike_fade_arms_report`). Wait 75 seconds for the
+   connections to clear. Counted reads: 12 if all four are flat.
+2. Server, read only: service healthy, nothing held, working tree clean, commit `a0d1019`.
+3. Pull as user mfp. `uv sync` is not needed: the locked packages did not change. pytest is not installed there,
    so the tests run on the PC.
-5. Only with option A: restart the model service at a flat moment. Confirm the same balances, attempt and end
-   date in its start lines, and one quarter hour with lines on 34 coins.
-6. `check` of the new program: reads only, about three and a half minutes, needs 2 free price connections. It must
-   show both accounts at $100,000 with nothing open.
-7. Install the service file, enable and start it about 5 minutes before a quarter hour.
-8. Watch the first hour: both accounts ready, lines on 34 coins at the bar's open, no refused connections, the
+4. **Restart the model service at a flat moment** (both state files show nothing held, about 5 minutes before
+   a quarter hour; read the state again right before). This is what puts section 3's two fixes on the
+   server. Confirm the same balances, attempt and end date in its start lines. **Then watch one full quarter
+   hour**: lines on 34 coins at the bar's open, no refused connections. Counted reads: 8.
+5. `check` of the new program: reads only, about three and a half minutes, needs 2 free price connections. It
+   ends with `Ready` only if both accounts are active with nothing open and all 34 coins have a line and a
+   book; anything else is listed under `NOT READY TO START`. Counted reads: 2.
+6. Install the service file, enable and start it about 5 minutes before a quarter hour. Counted reads: 2.
+7. Watch the first hour: both accounts ready, lines on 34 coins at the bar's open, no refused connections, the
    model service still active, and the first trade bought, sold after ten minutes and booked.
 
+The whole rollout spends 24 counted reads if nothing is open anywhere: inside the 60 for the hour even if
+done at once, and never more than 12 in a minute.
+
 **To undo it:** `systemctl disable --now spike-fade-drop-arm`. That closes its trades and leaves Sandbox 6 and 7
-alone. Its logs and state stay; a later start carries on with the same 28 days.
+alone. Read its last lines: each account must say `flat, confirmed by MFP`. Its logs and state stay; a later
+start carries on with the same 28 days. To take the two shared-file edits back off the server as well:
+check out `a0d1019` there and restart the model service at a flat moment.
 
-## 5. Questions for the reviewers
+## 5. The questions put to the reviewers, and what came back
 
-1. Is anything in section 2 wrong, or missing? It was read from the code by the program's author.
-2. Section 3: does the one-line fix cover every way a finished task can stay in `closers`? Could it cancel or
-   double a close that is still under way for a failed account?
-3. Section 2.2: is it right that a restart keeps the pause and the waiting readings, and does an alert missed
-   during an outage need a rule (for example, no buying until the switch has seen a full ten minutes)? No such
-   rule exists; adding one is the owner's decision.
-4. Can the new service harm the running one through the shared key in a way section 2.4 does not list?
-5. Does every line of `SPIKE_FADE_REVIEW_PACKET.md` section 2 match what `drop_arm` does, and does it do anything
-   that is not there?
+Asked at the close of TVB-59. Codex answered all five (`docs/reviews/tvb59-codex-audit.md`, part B); the
+Claude review (`docs/reviews/tvb60-claude-review.md`) checked each answer against the code.
+
+1. *Is anything in section 2 wrong, or missing?* Yes, both. Wrong: "one bar at most" for a restart holds
+   only with every feed healthy; the read count's reason (the number itself stands, see 2.4); `check` was
+   not read-only. Missing: a stop that did not confirm the account flat, a failed account not saved as
+   closing, a buy with no sell when the account stream was silent. All are changed in the new program and
+   written into 2.2. For the model service the same stop behaviour remains (section 3, last paragraph).
+2. *Does the one-line fix cover every way a finished task can stay in `closers`?* Yes for the case found;
+   and the review found the second gap, fixed with it. The fix cannot cancel a close under way: it replaces
+   the entry only when a NEW trade fills on that coin, and a new trade cannot fill while the old one is
+   still held.
+3. *Does an alert missed during an outage need a rule?* The owner ruled no (2026-12-23): buying resumes at
+   the next quarter hour and the start line says how long the program was away.
+4. *Can the new service harm the running one through the shared key?* Through the read budget in a crash
+   loop (2.4), through the 5 price connections (unchanged), and by anyone running an older program's `check`
+   beside it (2.4). No other way was found.
+5. *Does every line of the packet's section 2 match what the program does?* It did not: the floor ignored
+   fees and was not checked at a close, the switch could judge an alert before a reading that was already
+   due, and the broken-program stop was one cent late. All three match now, each with its test; the Claude
+   review lists the lines one by one.

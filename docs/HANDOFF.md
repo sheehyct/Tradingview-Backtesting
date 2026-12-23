@@ -5,6 +5,152 @@
 
 ---
 
+## Session TVB-60: the Codex review folded into the drops-only program, the Claude review done, two more readers, the evidence restated; built and tested, NOT started (COMPLETE)
+
+**Date:** 2026-12-23
+**Status:** COMPLETE. Nothing was stopped, started, installed or connected to: no server, no MyFundedPerps
+(MFP) account, no order. The start is the owner's decision. Suite 809 passed, 3 skipped, no known failure;
+ruff clean; secret scan clean; pushed.
+
+**Read with this entry:** `docs/reviews/tvb60-claude-review.md` (what was checked, changed and left) and
+`deploy/SPIKE_FADE_RESTART_NOTES.md` (sections 2.2, 2.4, 3, 4 and 5 rewritten).
+
+### The owner's asks and rulings, in their terms
+
+- "A very very important session": be diligent, assess everything appropriately. Plan mode for the fold;
+  the plan was approved before any code.
+- **Three rulings, 2026-12-23, written into packet section 2 before any code:**
+  1. Sandbox 6 and 7: fix both gaps with the rollout. Restart that service at a flat moment as the first
+     server step and watch it a quarter hour before 8 and 9 go in.
+  2. After a restart or an outage: no wait. Buying resumes at the next quarter hour; the program says how
+     long it was away.
+  3. The $10,000 account's floor counts the fees paid on open trades and is looked at when a trade closes.
+
+### What was accomplished
+
+- **Every Codex finding marked "before a start" was real, and each is changed**, with a test built from
+  Codex's own sequence. The two worst: a filled buy with no ten-minute sell and a fourth trade on three
+  slots; a "read-only" check that could send sells and overwrite the state file.
+- **What the program does differently now, in trader terms:**
+  - A buy MFP answers as filled is a trade at once; its ten minutes do not wait for the account stream.
+  - A buy whose fate is not known keeps its slot until there is proof. No new buy while the account
+    stream is down. Sells keep running.
+  - A sell, a result or a read is applied only to the trade it was sent for.
+  - A stop reads both accounts afterwards and says "flat, confirmed by MFP" or what is still open; if
+    it could not confirm, the service shows `failed`. That is the signal to look.
+  - The switch reads the book held when the ten minutes are up, and reads before the next alert is judged.
+  - `check` only reads.
+- **Sandbox 6 and 7's two gaps are fixed in the shared file** (`f94e331`): a trade after a failed account
+  always gets its timed sell; a trade due with no price yet is waited for, not given up after 4 seconds.
+  **The server still runs the old code** until its service is restarted.
+- **Two more readers after the fold.** One checked the change against MFP's documents: six points, five
+  fixed. One looked for orderings of events that go wrong: seven defects on rare paths, all real, all
+  fixed, plus one more found while checking them (a buy whose answer was lost and whose fill came only as a
+  replayed event had no sell).
+- **The evidence, restated** (receipt, section TVB-60; packet 13.1 to 13.4 corrected with dates):
+
+| Day and hours (UTC) | No switch | With the switch |
+|---|---|---|
+| 2025-10-10 | -$564, account failed 21:17 | -$112, buying stopped 21:03:57 |
+| 2025-02-03 | +$221 | -$20 |
+| 2024-12-09 | +$169 | -$8 |
+| 2026-12-04 | +$36 | -$54 |
+| **2026-08-22, new** | -$185, low $9,564 | the same: the switch never came on in time |
+
+  - The four known days come out to the cent as before the changes.
+  - **"No account failed at 2 x room" held for the orderings tested, not for the rule.** On 2026-08-22,
+    22 coins alerted inside one minute. In 1 of 8 orderings of that minute, 101 of 459 start days fail,
+    all at that moment. On that morning's real trades, 132 to 169 of the 1,540 possible sets of three
+    coins take a fresh account through $9,500. The three the tape shows first do not (low $9,562).
+  - **The switch cannot help in a wave that is over inside ten minutes**: its first reading comes ten
+    minutes after the first alert. Only size and the three-trade cap carry that.
+
+### Critical synthesis of the Codex review (verdict BLOCK)
+
+- **Agree, and acted in code:** A1 to A8, both extra findings in part B, the two low ones, C1, C2, and
+  the report's "traded" (C5).
+- **Agree, recorded only:** C3 (the older prop simulation redraws the past), C4 (one model input uses
+  later rows) and the wording points of C5. Dated corrections in the receipt, labelled as Codex's numbers
+  where not rerun. The drops-only program has no model.
+- **Differ:**
+  - The read budget in the worst hour is 56 of 60, not 84: MFP's page puts the market list outside the
+    limit. The margin of 4 is still thin.
+  - Partial fills are not handled: MFP's documents say a market order is never left partly filled, and
+    103 of 103 were whole.
+  - The list of unknown buys is not saved to disk; after a restart the account's own snapshot and fills
+    say what is there.
+  - Codex's 276 failing sets of three are from the bar replay; on real trades it is 132 to 169.
+  - Codex favoured a ten-minute wait after an outage. The owner ruled no wait.
+- **Left as approved, and said so:** a failed account closes every open trade; an account between $9,500
+  and $9,512.50 with nothing open can neither trade nor fail; no lock against two copies on one folder.
+- **What the three passes say together:** Codex found 8, the document check 6, the second reader 7 and
+  one behind them. Each fresh pass over this program found ways a buy can end with no sell when two
+  things go wrong at once. They are fixed; more pairs exist than were tried.
+
+### Context for next session
+
+- **The rollout is restart notes section 4**, each step on the owner's word in that session: end the two
+  PC programs; read the server; pull; restart the model service first and watch one quarter hour; `check`;
+  install and start; watch. 24 counted reads if all is flat, of 60 an hour shared by everything on the key.
+- **A stop of the new service that ends `failed` means "could not confirm flat", not "crashed".** Its
+  output says which account and what is open.
+- No older program's `check` is read-only. Only `spike_fade_drop_arm check` is safe beside a live service,
+  and it needs 2 free price connections.
+- In the logs so far every reconnect of the account stream came back as a new stream with a snapshot
+  (125 of 125) and no fill was ever a replayed one (0 of 328). The program's handling of a kept stream
+  rests on MFP's documents alone.
+- The second reader's proofs and random-trade script are outside the repo and not kept.
+- The commit before any code of this session is `5c99e8d`.
+
+### Files created/modified
+
+- `analysis/momentum/spike_fade_drop_arm.py` (largely rewritten), `spike_fade_drop_arm_report.py`,
+  `spike_fade_drop_arm_replay.py`; `tests/test_spike_fade_drop_arm.py` (33 tests to 79)
+- `analysis/momentum/spike_fade_sandbox.py` (two edits; shared with the running programs),
+  `tests/test_spike_fade_model_arm.py`
+- `analysis/momentum/spike_fade_amended_switch.py` (commands `orders`, `triples`; `tape` corrected),
+  `review/rb_first_touch.py`; `results/tvb60_slot_order.json`, `tvb60_triples.json`,
+  `tvb59_program_on_2026-08-22.json`, and the four older windows and `tvb58_tape.json` rerun
+- `SPIKE_FADE_REVIEW_PACKET.md` (rulings, build list, dated corrections), `SPIKE_FADE_RECEIPT.md`
+  (section TVB-60), `docs/ARM_LEDGER.md`, `deploy/SPIKE_FADE_RESTART_NOTES.md`,
+  `deploy/spike-fade-drop-arm.service` (comment only)
+- `docs/reviews/tvb59-codex-audit.md` (the audit, as returned), `docs/reviews/tvb60-claude-review.md` (new)
+
+### Open
+
+- [ ] **The owner's decision on the start.** Both reviews are done. A second Codex pass over the changed
+      program is ready to request if wanted (`docs/reviews/REVIEW_REQUEST.md`); it is not a gate anyone set.
+- [ ] The rollout, restart notes section 4. The owner says each again in that session: ending the two PC
+      programs, connecting to the server, the restart of Sandbox 6 and 7, the start of 8 and 9.
+- [ ] After the start: redo the strategy page (the drops-only strategy, TVB-55 to TVB-60, packet section
+      13's drawdowns, the 2026-08-22 morning).
+- [ ] 2026-12-25 22:45 ET: the wick-fill week and its market twin end, if not ended before. Close-out:
+      both reports with `--write`, receipt, ledger.
+- [ ] Not built: Codex's fuller split of the report (admitted, sent, filled, settled, by trade across
+      restarts); a lock against two copies on one folder; the ten seconds after MFP's "reconnect" notice
+      (needs a third edit to the shared file).
+- [ ] **This file is past 1,500 lines.** Ask the owner before archiving older entries.
+
+### External Review (for Codex / cloud review agents)
+
+> For Codex / other external review agents: review THIS session's work (range
+> below) and write a verbatim assessment to docs/reviews/tvb60-codex-audit.md.
+> See docs/EXTERNAL_REVIEW_PROTOCOL.md.
+
+- Review status: N/A (not requested; the owner's order was one Codex review and one Claude review, both
+  done. The work order is written in case a second pass is wanted)
+- Commits to review: `060f308..HEAD` on `main` at the close of TVB-60 (5c99e8d, f94e331, 6e3938f, 8e88ffe,
+  fcb8b45, da562e4 and the record commits after them)
+- Scope / what changed: the drops-only program after the fold; two edits to the shared runner; the
+  read-only check; the restart notes; the evidence corrections
+- Focus areas: any path that leaves a filled buy with no sell or sells the wrong position; the stop's
+  last look; the stream-health rule (no buy while down); the two shared-file edits against the three
+  programs that run them
+- Reviewed by: Claude (this session), a read-only agent on MFP's documents, a second reader for races
+- Findings: `docs/reviews/tvb60-claude-review.md`
+
+---
+
 ## Session TVB-59: the drops-only program for Sandbox 8 and 9 built and checked, not started; what a restart does, written down; and the record of TVB-53 to TVB-58 (COMPLETE)
 
 **Date:** 2026-12-22 to 2026-12-23
@@ -93,14 +239,14 @@ model's review session, which ran beside this one; its text is unchanged except 
 
 ### Open
 
-- [ ] The Codex review of everything: `docs/reviews/REVIEW_REQUEST.md`, answer in `docs/reviews/tvb59-codex-audit.md`.
-- [ ] A Claude review before any deployment, restart notes included; then fold both.
-- [ ] The owner's decision on the Sandbox 6 and 7 gap: fix with the rollout (suggested), or leave it.
+- [x] The Codex review of everything: `docs/reviews/REVIEW_REQUEST.md`, answer in `docs/reviews/tvb59-codex-audit.md`.
+- [x] A Claude review before any deployment, restart notes included; then fold both. (TVB-60)
+- [x] The owner's decision on the Sandbox 6 and 7 gap: fix with the rollout. (Ruled 2026-12-23, TVB-60)
 - [ ] Start Sandbox 8 and 9 (restart notes, section 4). The owner says each again in that session: ending the two PC
       programs, connecting to the server, the start.
 - [ ] After the start: redo the strategy page with the new strategy, TVB-55 to TVB-59 and the corrected drawdowns.
 - [ ] If the PC programs are ended early or run to 2026-12-25 22:45 ET: their reports, receipt and ledger.
-- [ ] Should buying wait after an outage until the switch has seen ten minutes? A question, not a proposal.
+- [x] Should buying wait after an outage until the switch has seen ten minutes? Ruled 2026-12-23: no wait.
 - [ ] This file is close to 1,500 lines: the next session asks the owner before archiving older entries.
 
 ### External Review (for Codex / cloud review agents)
@@ -109,7 +255,8 @@ model's review session, which ran beside this one; its text is unchanged except 
 > below) and write a verbatim assessment to docs/reviews/tvb59-codex-audit.md.
 > See docs/EXTERNAL_REVIEW_PROTOCOL.md.
 
-- Review status: RETURNED (2026-12-23; verdict BLOCK; `docs/reviews/tvb59-codex-audit.md`; not folded yet)
+- Review status: ADDRESSED (2026-12-23, TVB-60; verdict was BLOCK; `docs/reviews/tvb59-codex-audit.md`;
+  what was done with each finding: `docs/reviews/tvb60-claude-review.md` section 3)
 - Commits to review: `e0aa79b..1f670ed` on `main` (e0aa79b is the TVB-51 close-out; the range holds TVB-52 to
   TVB-59, both sessions). This session's own commits: 5498cbc, b434347, 09af3ff, 2f5fd79, a1b1ea9, e970f23,
   4a9f1ed, ae5a609, bd7446e, 8083d38, 1f670ed.
@@ -117,8 +264,9 @@ model's review session, which ran beside this one; its text is unchanged except 
   TVB-58, the second model's review included.
 - Focus areas: the program against packet section 2, line by line; the timed close and the loss switch through a
   stop, a crash and a feed outage; the five questions in the restart notes; the shared limits of the one key.
-- Reviewed by: Codex (GPT-6, Codex Remote) 2026-12-23; the Claude review is pending
-- Findings:
+- Reviewed by: Codex (GPT-6, Codex Remote) 2026-12-23; the Claude review followed in TVB-60
+- Findings: 8 before a start (2 critical, 6 high), 2 more in the restart answers, 5 on the evidence. All
+  confirmed; the critical synthesis is in the TVB-60 entry above.
 
 ---
 

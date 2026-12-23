@@ -10,13 +10,28 @@
 
 ## Status
 
-- Status: RETURNED (2026-12-23; verdict BLOCK; `docs/reviews/tvb59-codex-audit.md`; not folded yet)
+- Status: ADDRESSED (2026-12-23, in TVB-60; the verdict was BLOCK; `docs/reviews/tvb59-codex-audit.md`)
   <!-- REQUESTED | RETURNED (audit file written) | ADDRESSED | N/A -->
 - Session: TVB-59, the drops-only program for two sandbox accounts, and everything behind it since TVB-52.
   Requested by the owner 2026-12-23: one review of everything, before anything is started.
 - Audit output: `docs/reviews/tvb59-codex-audit.md` (copy `docs/reviews/_TEMPLATE.md`).
-- After it, a Claude review, then the owner decides on the start. Nothing is running yet on API Sandbox 8 and 9.
+- What was done with each finding: `docs/reviews/tvb60-claude-review.md`, section 3. The Claude review the
+  owner asked for is that same file. Nothing is running yet on API Sandbox 8 and 9: the start is the owner's.
 - Set aside, not part of this request: TVB-45 (`a914880..04d8612`) and TVB-44.
+
+### If a second pass is wanted (not requested; the owner decides)
+
+The program was largely rewritten after this review, so the text below describes the old one. A second
+pass would review `060f308..HEAD` on `main` and write to `docs/reviews/tvb60-codex-audit.md`. Read first:
+the TVB-60 entry at the top of `docs/HANDOFF.md`, then `docs/reviews/tvb60-claude-review.md` (sections 3,
+8 and 9), then `analysis/momentum/spike_fade_drop_arm.py` from its docstring. Most useful: any path that
+leaves a filled buy with no sell, or sends a sell to the wrong position, when two things go wrong at once;
+the stop's last look; and the two edits to `spike_fade_sandbox.py` against the three programs that run it.
+Expected from `uv run pytest tests -q`: 809 passed, 3 skipped, no known failure.
+
+---
+
+The request as it was sent for TVB-59 follows, unchanged.
 
 ## Commits to review
 
@@ -30,7 +45,7 @@ whole at the head commit, because they run on the server today and the new progr
 
 Raw bars, trade data, the model file and the sandbox logs are ignored by git, so the replays cannot be rerun from a
 fresh clone without fetching the data first (commands at the end of `SPIKE_FADE_RECEIPT.md`). The tests need none of it:
-`uv run pytest tests -q`. Expected: 1 known failure, listed below.
+`uv run pytest tests -q`. Expected: 1 known failure, listed below. (At the TVB-59 pin. After TVB-60: none.)
 
 ## Read first, in this order
 

@@ -153,7 +153,39 @@ has been stopped or started.
 - A failed arm and a service stop keep looking until MFP shows nothing open, and say so if they could not check.
 - A failed $10,000 account is saved as "close now", so a crash in that moment does not leave its trades waiting.
 - A bad reading is taken before the next buy is judged, not up to a quarter second after.
+- Each reading is the book held when its ten minutes are up, and after an outage the first book that comes
+  back, as rule 4 of the switch says. Before, a book up to a quarter second later could stand in.
+- A buy still on its way when the $10,000 account fails is saved as that account's, so it is closed on
+  arrival and not counted in the new account after a restart too.
 - `check` reads only: it cannot send an order or write a file of the run.
+- A stop that could not confirm both accounts flat ends with an error, and its last look is cut off in time
+  for the service's three minutes.
+- The broken-program stop acts at exactly $3,000 down, not one cent past it.
+- The report calls an alert "traded" only when its buy filled.
+
+**Added the same day from a check of the changed program against MFP's documents (not rules either):**
+
+- MFP's stream can run late. A late copy of a buy whose trade is already sold and booked opens nothing.
+- MFP answering "that order id was used before" (409) to a buy is treated as unknown, not as refused.
+- "MFP's own feed is behind" never stands in for a dropped connection or a snapshot that has not come.
+- The stop's last look reads the working orders again after a cancel, and closes positions even when the
+  orders could not be read.
+
+**Added the same day from a second reader of the change (rare paths, not rules; each with its test):**
+
+- Every late event of a position already closed and booked is left aside, not only its "closed".
+- A buy of unknown fate keeps its slot while a position is on its coin, so a failed arm still sells it.
+- A buy's fill that MFP replays after a dropped stream is a trade, with or without the buy's answer.
+- A failed arm takes up a trade the stream shows after its first read, at once.
+- The stop sells the state file's trades first and reads MFP's fills only for a position that file does
+  not know; if MFP will not say whose it is, the position is named, left alone, and the stop is not clean.
+- A sell never waits behind the fills read for another coin, and is not sent twice when its own fill
+  lands the account on the floor.
+
+**Considered and left as approved:** a failed account closes every open trade, a passed account's leftover
+included; an account between $9,500 and $9,512.50 with nothing open cannot trade (the $25 minimum) and cannot
+fail, the same as in the replay; no lock against two copies of the program on one folder (`check` can no
+longer write, which was the way it could happen).
 
 ---
 
@@ -502,6 +534,8 @@ was designed after both years had been read.**
 
 - The review's own code gives +21.1% / 3.1% and +29.1% / 5.9% (it lets one coin hold two slots).
 - In random order the new switch gives the same drawdowns: 3.2% and 5.9%. The coins in the slots no longer matter.
+- **Corrected 2026-12-23 (TVB-60, Codex C1):** they no longer matter for WHEN the switch trips. They still
+  decide what the account loses before it trips: 13.3 below.
 
 ### 13.2 Is 3% still touchy?
 
@@ -524,6 +558,10 @@ was designed after both years had been read.**
   21:12:38. A crash whose first wave comes less than ten minutes before the fall gets past any setting.
 - Over the eleven days the book reading trips on 100 drops, the bar reading on 116, both on 98. Live will switch
   off slightly less often than the replay.
+- **Corrected 2026-12-23 (TVB-60, Codex C2):** read at the trade that crossed the line, not the last trade of
+  that millisecond, it is 101 and 99 (275 of 578 touches had a later trade in the same millisecond). The 13
+  and the 0 in the last column do not change. And the last sentence above does not follow from these counts:
+  a second bad reading while the switch is on only moves its end.
 
 ### 13.3 The prop account, opened on every day (pass / fail in %, middle days to pass)
 
@@ -536,6 +574,26 @@ was designed after both years had been read.**
 - At 2 x room no account opened on any of these days failed with the new switch. **That is one crash avoided, not
   many**: neighbouring days share most of their trades.
 - At 4 x room no switch helps. The size is the risk there.
+
+**Added 2026-12-23 (TVB-60, Codex C1): the row above used two orderings of the alerts that share a minute.
+With eight, one fails.** New switch, July 2025 to December 2026, 2 x room, 459 start days
+(`results/tvb60_slot_order.json`):
+
+| Ordering | Passed | Failed | Still open |
+|---|---|---|---|
+| 0 and 1 (the two used above) | 417, 408 | 0, 0 | 42, 51 |
+| 2, 4, 5, 6, 7 | 406 to 415 | 0 | 44 to 53 |
+| **3** | **308** | **101** | 50 |
+
+- All 101 failures are one moment, 2026-08-22 05:11 UTC: 22 coins alerted in one minute, and that draw put
+  DOGE, WLD and XLM in the three slots. The switch cannot help there: its first reading comes ten minutes
+  after the first alert, and the wave was over in two.
+- With that morning's alerts in the order the trade tape shows, the bar replay fails it in none of the
+  eight. On the tape's own prices the three touched first (NEAR, SUI, 1000SHIB) took a fresh account to a
+  low of $9,562. Of all 1,540 sets of three among the 22 coins, 132 to 169 touch $9,500
+  (`results/tvb60_triples.json`; receipt, section TVB-60).
+- **So "none failed" is a statement about seven draws of eight on one morning, not about the rule.** No
+  failure odds are claimed in either direction. July 2024 to May 2025 has no failure in any ordering.
 
 ### 13.4 What a 28-day run should look like (replaces the switch column of section 6)
 
@@ -550,6 +608,8 @@ was designed after both years had been read.**
 | Trades, middle (5% to 95%) | 153 (104 to 233) | 142 (88 to 227) |
 | First account passed / failed / still open | 4 / 4 / 91% | 0 / 1 / 99% |
 
+- **Added 2026-12-23 (TVB-60):** every "failed" in the new switch's column is the one morning of 13.3
+  (2026-08-22) under one of the four orderings this table used.
 - **Expect Sandbox 9 to look worse.** It finished behind in 73% of months and ahead in 19%; middle difference -$44.
   That is what the insurance costs. It is not a reason to drop it, and beating Sandbox 8 is not a proof of it.
 

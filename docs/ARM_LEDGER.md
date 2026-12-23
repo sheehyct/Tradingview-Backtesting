@@ -1137,7 +1137,7 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
 - **Correction:** the 10% stop of TVB-55 was filled too kindly; see the receipt.
 - **Proposed, not agreed:** two sandbox arms, drops only, with and without the loss switch.
 
-### TVB-57 the two proposed arms, before they start (2026-12-22) -- BUILT 2026-12-23 (TVB-59), NOT STARTED
+### TVB-57 the two proposed arms, before they start (2026-12-22) -- BUILT 2026-12-23 (TVB-59), REVIEWED AND CHANGED (TVB-60), NOT STARTED
 
 - **In trader terms:** buy every drop alert on the 34 coins, out ten minutes later, three open at most, sized at
   2 x the room above $9,500. One account with no switch, one that stops buying for a day after a 3% loss.
@@ -1165,6 +1165,24 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
   four crash days. On 2025-10-10 the no-switch account lost $564 and failed at 21:17 UTC; the switch account stopped
   buying at 21:03:57 and lost $112. On the other three days the switch cost money: +$169 against -$8, +$221
   against -$20, +$36 against -$54.
+- **After the Codex review (TVB-60, 2026-12-23): the rules are the same; how the program survives trouble
+  is not.**
+  - In trader terms: a filled buy now always has its ten-minute sell, even when the account feed is silent;
+    a buy whose fate is not known keeps its slot; there is no new buy while the account feed is down; a
+    stop says whether both accounts are confirmed flat.
+  - Three owner rulings: the floor counts fees paid on open trades and is checked at a close; no wait after
+    an outage; the two gaps in the Sandbox 6 and 7 program are fixed with the rollout.
+  - The four crash days above replay to the cent as before the changes.
+- **A fifth day, and a correction to "none failed" (TVB-60):**
+  - 2026-08-22, 05:09 UTC: 22 coins alerted inside one minute. The program bought the first three its feed
+    showed (NEAR, SUI, 1000SHIB, $989 each) and sold them ten minutes later at -$73, -$67 and -$40. Day
+    result -$185 on either account. Lowest equity $9,564: $64 above the floor.
+  - "90% of prop accounts passed and none failed" holds for seven of eight orderings of same-minute
+    alerts. In the eighth, 101 of 459 start days fail, all at that one moment.
+  - On that morning's real trades, 132 to 169 of the 1,540 possible sets of three coins take a fresh
+    account through $9,500. No failure rate follows from one morning.
+- **Cross-arm:** the switch protects against a crash that lasts longer than ten minutes. A wave that is
+  over inside ten minutes is carried by the size and the three-trade cap alone, on both accounts alike.
 
 ## Maintenance rule
 
