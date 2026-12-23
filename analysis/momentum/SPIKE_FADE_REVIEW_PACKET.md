@@ -127,6 +127,34 @@ has been stopped or started.
   next trade on a coin that was open at the failure gets no timed close. Neither account has failed yet. The new
   program does not have it; the running one was not touched.
 
+**Ruled by the owner on 2026-12-23 after the Codex review (TVB-60), written here before any code:**
+
+1. **The floor counts fees, and is checked when a trade closes.** Equity for the $9,500 test is the closed
+   balance, plus open trades at the price they could be sold at, less the entry fees already paid on them. The
+   test also runs at every close. An account at or under $9,500 is always marked failed and a new $10,000
+   starts. Why: as first built it could end flat a little under $9,500, unmarked, and never trade again. The
+   history replay already counts costs in this test.
+2. **No wait after a restart or an outage.** Buying resumes at the next quarter hour, as at the very first
+   start. The program logs how long it was down. A ten-minute wait was considered and not taken: it would
+   only cover alerts from the first moment.
+3. **The two gaps in the program on Sandbox 6 and 7 are fixed with the rollout:** the missing timed close after a
+   failed account, and a trade overdue at a restart being given up when no price arrives within 4 seconds.
+   Two edits to the shared file, then a restart at a flat moment as the first step on the server.
+
+**Changed in the build after the Codex review (2026-12-23, TVB-60), not rules of the strategy:**
+
+- A buy MFP answers as filled is a trade from that answer on: its ten-minute sell no longer waits for the
+  account stream to repeat it.
+- **Replaces the 90-second line above:** a buy keeps its slot until it is known what became of it. That is the
+  stream showing a fill or an end, a fresh account snapshot without it, or 90 seconds of a stream that was up
+  the whole time. Time alone frees nothing.
+- No new buy while the account stream is down. Open trades are still sold on time.
+- A sell or a result is only ever applied to the trade it was sent for.
+- A failed arm and a service stop keep looking until MFP shows nothing open, and say so if they could not check.
+- A failed $10,000 account is saved as "close now", so a crash in that moment does not leave its trades waiting.
+- A bad reading is taken before the next buy is judged, not up to a quarter second after.
+- `check` reads only: it cannot send an order or write a file of the run.
+
 ---
 
 ## 3. How history was replayed

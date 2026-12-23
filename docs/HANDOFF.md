@@ -109,7 +109,7 @@ model's review session, which ran beside this one; its text is unchanged except 
 > below) and write a verbatim assessment to docs/reviews/tvb59-codex-audit.md.
 > See docs/EXTERNAL_REVIEW_PROTOCOL.md.
 
-- Review status: REQUESTED
+- Review status: RETURNED (2026-12-23; verdict BLOCK; `docs/reviews/tvb59-codex-audit.md`; not folded yet)
 - Commits to review: `e0aa79b..1f670ed` on `main` (e0aa79b is the TVB-51 close-out; the range holds TVB-52 to
   TVB-59, both sessions). This session's own commits: 5498cbc, b434347, 09af3ff, 2f5fd79, a1b1ea9, e970f23,
   4a9f1ed, ae5a609, bd7446e, 8083d38, 1f670ed.
@@ -117,7 +117,7 @@ model's review session, which ran beside this one; its text is unchanged except 
   TVB-58, the second model's review included.
 - Focus areas: the program against packet section 2, line by line; the timed close and the loss switch through a
   stop, a crash and a feed outage; the five questions in the restart notes; the shared limits of the one key.
-- Reviewed by: pending (Codex, then Claude)
+- Reviewed by: Codex (GPT-6, Codex Remote) 2026-12-23; the Claude review is pending
 - Findings:
 
 ---

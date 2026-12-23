@@ -10,7 +10,7 @@
 
 ## Status
 
-- Status: REQUESTED
+- Status: RETURNED (2026-12-23; verdict BLOCK; `docs/reviews/tvb59-codex-audit.md`; not folded yet)
   <!-- REQUESTED | RETURNED (audit file written) | ADDRESSED | N/A -->
 - Session: TVB-59, the drops-only program for two sandbox accounts, and everything behind it since TVB-52.
   Requested by the owner 2026-12-23: one review of everything, before anything is started.
