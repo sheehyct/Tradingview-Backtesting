@@ -1,51 +1,51 @@
 {
  "live|timing": {
-  "window_end": "2026-12-21 23:59",
+  "window_end": "2026-12-22 23:59",
   "live_touches_logged": 65,
-  "live_touches_in_window": 48,
-  "live_buys_in_window": 38,
-  "replay_alerts": 53,
-  "replay_drops": 43,
-  "matched": 48,
+  "live_touches_in_window": 65,
+  "live_buys_in_window": 45,
+  "replay_alerts": 70,
+  "replay_drops": 50,
+  "matched": 65,
   "live_only": 0,
   "replay_only": 5,
   "replay_only_drops": 5,
   "after_print_s": [
-   0.20650000000000002,
-   5.869100000000012,
+   0.183,
+   3.9670000000000023,
    149.22
   ],
   "after_mid_s": [
-   0.125,
-   2.567200000000001
+   0.099,
+   0.9952
   ],
   "replay_only_result_mean": 0.650440793485096
  },
  "live|buys": {
-  "n": 38,
-  "quarter_hours": 9,
-  "live_before_fees": 0.2952804565636875,
-  "replay_before_costs": 0.2968423555101624,
-  "diff_mean": -0.0015618989464747848,
-  "diff_median": -0.035606965698609105,
-  "corr": 0.8637358103889293,
-  "fill_vs_line_mean": 0.04696049817690293,
-  "fill_vs_line_median": 0.0017312761609544758,
-  "delay_median_s": 0.743,
-  "replay_after_costs": 0.2518423555101622
+  "n": 45,
+  "quarter_hours": 10,
+  "live_before_fees": 0.21287612660223793,
+  "replay_before_costs": 0.1959077260748478,
+  "diff_mean": 0.01696840052739019,
+  "diff_median": -0.02783602089302395,
+  "corr": 0.8368820326076788,
+  "fill_vs_line_mean": 0.06836218517909609,
+  "fill_vs_line_median": 0.0028944583754908493,
+  "delay_median_s": 0.721,
+  "replay_after_costs": 0.15090772607484776
  },
  "live|shorts": {
-  "n": 10,
-  "quarter_hours": 1,
-  "live_before_fees": -0.029352095062366024,
-  "replay_before_costs": -0.22874361397521192,
-  "diff_mean": 0.1993915189128459,
-  "diff_median": 0.20899180322717648,
-  "corr": 0.9593799794026419,
-  "fill_vs_line_mean": 0.23624720759440554,
-  "fill_vs_line_median": 0.25599857447219376,
-  "delay_median_s": 3.4755000000000003,
-  "replay_after_costs": -0.2737436139752119
+  "n": 20,
+  "quarter_hours": 3,
+  "live_before_fees": -0.07782785403557868,
+  "replay_before_costs": -0.2525235435620665,
+  "diff_mean": 0.17469568952648784,
+  "diff_median": 0.1803167050155985,
+  "corr": 0.9352134931567342,
+  "fill_vs_line_mean": 0.1454977635316923,
+  "fill_vs_line_median": 0.10145987890188835,
+  "delay_median_s": 2.3845,
+  "replay_after_costs": -0.2975235435620665
  },
  "live|fee_pct_round_trip": 0.06003246637816553,
  "live|closes": {

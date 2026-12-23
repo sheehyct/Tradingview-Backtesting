@@ -20,10 +20,9 @@ knowing, changes nothing. 3 better ideas. What was not checked. How to rerun.
 
 - **Claims 1, 2, 3, 5, 6 and 7 are confirmed.** My alerts are the project's alerts: same coin, bar, minute and
   result on all 21,177 rows the two builds share.
-- **Claim 8, never done before: confirmed for December 19 to 21.** All 48 touches Sandbox 5 logged in that
-  window are in the replay, and the line the live program computed equals mine on 2,260 coin-bars. December 22
-  (17 touches): that archive day was not published yet. On TradingView's Binance bars all 17 are through the
-  logged line in the minute live touched. The trade-by-trade check of that day is still to do.
+- **Claim 8, never done before: confirmed.** All 65 touches Sandbox 5 logged from December 19 to 22 are in
+  the replay, and the line the live program computed equals mine on 3,220 coin-bars. (December 22 was added
+  on the 23rd, when its archive day was published.)
 - **Claim 9, never done before: the three-slot benefit survives the true first-touch order when there is no
   switch.** +39.7% / 4.3% and +34.5% / 12.2%, against +41.6% / 3.7% and +31.0% / 14.3% in random order.
 - **The same test does not confirm the loss switch.** In the true order on 2025-10-10 the three slots held ETH,
@@ -47,7 +46,7 @@ knowing, changes nothing. 3 better ideas. What was not checked. How to rerun.
 | 5 | Nothing uses later information | **Confirmed**, on the project's own code | - | 18 of 18 and 8 of 8 test cases unchanged |
 | 6 | A fill at the end of the minute halves or removes the profit | **Confirmed, with a reason** | +41.7 to +22.1, +13.4 to -4.2, +16.6 to -0.5 | +41.6 to +22.1, +12.8 to -4.7, +16.8 to -0.4 |
 | 7 | Shorts lose in the two blind years | **Confirmed** | -0.078% (-0.179 to +0.013), -0.105% (-0.211 to -0.010) | -0.078% (-0.181 to +0.016), -0.105% (-0.214 to -0.009) |
-| 8 | The replay matches live | **Confirmed for Dec 19 to 21. Dec 22: on bars only** | at least 90% of touches found | 48 of 48 found. Dec 22: 17 of 17 on TradingView's bars; the trade-by-trade check waits for the archive |
+| 8 | The replay matches live | **Confirmed** | at least 90% of touches found | 65 of 65 found, 62 in the same minute |
 | 9 | The three-slot benefit survives a realistic order | **Confirmed with no switch. Not confirmed for the loss switch** | Three-slot average trade +0.129% | +0.134% in the true order, +0.133% in random order |
 
 ### Claims 1 to 4 and 7: the rebuild
@@ -98,25 +97,25 @@ minute costs money. They mostly skip drops in the middle of a slide, where waiti
   return that go missing.
 - **By depth.** Alert minutes that went less than 0.05% through the line: +0.196% at the line, -0.020% late
   (first year). Minutes that went 1% or more through it: +0.527% at the line, +1.419% late.
-- **Live.** The 38 matched live buys were filled 0.047% better than the line on average (middle +0.002%),
-  0.74 s after the touch. Live fills are at the line, not at the end of the minute.
+- **Live.** The 45 matched live buys were filled 0.068% better than the line on average (middle +0.003%),
+  0.72 s after the touch. Live fills are at the line, not at the end of the minute.
 
 ### Claim 8: the replay against Sandbox 5
 
 All 65 touches in the Sandbox 5 log (45 buys, 20 shorts) fall between December 19 17:25 UTC and December 22
 20:28 UTC. The program was started on December 19 at 15:28.
 
-- **The line.** My formula on Binance archive bars against the line the program logged, ten coins: 2,260
+- **The line.** My formula on Binance archive bars against the line the program logged, ten coins: 3,220
   coin-bars, largest difference 0.00000000000002%. Two other ways of reading "normal range" do not match, so
   this pins the definition: each bar's true range is divided by the close before it.
-- **Live touches found by the replay:** 48 of 48 in the window (38 buys, 10 shorts). None missed.
-- **Same minute:** 45 of 48. The other three:
+- **Live touches found by the replay:** 65 of 65 (45 buys, 20 shorts). None missed.
+- **Same minute:** 62 of 65. The other three:
   - SHIB and DOGE, December 20 21:37: the replay's alert minute is 21:37, live touched 0.2 s into 21:38.
   - AVAX, December 21 08:45 bar: a 4-second wick of 46 trades at 08:56:59 that the middle of the book did not
     follow. The middle crossed 149 s later and live touched 0.13 s after that.
-- **How fast live sees a touch.** After the first trade through the line: middle 0.21 s, slowest tenth 5.9 s.
-  After the middle of the book (rebuilt from trades) crossed: middle 0.12 s, slowest tenth 2.6 s.
-- **The other direction: replay drops live never saw.** 5 of 43, about one in eight:
+- **How fast live sees a touch.** After the first trade through the line: middle 0.18 s, slowest tenth 4.0 s.
+  After the middle of the book (rebuilt from trades) crossed: middle 0.10 s, slowest tenth 1.0 s.
+- **The other direction: replay drops live never saw.** 5 of 50, one in ten, all on December 20:
 
 | Bar (UTC) | Coin | Trades through the line | Lasted | Depth | Replay credits |
 |---|---|---|---|---|---|
@@ -128,24 +127,15 @@ All 65 touches in the Sandbox 5 log (45 buys, 20 shorts) fall between December 1
 
   - None is a feed outage or a coin already held. All are one- or two-second wicks the middle of the book
     never reached.
-  - The replay credits these five with +0.65% each after costs, against +0.25% for the 38 it shares with live.
-- **Same trade, live against replay.** 38 buys in 9 quarter-hours: live +0.295% before fees, replay +0.297%
-  before costs. Correlation 0.86. 10 shorts in one quarter-hour: live -0.029%, replay -0.229%, filled 0.24%
-  better than the line 3.5 s after the touch.
+  - The replay credits these five with +0.65% each after costs, against +0.15% for the 45 it shares with live.
+- **Same trade, live against replay.** 45 buys in 10 quarter-hours: live +0.213% before fees, replay +0.196%
+  before costs. Correlation 0.84. 20 shorts in 3 quarter-hours: live -0.078%, replay -0.253%, filled 0.15%
+  better than the line 2.4 s after the touch.
 - **Exits.** All 66 closes were accepted at the first try.
-- **December 22, on bars only.** The archive day was not published when this was written, so the 1-minute
-  bars around each touch were read from TradingView's Binance bars instead (`rb_tv_dec22.py`).
-  - 17 of 17 touches (7 buys, 10 shorts): the logged line is traded through in the minute live touched, and
-    not in the minute before.
-  - For the 9 shorts in the 20:15 bar only the minutes from 20:22 on were read, not the whole bar.
-  - TradingView's bars against the archive, December 20: 15 ETH bars the same in every value. A whole day of
-    ETH and of PEPE: same open, high, low and close. ETH's volume is 0.03% lower on TradingView. Not chased.
-  - Not done on bars: touch timing to the second, the drops the replay finds that live did not see, and
-    results. To finish those once the archive has the day:
-
-      uv run python -m analysis.momentum.review.rb_fetch live 2026-12-22 2026-12-22
-      uv run python -m analysis.momentum.review.rb_live_match
-      uv run python -m analysis.momentum.review.rb_extra live
+- **December 22 was first checked on TradingView's Binance bars** (`rb_tv_dec22.py`), before the archive had
+  the day: 17 of 17 touches through the logged line in the minute live touched. The archive run above agrees.
+  TradingView's bars against the archive, December 20: 15 ETH bars the same in every value; a whole day of ETH
+  and of PEPE the same open, high, low and close; ETH's volume 0.03% lower on TradingView, not chased.
 
 ### Claim 9: the true order on liquidation days
 
@@ -290,12 +280,12 @@ If a change is wanted, 3.1 and 3.2 below are two ways. Each is a separate versio
 
 **Live against replay**
 
-- **Live does not see about one replay drop in eight** (5 of 43). The price feed gives at most one book
+- **Live does not see about one replay drop in ten** (5 of 50). The price feed gives at most one book
   snapshot per 150 ms, and a one-second wick of trades need not move the middle of the book.
 - **On bar data the shallowest alerts are average, not bad.** Less than 0.05% through the line: 17% to 19% of
   drops, +0.196%, +0.115% and +0.179% at the line. So missing them should cost trades more than quality. The
-  five live ones were credited +0.65%, which leans the other way. Nine quarter-hours is too few to say.
-- **Where live and replay share a trade they agree:** +0.295% against +0.297% on 38 buys.
+  five live ones were credited +0.65%, which leans the other way. Ten quarter-hours is too few to say.
+- **Where live and replay share a trade they agree:** +0.213% against +0.196% on 45 buys.
 
 **Costs and the crash**
 
@@ -437,8 +427,6 @@ from +0.060% to +0.017%. The new plan ignores levels. Is that a gap?
 
 ## What was not checked
 
-- **December 22** of claim 8 beyond the bars: touch timing to the second, replay-only drops and results
-  (archive not published). Commands above.
 - **Survivors (packet 9.5).** No list of coins the venue or Binance dropped is in the repository.
 - **Packet section 6** (28-day ranges at the live size) and **4.4** (pass and fail rates). Not in the claims
   list. 1(a) bears on the loss-switch columns of both.
@@ -452,7 +440,7 @@ from +0.060% to +0.017%. The new plan ignores levels. Is that a gap?
 
 Data fetched from the public Binance archive, each file checked against its published checksum:
 
-    uv run python -m analysis.momentum.review.rb_fetch live 2026-12-18 2026-12-21   # ten coins, bars and trades
+    uv run python -m analysis.momentum.review.rb_fetch live 2026-12-18 2026-12-22   # ten coins, bars and trades
     uv run python -m analysis.momentum.review.rb_fetch crash                        # eleven days, about 1.2 GB
 
 | Command (`uv run python -m analysis.momentum.review.`...) | Gives | Result file in `results/` |
