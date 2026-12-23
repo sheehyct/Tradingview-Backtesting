@@ -15,8 +15,8 @@
 - **No review is requested yet.** On 2026-12-23 the owner said a Codex review before the next
   deployment is possible ("possibly one codex review before deployment"). He has not asked for it.
   Its subject would be the TVB-59 program (`analysis/momentum/spike_fade_drop_arm.py`, its service
-  file and its tests), which was NOT committed when this file was written. The session that commits
-  that program rewrites this file with pinned commits if he asks.
+  file and its tests), committed 2026-12-23 as `bd7446e` and not started. If the owner asks, set the
+  status to REQUESTED; the rest of this file is ready.
 - Earlier requests that were never picked up stay set aside: TVB-45 (`a914880..04d8612`) and
   TVB-44. No audit file exists for either, nor for TVB-46, TVB-47 or TVB-49 to TVB-56.
 - Latest session: the TVB-57 review (2026-12-22 to 2026-12-23). It is itself a review: a second
@@ -30,6 +30,7 @@
 | Repo | Local path | Range / commits |
 |------|------------|-----------------|
 | tradingview-backtesting (this repo, `main`) | `C:/Strat_Trading_Bot/tradingview-backtesting` | `4a9f1ed..52d03cb` (4a9f1ed is the commit the session started from; the range also holds ae5a609, TVB-58, another session). |
+| tradingview-backtesting (this repo, `main`) | `C:/Strat_Trading_Bot/tradingview-backtesting` | `27a6d67..bd7446e`: the TVB-59 program, one commit. This is the range for the Codex review, if asked for. |
 
 Raw bars, trade data, the model file and the sandbox logs are gitignored and re-fetchable or
 re-recordable; the rerun commands are at the end of the answer.
@@ -49,5 +50,9 @@ closed trades, fees at the owner's rate); that it refuses any key that is not a 
 restart or a feed outage does to open trades, waiting readings and the pause; MFP's shared limits
 beside the running model arms (requests a minute, price connections); that no key, account id or
 server address is in the repo.
+
+Already checked, so not needed again unless something looks wrong: the requests, fields and limits
+against MyFundedPerps' documents (two passes, 2026-12-23), and the program run on the real trades of
+four crash days (`SPIKE_FADE_RECEIPT.md`, "The program for Sandbox 8 and 9").
 
 Write any audit to `docs/reviews/tvb59-codex-audit.md` (copy `docs/reviews/_TEMPLATE.md`).
