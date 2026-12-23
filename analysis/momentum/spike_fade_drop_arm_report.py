@@ -3,7 +3,11 @@
 Reads the logs of spike_fade_drop_arm.py (data/spike_fade/sandbox_drops/<arm>/log-*.jsonl). The readings,
 fixed 2026-12-23 before either arm had sent an order:
 
-- Accounts, attempts and closed trades exactly as in the model arms' report.
+- Accounts, attempts and closed trades exactly as in the model arms' report, but for one word: an alert is
+  "traded" only when its buy FILLED (MFP's answer said so, or the account stream showed the fill). A buy
+  that was sent and never shown as filled is listed under "not traded" as "sent, no fill seen"; each
+  account's "trades sent" still counts it. (Changed 2026-12-23, TVB-60, before either arm had sent an
+  order: the model arms' report calls a sent order traded.)
 - Readings: every alert's ten-minute result as the switch reads it (middle to middle, less 0.045%), from the
   first arm's log, bought or not. An alert with no reading is counted as such. Alerts of one bar move
   together: count bars, not alerts, when judging an average.
@@ -22,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import statistics
+from collections import Counter
 from pathlib import Path
 
 from analysis.momentum.spike_fade_drop_arm import OUT, SPECS
@@ -54,13 +59,29 @@ def average(rows: list[dict]) -> dict:
     }
 
 
+NO_FILL = "sent, no fill seen"
+
+
+def filled_only(arm: dict, rows: list[dict]) -> dict:
+    """An alert whose buy was sent and never shown as filled is moved to "not traded"."""
+    sent = {(r.get("k"), r.get("s")): r for r in rows if r["kind"] == "market_sent"}
+    shown = {r.get("client_order_id") for r in rows if r["kind"] == "fill"}
+    for t in arm["touches"]:
+        if t["why"] is None:
+            order = sent.get((t["k"], t["s"]), {})
+            if order.get("order_status") != "filled" and order.get("cid") not in shown:
+                t["why"] = NO_FILL
+    arm["skips"] = dict(Counter(t["why"] for t in arm["touches"] if t["why"] is not None))
+    return arm
+
+
 def build(out: Path = OUT) -> dict:
     rep: dict = {"arms": {}, "readings": None, "switch": None, "closes": {}}
     for spec in SPECS:
         rows = load(out / spec.name)
         if not rows:
             continue
-        rep["arms"][spec.name] = build_arm(rows)
+        rep["arms"][spec.name] = filled_only(build_arm(rows), rows)
         read = [r for r in rows if r["kind"] == "reading"]
         tries = [r["attempt"] + 1 for r in rows if r["kind"] == "close"]
         rep["closes"][spec.name] = {"again": tries.count(2), "most": max(tries, default=0)}

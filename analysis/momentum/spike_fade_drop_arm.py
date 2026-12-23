@@ -16,7 +16,9 @@ history behind each line are in SPIKE_FADE_REVIEW_PACKET.md, sections 2 and 13)
   pass 2 x the closed balance.
 - The $10,000 account is kept in the program, at 0.01% a fill (the owner's Reduced Fees; the sandbox's own
   0.03% is logged). It fails when equity with open trades touches $9,500, which never moves: every open
-  trade is then closed at once. It passes when closed trades reach $11,000. Then a new $10,000 starts.
+  trade is then closed at once. Equity is the closed balance, plus open trades at the price they could be
+  sold at, less the entry fees paid on them; it is looked at on every book and at every close (ruled
+  2026-12-23). It passes when closed trades reach $11,000. Then a new $10,000 starts.
 - 28 days from the first start.
 - Two arms, one sandbox account each, the same in everything but the switch:
     drops_plain    API Sandbox 8   no switch
@@ -37,20 +39,45 @@ THE LOSS SWITCH (drops_switch acts on it; both arms log every reading)
 
 ALSO LOGGED, used by no rule: how far each alert is from the prior day's, week's and month's low.
 
-WHERE IT DIFFERS FROM THE MODEL ARMS' CODE, whose files this one does not change (they are running):
+WHERE IT DIFFERS FROM THE MODEL ARMS' CODE, whose files this one leaves alone (they are running; the two
+edits TVB-60 made to spike_fade_sandbox.py are the owner's ruling of 2026-12-23 for that program, listed in
+deploy/SPIKE_FADE_RESTART_NOTES.md section 3, and this program runs neither of them):
 closes have no limit of four tries, on a service stop too (for a minute, then a last look); a trade opened
 after a failed account always gets its timed close; an order still on its way when the account fails is closed on
 arrival and not counted in the next account; the floor is watched also for a coin whose bars are missing; bar
 history is asked for at a slower pace, because MFP's 30 requests a minute are shared by both programs; an
 arm stops opening when its REAL sandbox balance is $3,000 down (a broken-program stop: MFP itself ends that
 account at $4,000 down in a day or $6,000 in all), and stands down when MFP says the account has ended, closing
-its own trades for as long as the program runs; an order MFP has answered or left unanswered keeps its slot
-until the account stream shows what became of it. If MFP has ended one account, a restart starts neither arm.
+its own trades for as long as the program runs. If MFP has ended one account, a restart starts neither arm.
+
+AFTER THE CODEX REVIEW (TVB-60, 2026-12-23; docs/reviews/tvb59-codex-audit.md)
+- A buy MFP answers as filled is a trade from that answer on: its record and its ten minutes do not wait
+  for the account stream. The stream's own copy of the fill is known by its id and counted once.
+- A buy whose fate is not known keeps its slot until there is proof: the stream shows its fill or its end, a
+  snapshot or a read taken ten seconds or more after it shows nothing on the coin, or the stream has been
+  up for ninety seconds since without showing it. Time alone frees nothing.
+- No new buy while the account stream is down, or while MFP says its own feed is behind. Sells go on.
+- A buy that waited behind other requests is held back if the switch, the loss stop or a new $10,000
+  came in the meantime.
+- A sell, a result or a "nothing there" read is applied only to the trade it was meant for.
+- A position on the account with no trade in the book for ten seconds is given one from MFP's fills, and a
+  trade in the book with no position for a minute is settled.
+- A reading that is due is taken before the next alert is judged.
+- A stop and a failed arm keep looking until MFP shows nothing open, and say so when they could not check.
+  A stop that could not confirm both accounts flat ends with an error.
+- `check` reads. It cannot send an order, and it writes no file of the run.
+And from the check of this change against MFP's documents, the same day:
+- The stream can run late. A late copy of a buy whose trade is already sold and booked opens nothing.
+- MFP answering 409 to a buy (that order id was used before) is a buy of unknown fate, not a refusal.
+- "MFP's own feed is behind" ends with its next good heartbeat; it never stands in for a dropped
+  connection or a snapshot that has not come.
+- The stop's last look reads the working orders again after a cancel, and closes positions even when the
+  orders could not be read.
 
 LIMITS OF THE ONE SANDBOX KEY: 5 price connections (this program holds 2, the model arms 2: do not start
 `check` or `watch` while both services run), 60 reads an hour, 30 bar-history requests a minute.
 
-    uv run python -m analysis.momentum.spike_fade_drop_arm check      # reads only
+    uv run python -m analysis.momentum.spike_fade_drop_arm check      # reads only; fails unless ready
     uv run python -m analysis.momentum.spike_fade_drop_arm watch      # live alerts and readings, no orders
     uv run python -m analysis.momentum.spike_fade_drop_arm run        # both arms
     uv run python -m analysis.momentum.spike_fade_drop_arm flatten    # cancel and close, both arms
@@ -85,6 +112,7 @@ from analysis.momentum.spike_fade_model_arm import (
     BASE,
     FLOOR,
     LATE_GAP_S,
+    ORPHAN_WAIT_S,
     TARGET,
     Feeder,
     ModelArm,
@@ -99,13 +127,18 @@ from analysis.momentum.spike_fade_model_arm import (
 )
 from analysis.momentum.spike_fade_sandbox import (
     HOLD_MIN,
+    LEVERAGE,
     REST,
+    TEST_KEY_PREFIX,
     WATCH_MIN,
+    Busy,
+    Fatal,
     Runner,
-    flatten,
     limit_price,
     load_key,
     now_ms,
+    order_id_for,
+    order_size,
 )
 from analysis.momentum.spike_fade_study import BAR, DAY, MIN, NTR_N
 
@@ -128,9 +161,17 @@ STOP_S = 60.0  # how long a service stop, or an arm that failed, keeps trying to
 FILL_SETTLED_MS = 10_000  # a fill younger than this may not be in a position read yet
 CLOSED_WAIT_S = 20.0  # after an accepted close, for the position's closed event
 ENDED = ("rejected", "canceled", "expired")
-UNSEEN_MS = (
-    90_000  # an entry the stream never shows: a dead stream is noticed and read again in 45 s
+LOOK_AGAIN_S = (
+    5.0  # the stop's last look: the wait before a read MFP answered "busy" is tried again
 )
+# ...and how long it keeps trying to close what the minute before it left open, and how long the look may
+# take in all (MFP can make a read wait a minute or more when the hour's reads are spent). The whole stop,
+# a minute of closes and then this look on both accounts at once, has to end inside the service's 180 s.
+LOOK_CLOSE_S = 20.0
+LOOK_S = 60.0
+UNSEEN_MS = 90_000  # a stream up this long that never showed a buy: it was not a trade
+DUE_STEP_S = 1.0  # a timed close looks at its due time this often: the time can move
+KEPT_IDS = 400  # orders already counted from MFP's answer, remembered to know their stream copies
 AGAIN_S = 30.0  # between a failed arm's rounds of closing
 START_GAP_S = 6.0  # between bar-history requests at a start or reconnect
 DAILY_AFTER = 25 * MIN  # yesterday's daily bars: after the model arms have asked for theirs
@@ -181,6 +222,27 @@ def utc(ms: int) -> str:
     return datetime.fromtimestamp(ms / 1000, UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
 
 
+def away_ms(out: Path, now: int) -> int | None:
+    """How long ago this arm last wrote to its log: at a start, how long the program was away."""
+    files = sorted(out.glob("log-*.jsonl"))
+    if not files:
+        return None
+    with files[-1].open("rb") as f:
+        f.seek(max(0, files[-1].stat().st_size - 4_096))
+        lines = f.read().splitlines()
+    try:
+        return now - int(json.loads(lines[-1])["ts"])
+    except (IndexError, KeyError, ValueError):
+        return None
+
+
+BEHIND = "MFP's own feed is behind"
+
+
+class HeldBack(Exception):
+    """A buy stopped as it was about to leave."""
+
+
 # ---------------------------------------------------------------- one arm
 
 
@@ -197,12 +259,15 @@ class DropArm(ModelArm):
             str, str
         ] = {}  # coin -> its position's id, so a stop can close without a read
         self.refused: set[str] = set()  # our closes that MFP accepted and then ended unfilled
-        self.unseen: dict[
-            str, int
-        ] = {}  # coin -> when its order went out, until the stream shows it
-        self.adopted: set[str] = (
-            set()
-        )  # entry orders taken from a read of the fills, not the stream
+        self.unseen: dict[str, dict] = {}  # coin -> {t, cid}: a buy whose fate is not known yet
+        self.adopted: dict[str, int] = {}  # order ids and our ids already counted from an answer
+        self.stream_up = False  # the account stream: False from a drop until the state is known
+        self.stream_since = 0  # when it last came up (ms)
+        self.down_at = 0  # when it went down (ms)
+        self.down_why: str | None = "not connected yet"
+        self.strays: dict[str, int] = {}  # coin -> when a position with no trade was first seen
+        self.lost: dict[str, int] = {}  # coin -> when a trade with no position was first seen
+        self.closing_all = False  # a stop or a stand-down is closing every trade itself
         self.no_key = False  # MFP refused the key: nothing more can be closed from here
         self.mended = -math.inf
         self.tasks: set[asyncio.Task] = set()
@@ -220,6 +285,7 @@ class DropArm(ModelArm):
         self.out.mkdir(parents=True, exist_ok=True)
         self.ids |= {s: p["id"] for s, p in self.positions.items() if p.get("id")}
         self.ids = {s: i for s, i in self.ids.items() if s in self.held}
+        owed = set(self.held) | set(self.legs) | set(self.pending) | set(self.unseen)
         state = {
             "held": self.held,
             "ids": self.ids,
@@ -229,6 +295,9 @@ class DropArm(ModelArm):
             "seen": self.seen[-400:],
             "readings": self.readings,
             "pause_until": self.pause_until,
+            # which $10,000 account each trade was sent in: also for a buy still on its way, so that
+            # one found on the account after a failure and a restart is not taken for the new account's
+            "sent_in": {s: a for s, a in self.sent_in.items() if s in owed},
         }
         part = self.out / "state.json.part"
         part.write_text(json.dumps(state, indent=1), encoding="utf-8")
@@ -242,6 +311,7 @@ class DropArm(ModelArm):
             self.ids = state.get("ids") or {}
             self.readings = state.get("readings") or {}
             self.pause_until = int(state.get("pause_until") or 0)
+            self.sent_in = {s: int(a) for s, a in (state.get("sent_in") or {}).items()}
 
     def reload_tape(self) -> None:
         return  # the count of other coins' alerts was the model's input
@@ -255,21 +325,72 @@ class DropArm(ModelArm):
         why = ArmRunner.blocked(self, s)
         if why is not None:
             return why
-        self.unseen = {x: t for x, t in self.unseen.items() if now - t < UNSEEN_MS}
-        busy = set(self.pending) | set(self.held) | set(self.positions) | set(self.unseen)
+        if not self.stream_up and not self.dry:
+            return "account stream down"
+        self.free_slots(now)
+        busy = self.busy()
         if s in busy or s in self.legs:
             return "holds a position"
         if len(busy) >= self.spec.max_open:
             return f"{self.spec.max_open} trades open"
         return None
 
+    def busy(self) -> set[str]:
+        """The coins that take a slot: a trade, a position, a buy on its way or of unknown fate, and a
+        working order of ours."""
+        working = {o["symbol"] for o in self.orders.values()}
+        return set(self.pending) | set(self.held) | set(self.positions) | set(self.unseen) | working
+
+    def free_slots(self, now: int) -> None:
+        """A buy of unknown fate gives its slot back when the account stream has been up for ninety
+        seconds since it left and never showed it. While the stream is down nothing is freed here."""
+        if not self.stream_up:
+            return
+        for s, u in list(self.unseen.items()):
+            if s not in self.pending and now - max(u["t"], self.stream_since) >= UNSEEN_MS:
+                del self.unseen[s]
+                self.log("slot_freed", s=s, cid=u["cid"], why="never on the stream")
+
+    def held_back(self, s: str) -> str | None:
+        """Why a buy let through at its alert must not leave now, after its wait behind other requests."""
+        if self.failure or self.done.is_set():
+            return "the arm has stopped"
+        if self.halted:
+            return "loss limit"
+        if now_ms() < self.pause_until:
+            return "loss switch on"
+        if self.sent_in.get(s) != self.eval.attempt:
+            return "its $10,000 account has ended"
+        if not self.stream_up:
+            return "account stream down"
+        return None
+
+    # ---- the account stream's own health
+
     def log(self, kind: str, **fields) -> None:
-        if kind == "market_sent":  # the shared code's record of an entry's answer
-            status, s = fields["status"], fields["s"]
-            refused = 400 <= status < 500 or fields.get("order_status") in ENDED
-            if not refused and s not in self.held:
-                self.unseen[s] = now_ms()  # it may be a trade: its slot stays taken until we know
+        if kind == "account_down":  # the shared stream loop's record of a drop
+            self.stream_lost("the connection dropped")
+        elif kind == "account_hello":
+            if fields.get("resumed"):  # MFP kept the stream: what was missed follows, in order
+                self.stream_back("resumed")
+            else:  # a new stream: nothing is known until its snapshot
+                self.stream_lost("a new stream, no snapshot yet")
         super().log(kind, **fields)
+
+    def stream_lost(self, why: str) -> None:
+        """Down for the first reason given, or for a worse one: "MFP's own feed is behind" ends with the
+        next good heartbeat, so it must never replace "no snapshot yet" or a dropped connection."""
+        if self.stream_up:
+            self.stream_up, self.down_at, self.down_why = False, now_ms(), why
+        elif why != BEHIND:
+            self.down_why = why
+
+    def stream_back(self, how: str) -> None:
+        if self.stream_up:
+            return
+        now = now_ms()
+        self.stream_up, self.stream_since, self.down_why = True, now, None
+        self.log("account_up", how=how, down_ms=now - self.down_at if self.down_at else None)
 
     def levels_for(self, s: str, t_ms: int) -> dict:
         day = t_ms - t_ms % DAY
@@ -287,13 +408,14 @@ class DropArm(ModelArm):
         ln, top = self.lines.get(s), self.top.get(s)
         if top is None:
             return
-        if s in self.legs and self.eval.mark(unrealized(self.legs, self.top, self.eval.attempt)):
-            self.fail_attempt()
+        if s in self.legs:
+            self.check_floor()
         now = now_ms()
         if ln is None or s not in self.markets or not self.k <= now < self.k + BAR:
             return
         if touched(top[0], top[1], ln) != "buy" or (self.k, s, "buy") in self.fired:
             return
+        self.take_readings()  # a reading that is due counts before this alert is judged
         self.fired.add((self.k, s, "buy"))
         mid, stake = middle(top), None
         why = self.blocked(s)
@@ -330,12 +452,112 @@ class DropArm(ModelArm):
             balance=round(self.eval.closed, 2),
             room=round(self.eval.room(), 2),
             stake=None if stake is None else round(stake, 2),
-            open=len(set(self.pending) | set(self.held) | set(self.positions)),
+            open=len(self.busy()),
             pause_until=self.pause_until or None,
         )
         sent = "would be sent" if self.dry else "sent"
         what = f"market buy ${stake:,.0f} {sent}" if why is None else f"not traded ({why})"
         print(f"[{self.arm.name}] {s} drop alert: {what}", flush=True)
+
+    # ---- the buy
+
+    async def fire(self, k: int, s: str, side: str, line: float, notional: float = 0.0) -> None:
+        """One market buy. MFP's answer "filled" is the trade; a refusal frees the slot; anything else
+        keeps the slot until it is known what became of the order."""
+        cid, seen = order_id_for(k, s, side, self.prefix), {}
+        try:
+            m = self.markets[s]
+            size = order_size(notional, line, m["size_step"], m["min_size"], m["min_notional"])
+            if size is None or s not in self.top:
+                self.log("skip", k=k, symbol=s, side=side, why="size too small or no book")
+                return
+
+            def body() -> dict:  # built as the request leaves, after any wait behind other orders
+                why = self.held_back(s)
+                if why:
+                    raise HeldBack(why)
+                bid, ask = self.top[s]
+                seen.update(b=bid, a=ask, sent=now_ms())
+                return {
+                    "client_order_id": cid,
+                    "account_id": self.account_id,
+                    "type": "market",
+                    "market_id": m["market_id"],
+                    "side": side,
+                    "size": size,
+                    "leverage": LEVERAGE,
+                    "margin_mode": "cross",
+                    "expected_price": limit_price((bid + ask) / 2),  # the mid this side sees
+                }
+
+            queued = now_ms()
+            try:
+                status, answer = await self.send("POST", "/v1/orders", body, idem=cid, tries=1)
+            except HeldBack as e:
+                self.log("held_back", k=k, s=s, cid=cid, why=str(e), queued=queued)
+                print(f"[{self.arm.name}] {s} buy not sent after all ({e})", flush=True)
+                return
+            err = answer.get("error") or {}
+            order = answer.get("data") or answer
+            self.log(
+                "market_sent",
+                k=k,
+                cid=cid,
+                s=s,
+                side=side,
+                size=size,
+                line=line,
+                queued=queued,
+                **seen,
+                acked=now_ms(),
+                status=status,
+                id=order.get("id"),
+                order_status=order.get("status"),
+                fill_price=order.get("fill_price"),
+                fee=order.get("fee"),
+                settled_at=order.get("settled_at"),
+                code=err.get("code"),
+                rule=err.get("rule_id"),
+                details=err.get("details"),
+            )
+            if (400 <= status < 500 and status != 409) or order.get("status") in ENDED:
+                return  # refused: no trade (409 is not: that id was used before, an order may exist)
+            if status == 201 and order.get("status") == "filled" and order.get("fill_price"):
+                self.enter(s, cid, side, size, order)
+                return
+            # no answer, a server error, a repeated answer, or accepted and not filled yet
+            if self.held.get(s, {}).get("cid") != cid:
+                self.unseen[s] = {"t": seen.get("sent", queued), "cid": cid}
+                self.log("market_unconfirmed", k=k, s=s, status=status, order=order.get("status"))
+        except Exception as e:  # a touch must never take the arm down
+            if seen and self.held.get(s, {}).get("cid") != cid:  # it may have left: keep its slot
+                self.unseen.setdefault(s, {"t": seen["sent"], "cid": cid})
+            self.log("fire_error", k=k, s=s, error=repr(e)[:300])
+            print(f"[{self.arm.name}] market order for {s} failed: {e!r}", flush=True)
+        finally:
+            self.pending.discard(s)
+
+    def enter(self, s: str, cid: str, side: str, size: float, order: dict) -> None:
+        """MFP answered that the buy filled. The trade is booked and its ten minutes start here,
+        whatever the account stream says or does not say afterwards."""
+        if self.held.get(s, {}).get("cid") == cid:
+            return  # the stream said so first
+        if s in self.held or s in self.legs:
+            self.log("entry_clash", s=s, cid=cid, held=self.held.get(s, {}).get("cid"))
+            return
+        now, at = now_ms(), order.get("settled_at")
+        at = int(at) if at and abs(int(at) - now) <= MIN else now
+        fill = {"id": order.get("id"), "client_order_id": cid, "side": side, "time": at}
+        fill |= {"size": float(order.get("size") or size), "price": float(order["fill_price"])}
+        self.counted(order.get("id"), cid)
+        self.on_entry_fill(s, fill)
+
+    def counted(self, *ids: str | None) -> None:
+        """These orders are in the book already: their copies on the stream are not counted again."""
+        now = now_ms()
+        self.adopted |= {x: now for x in ids if x}
+        if len(self.adopted) > 2 * KEPT_IDS:
+            self.adopted = dict(list(self.adopted.items())[-KEPT_IDS:])
 
     # ---- the loss switch
 
@@ -382,13 +604,40 @@ class DropArm(ModelArm):
             self.save_state()
 
     async def mind(self) -> None:
-        """The arm's clock: due readings, and a check that every held trade has its timed close."""
+        """The arm's clock: due readings, and every few seconds what should have happened by itself."""
         while not self.done.is_set():
             self.take_readings()
             if self.ready.is_set() and time.monotonic() - self.mended >= MEND_S:
                 self.mended = time.monotonic()
-                self.mend_closers()
+                self.mend()
             await asyncio.sleep(MIND_S)
+
+    def mend(self) -> None:
+        """What should have happened by itself and has not: a held trade with no timed close, a buy of
+        unknown fate, a position with no trade in the book, a trade in the book with no position."""
+        now = now_ms()
+        self.mend_closers()
+        self.free_slots(now)
+        if self.closing_all:
+            return
+        idle = lambda s: s not in self.held and s not in self.pending  # noqa: E731
+        self.strays = {s: self.strays.get(s, now) for s in self.positions if idle(s)}
+        late = {s for s, t in self.strays.items() if now - t >= FILL_SETTLED_MS} - self.unverified
+        if late:  # its fill never came: MFP's own list of fills says whose it is
+            self.unverified |= late
+            self.log("stray_position", coins=sorted(late))
+            self.spawn(self.after_snapshot())
+        gone = [
+            s for s in self.legs if idle(s) and s not in self.positions and s not in self.unseen
+        ]
+        self.lost = {s: self.lost.get(s, now) for s in gone}
+        over = {s for s, t in self.lost.items() if now - t >= ORPHAN_WAIT_S * 1000}
+        if over:
+            self.lost = {s: t for s, t in self.lost.items() if s not in over}
+            self.spawn(self.settle_orphans(0.0, only=over))
+        waiting = [u for s, u in self.unseen.items() if s not in self.pending]
+        if not self.stream_up and any(now - u["t"] >= FILL_SETTLED_MS for u in waiting):
+            self.spawn(self.look())  # the stream cannot say: one read can
 
     def mend_closers(self) -> None:
         for s, h in list(self.held.items()):
@@ -398,6 +647,77 @@ class DropArm(ModelArm):
             err = task.exception() if task is not None and not task.cancelled() else None
             self.log("closer_restarted", s=s, error=repr(err)[:300] if err else None)
             self.closers[s] = asyncio.create_task(self.close_when_due(s, h))
+
+    # ---- the $10,000 account
+
+    def equity_now(self) -> float:
+        """Closed balance, plus open trades at the price they could be sold at, less the entry fees
+        paid on them (ruled 2026-12-23)."""
+        mine = self.eval.attempt
+        fees = sum(x["fees"] for x in self.legs.values() if x["attempt"] == mine and x["qty"] > 0)
+        return self.eval.closed + unrealized(self.legs, self.top, mine) - fees
+
+    def check_floor(self) -> None:
+        eq = self.equity_now()
+        self.eval.low = min(self.eval.low, eq)
+        if eq <= FLOOR:
+            self.fail_attempt()
+
+    def fail_attempt(self) -> None:
+        """Equity touched the floor: the account is gone. Every open trade is due now, and is saved as
+        such before anything is sent, so a crash at this moment leaves a restart nothing to wait for."""
+        eq, now = self.equity_now(), now_ms()
+        for h in self.held.values():
+            h["due"] = min(h["due"], now)
+        self.end_attempt("failed", eq)  # logs it and saves
+        if self.closing_all:
+            return  # a stop or a stand-down is closing them itself
+        for s, h in list(self.held.items()):
+            task = self.closers.pop(s, None)
+            if task is not None:
+                task.cancel()
+            self.closers[s] = asyncio.create_task(self.close_now(s, h["cid"]))
+
+    async def settle_orphans(
+        self, wait_s: float = ORPHAN_WAIT_S, only: set[str] | None = None
+    ) -> None:
+        """A trade in the book with no position on the account: its closing fill is waited for, then it
+        is settled at the book now and marked estimated. Unlike the model arms' own, a trade that is held
+        or a buy of unknown fate is never taken for one (its position may only not be known yet), and
+        the floor is looked at after."""
+        await asyncio.sleep(wait_s)
+        skip = set(self.positions) | set(self.pending) | set(self.held) | set(self.unseen)
+        for s in [s for s in self.legs if s not in skip and (only is None or s in only)]:
+            leg, top = self.legs.pop(s), self.top.get(s)
+            entry = leg["cost"] / leg["qty"] if leg["qty"] else 0.0
+            price = entry if top is None else (top[0] if leg["side"] == "buy" else top[1])
+            mine = leg["attempt"] == self.eval.attempt
+            pnl = leg_close(leg, {"size": leg["qty"], "price": price})
+            self.log(
+                "trade_closed",
+                s=s,
+                pnl=round(pnl, 4),
+                estimated=True,
+                attempt=leg["attempt"],
+                counted=mine,
+                balance=round(self.eval.closed + (pnl if mine else 0), 2),
+            )
+            print(f"[{self.arm.name}] {s} closed while away: settled at the book now.", flush=True)
+            if mine and self.eval.settle(pnl):
+                self.end_attempt("passed", self.eval.closed)
+        self.save_state()
+        self.check_floor()
+
+    # ---- the exit
+
+    async def close_when_due(self, s: str, h: dict) -> None:
+        """Wait for this trade's time in short steps: the time can move (a failed account makes it now,
+        and MFP's clock is measured again every bar)."""
+        while not self.done.is_set() and self.held.get(s) is h and now_ms() < h["due"]:
+            await asyncio.sleep(min(DUE_STEP_S, (h["due"] - now_ms()) / 1000))
+        await self.close_now(s, h["cid"])
+        if self.closers.get(s) is asyncio.current_task():
+            self.closers.pop(s, None)
 
     # ---- the exit
 
@@ -450,8 +770,9 @@ class DropArm(ModelArm):
                 return
             if p is None or self.price_for(s) is None:
                 if p is None and now_ms() - h["fill_time"] >= FILL_SETTLED_MS:
-                    await self.ask_position(s)
-                await asyncio.sleep(1.0)
+                    await self.look()
+                if self.positions.get(s) is None or self.price_for(s) is None:
+                    await asyncio.sleep(1.0)
                 continue
             status, order, sid = await self.try_close(s, p["id"], cid, attempt)
             accepted = status in (200, 201)
@@ -468,7 +789,7 @@ class DropArm(ModelArm):
                         return
             attempt += 1
             if status == 404 or attempt >= 4:
-                await self.ask_position(s)
+                await self.look()
             if attempt == 4 or attempt % 20 == 0:
                 print(
                     f"[{self.arm.name}] {s} is still open after {attempt} tries to close it;"
@@ -478,7 +799,10 @@ class DropArm(ModelArm):
             await asyncio.sleep(close_wait(attempt - 1))
 
     def booked(self, s: str, order: dict) -> None:
-        """MFP answered that the close filled and no stream event says so: take it from the answer."""
+        """MFP answered that the close filled and no stream event says so: take it from the answer.
+        The stream's own copy of that fill, if it comes later, is known by the order's id."""
+        pid = self.positions.get(s, {}).get("id") or self.ids.get(s)
+        self.counted(order.get("id"), order.get("client_order_id"), pid)
         self.positions.pop(s, None)
         self.held.pop(s, None)
         leg, price = self.legs.get(s), order.get("fill_price")
@@ -500,6 +824,7 @@ class DropArm(ModelArm):
             if passed:
                 self.end_attempt("passed", self.eval.closed)
         self.save_state()
+        self.check_floor()
 
     async def read_open(self) -> dict[str, dict] | None:
         """coin -> open position, read over REST: at once, then after 5 minutes, then every 15. None when it
@@ -509,6 +834,10 @@ class DropArm(ModelArm):
         if self.asked and now - self.asked[-1] < ASK_GAPS_S[min(len(self.asked), 2)]:
             return None
         self.asked.append(now)
+        return await self.positions_now()
+
+    async def positions_now(self) -> dict[str, dict] | None:
+        """coin -> open position, from one read; None when MFP did not answer."""
         status, body = await self.send(
             "GET", f"/v1/positions?account_id={self.account_id}&limit=100", tries=1
         )
@@ -519,24 +848,51 @@ class DropArm(ModelArm):
         self.log("position_read", status=status, open=seen)
         return rows
 
-    async def ask_position(self, s: str) -> None:
-        """Does MFP still hold this coin? When it does not, the trade is dropped here and settled from its
-        closing fill, or at the book."""
+    async def look(self) -> None:
+        """One read of what the account holds, used for every coin at once. A held trade MFP no longer
+        has is dropped and settled; a buy of unknown fate becomes a trade or gives its slot back. The
+        read can be slow: what it says is applied only to the trade or the buy it was asked about, and
+        "not there" only when that was ten seconds old as the read left."""
+        asked = now_ms()
+        held = {s: h.get("cid") for s, h in self.held.items()}
+        waiting = dict(self.unseen)
         rows = await self.read_open()
         if rows is None:
             return
-        if s in rows:
-            self.positions[s] = rows[s]
-            return
-        self.positions.pop(s, None)
-        self.held.pop(s, None)
-        self.save_state()
-        if s in self.legs:
+        dropped = []
+        for s, cid in held.items():
+            h = self.held.get(s)
+            if h is None or h.get("cid") != cid:
+                continue  # it closed, or a new trade is on the coin, while the read was out
+            if s in rows:
+                self.positions.setdefault(s, rows[s])
+            elif asked - h["fill_time"] >= FILL_SETTLED_MS:
+                self.counted(self.positions.get(s, {}).get("id") or self.ids.get(s))
+                self.positions.pop(s, None)
+                self.held.pop(s, None)
+                dropped.append(s)
+        for s, u in waiting.items():
+            if self.unseen.get(s) is not u or s in self.held or s in self.pending:
+                continue
+            if (
+                s in rows
+            ):  # it did fill: MFP's list of fills gives the trade its record and its time
+                self.positions.setdefault(s, rows[s])
+                self.unverified.add(s)
+            elif asked - u["t"] >= FILL_SETTLED_MS:
+                del self.unseen[s]
+                self.log("slot_freed", s=s, cid=u["cid"], why="not on the account")
+        if dropped:
+            self.log("gone_from_account", coins=dropped)
+            self.save_state()
             self.spawn(self.settle_orphans())
+        if self.unverified and not self.closing_all:
+            await self.after_snapshot()
 
-    async def shut(self, s: str, pid: str, seconds: float) -> bool:
+    async def shut(self, s: str, pid: str, seconds: float) -> bool | None:
         """Close with no stream to listen to (a service stop, or an arm that failed): MFP's own answer
-        says when it is done. True when the position is gone."""
+        says when it is done. True: MFP answered that the close filled. None: MFP does not know the
+        position (404), which a read has to confirm. False: still open as far as is known."""
         end, cid = time.monotonic() + seconds, self.held.get(s, {}).get("cid", s)
         for attempt in itertools.count():
             status, order, _ = await self.try_close(s, pid, f"stop-{cid}", attempt, tries=1)
@@ -544,7 +900,7 @@ class DropArm(ModelArm):
                 self.booked(s, order)
                 return True
             if status == 404:
-                return True
+                return None
             self.no_key = status in (401, 403)
             if self.no_key or time.monotonic() + close_wait(attempt) > end:
                 return False
@@ -552,69 +908,166 @@ class DropArm(ModelArm):
         return False
 
     async def stand_down(self) -> None:
-        """This arm failed while the other runs on: close every trade that is its own, and keep at it for as
-        long as the program runs. A position it did not open is left alone."""
+        """This arm failed while the other runs on: cancel its working orders, close every trade that is
+        its own, and keep at it for as long as the program runs. A buy of unknown fate stays on the list
+        until a read taken ninety seconds after it shows nothing. A position it did not open is left
+        alone."""
+        self.closing_all = True
         for t in self.closers.values():
             t.cancel()
-        left, closed, told = set(self.pending) | set(self.unseen), 0, False
         while self.pending:  # an order on its way when the arm failed: wait for its answer
             await asyncio.sleep(MIND_S)
-        left |= set(self.held)
-        while left and not self.no_key and not self.hub.done.is_set():
-            if told or any(s not in self.positions and s not in self.ids for s in left):
+        for oid in list(self.orders):
+            await self.cancel(oid)
+        owed = {s: u["t"] for s, u in self.unseen.items()}  # buys that may still be trades
+        left, closed, told, unsure = set(self.held), 0, False, set()
+        while (left or owed) and not self.no_key and not self.hub.done.is_set():
+            blind = any(s not in self.positions and s not in self.ids for s in left)
+            if told or owed or unsure or blind:
+                asked = now_ms()
                 rows = await self.read_open()
                 if rows is not None:
+                    for s in [s for s in owed if s in rows]:
+                        left.add(s)
+                        del owed[s]
+                    owed = {s: t for s, t in owed.items() if asked - t < UNSEEN_MS}
                     self.positions |= {s: rows[s] for s in left if s in rows}
-                    left &= set(rows)
+                    young = {s for s in left if s in self.held}
+                    young = {
+                        s for s in young if asked - self.held[s]["fill_time"] < FILL_SETTLED_MS
+                    }
+                    shown_gone = [s for s in left if s not in rows and s not in young]
+                    for s in shown_gone:  # MFP shows nothing on it: it has closed
+                        left.discard(s)
+                        self.positions.pop(s, None)
+                        self.held.pop(s, None)
+                    unsure = set()
+                    if shown_gone:
+                        self.spawn(self.settle_orphans(0.0))
             ids = {s: self.positions.get(s, {}).get("id") or self.ids.get(s) for s in left}
             ids = {s: i for s, i in ids.items() if i}
             gone = await asyncio.gather(*(self.shut(s, i, STOP_S) for s, i in ids.items()))
             done = {s for s, ok in zip(ids, gone, strict=True) if ok}
+            unsure = {s for s, ok in zip(ids, gone, strict=True) if ok is None}
             closed, left = closed + len(done), left - done
-            if left and not told:
+            if (left or owed) and not told:
                 told = True
-                self.log("stand_down", closed=closed, left=sorted(left))
+                self.log("stand_down", closed=closed, left=sorted(left | set(owed)))
                 print(
-                    f"[{self.arm.name}] STILL OPEN on {self.account_name}: {sorted(left)};"
+                    f"[{self.arm.name}] NOT YET FLAT on {self.account_name}:"
+                    f" open {sorted(left)}, buys not yet accounted for {sorted(owed)};"
                     " trying again every half minute.",
                     flush=True,
                 )
-            if left:
+            if left or owed:
                 await asyncio.sleep(AGAIN_S)
         self.save_state()
-        self.log("stand_down", closed=closed, left=sorted(left))
-        note = f"; CLOSE BY HAND on {self.account_name}: {sorted(left)}" if left else ""
+        rest = sorted(left | set(owed))
+        self.log("stand_down", closed=closed, left=rest)
+        note = f"; CLOSE BY HAND on {self.account_name}: {rest}" if rest else ""
         print(f"[{self.arm.name}] stood down: {closed} positions closed{note}", flush=True)
 
     def on_entry_fill(self, s: str, f: dict) -> None:
-        # an earlier trade's finished close must not stand in for this one's
-        self.closers.pop(s, None)
+        """A buy of ours filled, as told by the stream, by MFP's answer, or by a read of the fills. The
+        trade's record is opened here, so that it and the timed close are saved together."""
+        self.closers.pop(
+            s, None
+        )  # an earlier trade's finished close must not stand in for this one's
         self.unseen.pop(s, None)
-        if s not in self.legs and f.get("price") is None and f.get("fill_price"):
-            # found on the account by a read of the fills (a crash, or a lost stream): book its entry too
-            if f.get("id"):
-                self.adopted.add(f["id"])
-            row = {**f, "price": f["fill_price"]}
-            self.legs[s] = leg_open(None, row, self.eval.attempt)
+        self.strays.pop(s, None)
+        price = f.get("price") if f.get("price") is not None else f.get("fill_price")
+        if s not in self.legs and price:
+            fid = f"{f.get('id')}:{f.get('time')}"
+            if f.get("id") and fid not in self.seen:
+                self.seen.append(fid)  # the shared code must not add this fill a second time
+            if f.get("price") is None:  # a whole order, from a read of the fills
+                self.counted(f.get("id"))
+            attempt = self.sent_in.get(s, self.eval.attempt)
+            self.legs[s] = leg_open(None, {**f, "price": price}, attempt)
+            self.legs[s]["cid"] = f.get("client_order_id")
         super().on_entry_fill(s, f)
         if self.sent_in.get(s, self.eval.attempt) != self.eval.attempt:
             if self.eval.past and self.eval.past[-1]["outcome"] == "failed":
                 self.held[s]["due"] = now_ms()  # its account is already gone: close it on arrival
                 self.save_state()
 
+    def adopt_snapshot(self, frame: dict) -> None:
+        """A snapshot is the account's whole state, but one put together a moment before a fill does not
+        hold that trade yet: a trade younger than ten seconds is not dropped for being absent."""
+        now = now_ms()
+        at = min(int(frame.get("time") or now), now)
+        young = {s: h for s, h in self.held.items() if at - h["fill_time"] < FILL_SETTLED_MS}
+        super().adopt_snapshot(frame)
+        kept = {s: h for s, h in young.items() if s not in self.held}
+        if kept:
+            self.held |= kept
+            self.save_state()
+        working = {o["symbol"] for o in self.orders.values()}
+        for s, u in list(self.unseen.items()):
+            if s in self.pending or s in self.positions or s in working:
+                continue  # still on its way, or there: the fills will say whose it is
+            if at - u["t"] >= FILL_SETTLED_MS:
+                del self.unseen[s]
+                self.log("slot_freed", s=s, cid=u["cid"], why="not on the account")
+
+    def other_trades(self, s: str | None, f: dict) -> bool:
+        """A closing fill of ours that was sent for an earlier trade on the coin than the one in the
+        book. Our closes carry the id of the buy they close."""
+        cid, leg = f.get("client_order_id") or "", self.legs.get(s)
+        if not f.get("reduce_only") or leg is None or not leg.get("cid"):
+            return False
+        if not cid.startswith(self.prefix + "x"):
+            return False
+        named = cid.split("-", 2)[-1].removeprefix("stop-")
+        return named.startswith(self.prefix + "-") and named != leg["cid"]
+
     def on_account_frame(self, frame: dict) -> None:
-        f = frame.get("fill") or {}
-        if f.get("id") in self.adopted:
-            self.seen.append(f"{f['id']}:{f.get('time')}")  # booked already, from the read
-        super().on_account_frame(frame)
         kind, account = frame.get("type"), frame.get("account") or {}
+        if kind == "heartbeat":  # MFP: its own feed is behind, events may be late
+            if frame.get("upstream_connected") is False:
+                self.stream_lost(BEHIND)
+            elif self.down_why == BEHIND:
+                self.stream_back("MFP's feed caught up")
+            return
         if frame.get("account_id") not in (None, self.account_id):
             return
+        f = frame.get("fill") or {}
+        s = self.symbol_of.get((f or frame.get("position") or {}).get("market_id"))
+        if kind == "fill" and f.get("id"):
+            fid, cid = f"{f['id']}:{f.get('time')}", f.get("client_order_id")
+            stale = self.other_trades(s, f)
+            known = any(x in self.adopted for x in (f["id"], f.get("order_id"), cid) if x)
+            if (known or stale) and fid not in self.seen:
+                self.seen.append(fid)  # in the book already, or not this trade's
+                if not known:
+                    self.log("fill_ignored", s=s, cid=cid, id=f["id"])
+            if known and not f.get("reduce_only") and self.held.get(s, {}).get("cid") != cid:
+                # the stream ran late: this buy's trade was closed and booked before its copy came.
+                # Passed on, the shared code would open it again as a trade with no position.
+                self.log(
+                    "fill_ignored", s=s, cid=cid, id=f["id"], why="its trade is closed and booked"
+                )
+                return
+        if kind == "position" and frame.get("event") == "closed" and not frame.get("replay"):
+            ended, ours = (
+                (frame.get("position") or {}).get("id"),
+                self.positions.get(s, {}).get("id"),
+            )
+            if ended and (ended in self.adopted or (ours and ended != ours)):  # an earlier one's
+                self.log("position_ignored", s=s, id=ended, held=ours)
+                return
+        super().on_account_frame(frame)
         if kind == "snapshot":  # what the account holds is known again
-            self.unseen = {s: t for s, t in self.unseen.items() if s in self.pending}
+            self.stream_back("snapshot")
             balance = account.get("balance")
-            if balance is not None and float(balance) < self.start_balance - self.max_loss:
+            if balance is not None and float(balance) <= self.start_balance - self.max_loss:
                 self.halted = True
+        if kind == "account":  # at $3,000 down, not only past it
+            balance = account.get("balance")
+            if balance is not None and self.start_balance is not None and not self.halted:
+                if float(balance) <= self.start_balance - self.max_loss:
+                    self.halted = True
+                    self.log("halted", balance=balance, start=self.start_balance)
         if kind in ("snapshot", "account") and account.get("status") in (
             "passed",
             "failed",
@@ -625,13 +1078,18 @@ class DropArm(ModelArm):
             self.save_state()  # with the position's id
         o = frame.get("order") or {}
         if kind == "order" and (frame.get("event") in ENDED or o.get("status") in ENDED):
-            if (o.get("client_order_id") or "").startswith(self.prefix + "x"):
-                self.refused.add(o["client_order_id"])
+            cid = o.get("client_order_id") or ""
+            if cid.startswith(self.prefix + "x"):
+                self.refused.add(cid)
             else:
-                self.unseen.pop(self.symbol_of.get(o.get("market_id")), None)
-        if kind != "fill" or f.get("reduce_only"):
+                coin = self.symbol_of.get(o.get("market_id"))
+                if not cid or self.unseen.get(coin, {}).get("cid", cid) == cid:
+                    self.unseen.pop(coin, None)
+        if kind != "fill":
             return
-        s = self.symbol_of.get(f.get("market_id"))
+        if f.get("reduce_only"):
+            self.check_floor()  # a close can itself land the closed balance on the floor
+            return
         if (
             s in self.legs
             and self.sent_in.get(s, self.legs[s]["attempt"]) != self.legs[s]["attempt"]
@@ -729,9 +1187,56 @@ class DropHub(SaysWhy, ModelHub):
 # ---------------------------------------------------------------- commands
 
 
-def build(key: str, max_bars: int | None, started_ms: int, out: Path = OUT, dry: bool = False):
+class Observer(DropArm):
+    """An arm that only looks: for `check`. It loads and saves no state, writes no log, sends nothing
+    but reads, and takes nothing from the account stream but the snapshot, which it keeps as it came."""
+
+    def __init__(self, key: str, spec: DropSpec, end_ms: int, out: Path = OUT):
+        super().__init__(key, spec, end_ms, out)
+        self.snap: dict | None = None
+
+    def load_state(self) -> None:
+        return
+
+    def save_state(self) -> None:
+        return
+
+    def log(self, kind: str, **fields) -> None:
+        return
+
+    async def send(
+        self, method: str, path: str, body=None, idem: str | None = None, tries: int = 3
+    ):
+        if method != "GET":
+            raise RuntimeError(f"check only reads: {method} {path} was not sent")
+        return await self.http_send(method, path, body, idem, tries)
+
+    async def http_send(self, method: str, path: str, body, idem, tries: int):
+        return await Runner.send(self, method, path, body, idem, tries)
+
+    def on_account_frame(self, frame: dict) -> None:
+        if frame.get("type") == "snapshot" and frame.get("account_id") == self.account_id:
+            self.snap = frame
+            self.ready.set()
+
+    def fail(self, why: str) -> None:
+        self.failure = self.failure or f"[{self.arm.name}] {why}"
+        print("STOPPED:", self.failure, flush=True)
+        self.done.set()
+
+
+def build(
+    key: str,
+    max_bars: int | None,
+    started_ms: int,
+    out: Path = OUT,
+    dry: bool = False,
+    arm: type[DropArm] = DropArm,
+):
+    if not key.startswith(TEST_KEY_PREFIX):  # also refused where the key is read
+        raise SystemExit("Refused: this runs on the sandbox only (an fp_test_ key).")
     end = started_ms + DAYS_RUN * DAY
-    arms = [DropArm(key, spec, end, out) for spec in SPECS]
+    arms = [arm(key, spec, end, out) for spec in SPECS]
     for a in arms:
         a.dry = dry
     return DropHub(key, arms, max_bars, out), arms
@@ -739,6 +1244,7 @@ def build(key: str, max_bars: int | None, started_ms: int, out: Path = OUT, dry:
 
 async def run_all(key: str, max_bars: int | None, out: Path = OUT, dry: bool = False) -> None:
     hub, arms = build(key, max_bars, now_ms() if dry else run_start(out), out, dry)
+    away = {r.arm.name: away_ms(r.out, now_ms()) for r in arms}
     await open_accounts(arms)
     for r in arms:
         r.log(
@@ -746,6 +1252,7 @@ async def run_all(key: str, max_bars: int | None, out: Path = OUT, dry: bool = F
             arm=r.arm.name,
             account=r.account_name,
             dry=dry,
+            away_ms=away[r.arm.name],
             coins=sorted(r.markets),
             mult=r.spec.mult,
             max_open=r.spec.max_open,
@@ -766,6 +1273,12 @@ async def run_all(key: str, max_bars: int | None, out: Path = OUT, dry: bool = F
             f" {r.eval.attempt} at ${r.eval.closed:,.2f}; ends {utc(r.end_ms)}",
             flush=True,
         )
+        if away[r.arm.name] is not None:  # no wait after a restart (ruled 2026-12-23): only said
+            print(
+                f"[{r.arm.name}] last wrote {away[r.arm.name] / MIN:,.1f} minutes ago: alerts in"
+                " that time were not seen. Buying resumes at the next quarter hour.",
+                flush=True,
+            )
     extra = [asyncio.create_task(hub.bar_loop())]
     extra += [asyncio.create_task(f.market_loop()) for f in hub.feeders]
     extra += [asyncio.create_task(hub.watch(r)) for r in arms]
@@ -779,6 +1292,7 @@ async def stop_arm(key: str, spec: DropSpec, out: Path = OUT) -> None:
     """Close what the arm's own state file says is open, trying again for a minute; no reads needed."""
     r = DropArm(key, spec, 0, out)
     r.load_state()
+    r.closing_all = True
     if not r.ids:
         return
     r.http = httpx.AsyncClient(base_url=REST, headers=r.auth, timeout=20.0)
@@ -786,18 +1300,126 @@ async def stop_arm(key: str, spec: DropSpec, out: Path = OUT) -> None:
         gone = await asyncio.gather(*(r.shut(s, i, STOP_S) for s, i in list(r.ids.items())))
     finally:
         await r.http.aclose()
-    print(f"[{spec.name}] {sum(gone)} of {len(gone)} open trades closed", flush=True)
+    n = sum(1 for x in gone if x)
+    print(f"[{spec.name}] {n} of {len(gone)} open trades closed from the state file", flush=True)
 
 
-async def flatten_all(key: str) -> None:
+async def last_look(key: str, spec: DropSpec, out: Path = OUT) -> bool:
+    """After a stop: what MFP itself shows on the arm's account. The arm's working orders are cancelled
+    and read again (a cancel is only asked for: MFP may fill the order first), a position its own buys
+    opened is closed, and the positions are read once more. True only when MFP shows no working order
+    of ours and no position; anything else is said in capitals. A read MFP does not answer never stops
+    the rest: the positions are closed even when the orders could not be read."""
+    r = DropArm(key, spec, 0, out)
+    r.load_state()
+    r.closing_all = True
+    name = f"[{spec.name}] {spec.account}"
+
+    async def working() -> list[dict] | None:
+        for wait in (0.0, LOOK_AGAIN_S):  # MFP can answer this read "busy": once more, then give up
+            await asyncio.sleep(wait)
+            status, body = await r.send(
+                "GET", f"/v1/orders?account_id={r.account_id}&status=working", tries=1
+            )
+            if status == 200:
+                rows = body.get("data") or []
+                return [o for o in rows if (o.get("client_order_id") or "").startswith(r.prefix)]
+        return None
+
+    try:
+        await r.start_rest()
+        sure = True
+        ours = await working()
+        for o in ours or []:
+            await r.cancel(o["id"])
+            print(f"{name}: asked MFP to cancel a working order on {o.get('symbol')}", flush=True)
+        if ours:
+            ours = await working()
+        if ours is None:
+            print(f"{name}: COULD NOT READ THE ORDERS. Check them by hand.", flush=True)
+            sure = False
+        elif ours:
+            ids = sorted(str(o.get("id")) for o in ours)
+            print(f"{name}: STILL WORKING after a cancel: {ids}. Cancel by hand.", flush=True)
+            sure = False
+        rows = await r.positions_now()
+        if rows is None:
+            print(f"{name}: COULD NOT READ THE POSITIONS. Check it by hand.", flush=True)
+            return False
+        if rows:
+            mine = set(r.held) | set(await r.our_entry_fills())
+            r.positions = dict(rows)
+            for s, pos in rows.items():
+                if s not in mine:
+                    print(f"{name}: {pos.get('symbol')} left alone (not this arm's)", flush=True)
+            todo = [(s, pos["id"]) for s, pos in rows.items() if s in mine and pos.get("id")]
+            await asyncio.gather(*(r.shut(s, pid, LOOK_CLOSE_S) for s, pid in todo))
+            rows = await r.positions_now()
+            if rows is None:
+                print(f"{name}: COULD NOT READ THE POSITIONS AGAIN. Check it by hand.", flush=True)
+                return False
+        if rows:
+            print(f"{name}: STILL OPEN: {sorted(map(str, rows))}. Close by hand.", flush=True)
+            return False
+        if sure:
+            print(f"{name}: flat, confirmed by MFP.", flush=True)
+        return sure
+    except (Fatal, Busy) as e:
+        print(f"{name}: COULD NOT CHECK ({e}). Check it by hand.", flush=True)
+        return False
+    finally:
+        if r.http is not None:
+            await r.http.aclose()
+
+
+async def flatten_all(key: str) -> bool:
+    """Close both arms' trades and look at both accounts. True when MFP shows both flat."""
     await asyncio.gather(*(stop_arm(key, spec) for spec in SPECS))
-    print("last look at both accounts:", flush=True)  # closes anything of the arms' still there
-    await asyncio.gather(*(flatten(key, DropArm(key, spec, 0)) for spec in SPECS))
+    print("last look at both accounts:", flush=True)
+
+    async def look(spec: DropSpec) -> bool:
+        try:
+            return await asyncio.wait_for(last_look(key, spec), LOOK_S)
+        except TimeoutError:
+            name = f"[{spec.name}] {spec.account}"
+            print(f"{name}: COULD NOT CHECK in {LOOK_S:.0f} seconds. Check it by hand.", flush=True)
+            return False
+
+    return all(await asyncio.gather(*(look(spec) for spec in SPECS)))
+
+
+def not_ready(arms: list[Observer], lines: dict, books: list[str]) -> list[str]:
+    """Why a start should wait, in plain lines; empty when everything `check` looks at is in order.
+    lines: coin -> its line now (None when its bars are missing). books: coins with a live book."""
+    out = []
+    for r in arms:
+        if r.snap is None:
+            out.append(f"{r.arm.name}: {r.account_name} did not answer on the account stream")
+            continue
+        status = (r.snap.get("account") or {}).get("status")
+        n_pos, n_ord = len(r.snap.get("positions") or []), len(r.snap.get("orders") or [])
+        if n_pos:
+            out.append(f"{r.arm.name}: {n_pos} position(s) open on {r.account_name}")
+        if n_ord:
+            out.append(f"{r.arm.name}: {n_ord} working order(s) on {r.account_name}")
+        if status != "active":
+            out.append(f"{r.arm.name}: {r.account_name} is {status!r}, not active")
+    no_line = sorted(s for s, ln in lines.items() if ln is None)
+    no_book = sorted(s for s in lines if s not in books)
+    if no_line:
+        out.append(f"no line (bars missing): {no_line}")
+    if no_book:
+        out.append(f"no book: {no_book}")
+    return out
 
 
 async def check(key: str, seconds: float = 330.0) -> None:
-    """Read-only: both accounts, the 34 coins' bars and books, and each coin's line now."""
-    hub, arms = build(key, 0, now_ms())
+    """Read-only: both accounts as MFP shows them now, the 34 coins' bars and books, and each coin's
+    line. Sends nothing but reads and writes no file. Fails unless a start would find all in order."""
+    hub, arms = build(key, 0, now_ms(), OUT / "check", arm=Observer)
+    for x in (hub, *hub.feeders):
+        x.log = lambda kind, **fields: None
+    why: list[str] = ["the check did not finish"]
 
     async def show() -> None:
         try:
@@ -811,15 +1433,19 @@ async def check(key: str, seconds: float = 330.0) -> None:
                     break
                 await asyncio.sleep(0.5)
             for r in arms:
+                acct = (r.snap or {}).get("account") or {}
                 print(
-                    f"[{r.arm.name}] {r.account_name}: ready {r.ready.is_set()},"
-                    f" {len(r.orders)} resting orders, {len(r.positions)} positions,"
-                    f" {len(r.markets)} of {len(r.symbols)} coins tradable, balance"
-                    f" ${r.start_balance or 0:,.2f}; attempt {r.eval.attempt} at ${r.eval.closed:,.2f}"
+                    f"[{r.arm.name}] {r.account_name}: answered {r.snap is not None},"
+                    f" status {acct.get('status')}, balance {acct.get('balance')},"
+                    f" {len((r.snap or {}).get('orders') or [])} working orders,"
+                    f" {len((r.snap or {}).get('positions') or [])} positions,"
+                    f" {len(r.markets)} of {len(r.symbols)} coins tradable"
                 )
             k = now_ms() - now_ms() % BAR
-            for s in hub.symbols:
-                ln, top = arms[0].lines_for(s, k), hub.book_now(s)
+            lines = {s: arms[0].lines_for(s, k) for s in arms[0].markets}
+            books = [s for s in lines if hub.book_now(s)]
+            for s, ln in lines.items():
+                top = hub.book_now(s)
                 if ln is None or top is None:
                     n = len(hub.closed[s])
                     print(f"  {s:14} bars {n}, book {'yes' if top else 'no'}: not ready")
@@ -829,14 +1455,21 @@ async def check(key: str, seconds: float = 330.0) -> None:
                     f"  {s:14} mid {middle(top):<12.8g} line {ln['dn_line']:<12.8g}"
                     f" ({ln['th']:.2f}% under the last close; price is {away:+.2f}% from it)"
                 )
+            why[:] = not_ready(arms, lines, books)
         finally:
             hub.done.set()
 
     await open_accounts(arms)
     extra = [asyncio.create_task(f.market_loop()) for f in hub.feeders]
     await supervise(hub, arms, [asyncio.create_task(show()), *extra])
-    if hub.failure or any(r.failure for r in arms):
+    why += [x for x in [hub.failure, *(r.failure for r in arms)] if x]
+    if why:
+        print("NOT READY TO START:", flush=True)
+        for line in why:
+            print(f"  {line}", flush=True)
         raise SystemExit(1)
+    n = len(arms[0].markets)
+    print(f"Ready: both accounts active and empty; {n} of {n} coins have a line and a book.")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -854,15 +1487,19 @@ def main(argv: list[str] | None = None) -> None:
         except KeyboardInterrupt:
             print("Stopped watching.", flush=True)
     elif args.cmd == "flatten":
-        asyncio.run(flatten_all(key))
+        if not asyncio.run(flatten_all(key)):
+            raise SystemExit(1)
     else:
         stop_like_ctrl_c()
+        flat = False
         try:
             asyncio.run(run_all(key, args.max_bars))
         except KeyboardInterrupt:
             print("Stopping: cancelling orders and closing positions on both arms.", flush=True)
         finally:
-            asyncio.run(flatten_all(key))
+            flat = asyncio.run(flatten_all(key))
+        if not flat:  # MFP did not show both accounts flat: the stop is not a clean one
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":
