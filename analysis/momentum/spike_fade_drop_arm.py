@@ -78,6 +78,20 @@ And from the check of this change against MFP's documents, the same day:
 - The stop's last look reads the working orders again after a cancel, and closes positions even when the
   orders could not be read.
 
+And from a second reader of the change, the same day (rare paths, each with its test):
+- Every late event of a position already closed and booked is left aside, not only its "closed": a
+  late "opened" could give the coin a position that was gone, or take the place of a new trade's.
+- A buy of unknown fate keeps its slot for as long as a position is on its coin, so a failed arm still
+  knows to close it.
+- A buy's fill that MFP replays after a dropped stream is a trade: with the answer lost that fill is
+  the proof, and with the answer still to come the answer no longer finds a record in its way.
+- A failed arm takes up a trade the stream shows after its first read, at once.
+- The stop's last look sells the state file's trades first and reads MFP's fills only for a position
+  the state file does not know, for 15 seconds at most; if MFP will not say, that position is named
+  and left alone, and the stop is not a clean one.
+- A sell never waits behind the read of the fills for another coin, and a sell whose fill itself
+  lands the account on the floor is not sent a second time.
+
 LIMITS OF THE ONE SANDBOX KEY: 5 price connections (this program holds 2, the model arms 2: do not start
 `check` or `watch` while both services run), 60 reads an hour, 30 bar-history requests a minute.
 
@@ -172,6 +186,7 @@ LOOK_AGAIN_S = (
 # take in all (MFP can make a read wait a minute or more when the hour's reads are spent). The whole stop,
 # a minute of closes and then this look on both accounts at once, has to end inside the service's 180 s.
 LOOK_CLOSE_S = 20.0
+LOOK_FILLS_S = 15.0  # the last look's read of the fills, which MFP can hold back for a minute
 LOOK_S = 60.0
 UNSEEN_MS = 90_000  # a stream up this long that never showed a buy: it was not a trade
 DUE_STEP_S = 1.0  # a timed close looks at its due time this often: the time can move
@@ -347,11 +362,15 @@ class DropArm(ModelArm):
 
     def free_slots(self, now: int) -> None:
         """A buy of unknown fate gives its slot back when the account stream has been up for ninety
-        seconds since it left and never showed it. While the stream is down nothing is freed here."""
+        seconds since it left and never showed it. While the stream is down nothing is freed here, and
+        never while a position is on the coin: that buy most likely opened it, and a failed arm must
+        still know to close it."""
         if not self.stream_up:
             return
         for s, u in list(self.unseen.items()):
-            if s not in self.pending and now - max(u["t"], self.stream_since) >= UNSEEN_MS:
+            if s in self.pending or s in self.positions:
+                continue
+            if now - max(u["t"], self.stream_since) >= UNSEEN_MS:
                 del self.unseen[s]
                 self.log("slot_freed", s=s, cid=u["cid"], why="never on the stream")
 
@@ -546,9 +565,9 @@ class DropArm(ModelArm):
         whatever the account stream says or does not say afterwards."""
         if self.held.get(s, {}).get("cid") == cid:
             return  # the stream said so first
-        if s in self.held or s in self.legs:
+        if s in self.held or self.legs.get(s, {}).get("cid"):
             self.log("entry_clash", s=s, cid=cid, held=self.held.get(s, {}).get("cid"))
-            return
+            return  # (a record with no buy named on it is this buy's own, opened by a replayed fill)
         now, at = now_ms(), order.get("settled_at")
         at = int(at) if at and abs(int(at) - now) <= MIN else now
         fill = {"id": order.get("id"), "client_order_id": cid, "side": side, "time": at}
@@ -684,6 +703,8 @@ class DropArm(ModelArm):
         if self.closing_all:
             return  # a stop or a stand-down is closing them itself
         for s, h in list(self.held.items()):
+            if s not in self.legs:
+                continue  # its sell has filled; only the position's "closed" event is still to come
             task = self.closers.pop(s, None)
             if task is not None:
                 task.cancel()
@@ -876,7 +897,7 @@ class DropArm(ModelArm):
             if h is None or h.get("cid") != cid:
                 continue  # it closed, or a new trade is on the coin, while the read was out
             if s in rows:
-                self.positions.setdefault(s, rows[s])
+                self.positions[s] = rows[s]  # the read says which position: not an older event's
             elif asked - h["fill_time"] >= FILL_SETTLED_MS:
                 self.counted(self.positions.get(s, {}).get("id") or self.ids.get(s))
                 self.positions.pop(s, None)
@@ -888,7 +909,7 @@ class DropArm(ModelArm):
             if (
                 s in rows
             ):  # it did fill: MFP's list of fills gives the trade its record and its time
-                self.positions.setdefault(s, rows[s])
+                self.positions[s] = rows[s]
                 self.unverified.add(s)
             elif asked - u["t"] >= FILL_SETTLED_MS:
                 del self.unseen[s]
@@ -898,7 +919,9 @@ class DropArm(ModelArm):
             self.save_state()
             self.spawn(self.settle_orphans())
         if self.unverified and not self.closing_all:
-            await self.after_snapshot()
+            self.spawn(
+                self.after_snapshot()
+            )  # its read of the fills can be slow: no sell waits for it
 
     async def shut(self, s: str, pid: str, seconds: float) -> bool | None:
         """Close with no stream to listen to (a service stop, or an arm that failed): MFP's own answer
@@ -932,7 +955,12 @@ class DropArm(ModelArm):
             await self.cancel(oid)
         owed = {s: u["t"] for s, u in self.unseen.items()}  # buys that may still be trades
         left, closed, told, unsure = set(self.held), 0, False, set()
-        while (left or owed) and not self.no_key and not self.hub.done.is_set():
+        while not self.no_key and not self.hub.done.is_set():
+            # the stream may have shown an owed buy's fill since the last round: it is a trade now
+            left |= set(self.held)
+            owed = {s: t for s, t in owed.items() if s not in left}
+            if not (left or owed):
+                break
             blind = any(s not in self.positions and s not in self.ids for s in left)
             if told or owed or unsure or blind:
                 asked = now_ms()
@@ -995,6 +1023,7 @@ class DropArm(ModelArm):
                 self.counted(f.get("id"))
             attempt = self.sent_in.get(s, self.eval.attempt)
             self.legs[s] = leg_open(None, {**f, "price": price}, attempt)
+        if s in self.legs and not self.legs[s].get("cid"):  # also a record a replayed fill opened
             self.legs[s]["cid"] = f.get("client_order_id")
         super().on_entry_fill(s, f)
         if self.sent_in.get(s, self.eval.attempt) != self.eval.attempt:
@@ -1044,8 +1073,10 @@ class DropArm(ModelArm):
             return
         f = frame.get("fill") or {}
         s = self.symbol_of.get((f or frame.get("position") or {}).get("market_id"))
+        fresh = False  # a fill not seen before
         if kind == "fill" and f.get("id"):
             fid, cid = f"{f['id']}:{f.get('time')}", f.get("client_order_id")
+            fresh = fid not in self.seen
             stale = self.other_trades(s, f)
             known = any(x in self.adopted for x in (f["id"], f.get("order_id"), cid) if x)
             if (known or stale) and fid not in self.seen:
@@ -1059,14 +1090,14 @@ class DropArm(ModelArm):
                     "fill_ignored", s=s, cid=cid, id=f["id"], why="its trade is closed and booked"
                 )
                 return
-        if kind == "position" and frame.get("event") == "closed" and not frame.get("replay"):
-            ended, ours = (
-                (frame.get("position") or {}).get("id"),
-                self.positions.get(s, {}).get("id"),
-            )
-            if ended and (ended in self.adopted or (ours and ended != ours)):  # an earlier one's
-                self.log("position_ignored", s=s, id=ended, held=ours)
-                return
+        if kind == "position" and not frame.get("replay"):
+            pid, ours = (frame.get("position") or {}).get("id"), self.positions.get(s, {}).get("id")
+            done = pid in self.adopted  # closed and booked already: every event of it comes late
+            if pid and (done or (frame.get("event") == "closed" and ours and pid != ours)):
+                if done and ours == pid:
+                    self.positions.pop(s, None)
+                self.log("position_ignored", s=s, id=pid, event=frame.get("event"), held=ours)
+                return  # an earlier position's: it must not stand in for the one on the coin now
         super().on_account_frame(frame)
         if kind == "snapshot":  # what the account holds is known again
             self.stream_back("snapshot")
@@ -1101,6 +1132,14 @@ class DropArm(ModelArm):
         if f.get("reduce_only"):
             self.check_floor()  # a close can itself land the closed balance on the floor
             return
+        cid = f.get("client_order_id") or ""
+        waited = s in self.pending or self.unseen.get(s, {}).get("cid") == cid
+        if frame.get("replay") and fresh and waited and s not in self.held:
+            if cid.startswith(self.prefix + "-"):
+                # MFP kept the stream and replays what it missed: the fill of a buy whose fate was not
+                # known. That is the proof. (The shared code opens no trade from a replayed fill.)
+                self.log("replayed_fill_taken", s=s, cid=cid, id=f.get("id"))
+                self.on_entry_fill(s, f)
         if (
             s in self.legs
             and self.sent_in.get(s, self.legs[s]["attempt"]) != self.legs[s]["attempt"]
@@ -1364,13 +1403,39 @@ async def last_look(key: str, spec: DropSpec, out: Path = OUT) -> bool:
             print(f"{name}: COULD NOT READ THE POSITIONS. Check it by hand.", flush=True)
             return False
         if rows:
-            mine = set(r.held) | set(await r.our_entry_fills())
             r.positions = dict(rows)
-            for s, pos in rows.items():
-                if s not in mine:
-                    print(f"{name}: {pos.get('symbol')} left alone (not this arm's)", flush=True)
-            todo = [(s, pos["id"]) for s, pos in rows.items() if s in mine and pos.get("id")]
-            await asyncio.gather(*(r.shut(s, pid, LOOK_CLOSE_S) for s, pid in todo))
+            known = [(s, pos["id"]) for s, pos in rows.items() if s in r.held and pos.get("id")]
+            other = [s for s in rows if s not in r.held]  # not in the state file: whose are they?
+
+            async def whose() -> set | None:
+                """The coins whose newest buy is this arm's, from MFP's list of fills; None when MFP
+                will not say. Asked only when there is a position the state file does not know."""
+                if not other:
+                    return set()
+                try:
+                    return set(await asyncio.wait_for(r.our_entry_fills(), LOOK_FILLS_S))
+                except (Busy, Fatal, TimeoutError):
+                    return None
+
+            # the state file's own trades are closed at once: they do not wait for the fills read
+            ours, *_ = await asyncio.gather(
+                whose(), *(r.shut(s, pid, LOOK_CLOSE_S) for s, pid in known)
+            )
+            if ours is None:
+                coins = sorted(map(str, other))
+                print(
+                    f"{name}: COULD NOT READ THE FILLS: {coins} left alone, not known to be this"
+                    " arm's. Check by hand.",
+                    flush=True,
+                )
+                sure = False
+            else:
+                for s in [s for s in other if s not in ours]:
+                    print(
+                        f"{name}: {rows[s].get('symbol')} left alone (not this arm's)", flush=True
+                    )
+                more = [(s, rows[s]["id"]) for s in other if s in ours and rows[s].get("id")]
+                await asyncio.gather(*(r.shut(s, pid, LOOK_CLOSE_S) for s, pid in more))
             rows = await r.positions_now()
             if rows is None:
                 print(f"{name}: COULD NOT READ THE POSITIONS AGAIN. Check it by hand.", flush=True)

@@ -1757,3 +1757,416 @@ def test_a_book_in_the_last_moment_of_the_five_minutes_is_still_read(tmp_path, c
     switch = asyncio.run(scenario())
     (row,) = _log(switch, "reading")
     assert row["late_ms"] == 5 * MIN - 100 and row["bad"] and switch.pause_until > 0
+
+
+# ------------------------------------- TVB-60: what a second reader of the change found (rare paths)
+
+
+def _closes(r):
+    return [c for c in r.calls if c[1].endswith("/close")]
+
+
+def _late_events(r, body, pid, close_cid, opened=True, entry=True):
+    """The stream's own account of a trade, arriving after the trade was bought and sold from MFP's
+    answers: position opened, the buy's fill, the sell's fill, position closed."""
+    s, cid = "ETHUSDT", body["client_order_id"]
+    pos = {"id": pid, "market_id": f"binance|{s}", "side": "long", "size": body["size"]}
+    if opened:
+        r.on_account_frame(_frame(r, "position", event="opened", position=pos))
+    if entry:
+        r.on_account_frame(_fill_frame(r, s, cid, "buy", body["size"], 98.91, fid=f"ord-{cid}"))
+    r.on_account_frame(_fill_frame(r, s, close_cid, "sell", body["size"], 99.5, True, fid="c1"))
+    r.on_account_frame(_frame(r, "position", event="closed", position=pos))
+
+
+@pytest.mark.parametrize(("opened", "entry"), [(True, True), (False, True), (True, False)])
+def test_a_trade_bought_and_sold_from_mfps_answers_is_not_opened_again_by_its_late_events(
+    tmp_path, clock, quick, monkeypatch, opened, entry
+):
+    """MFP's stream ran late over the whole trade. When its events come, nothing is opened, nothing is
+    sold a second time and the trade's result stays counted once."""
+    monkeypatch.setattr(da, "ASK_GAPS_S", (0.0, 0.0, 0.0))
+
+    def more(r, method, path, body):
+        if path.startswith("/v1/positions?"):
+            return 200, {"data": [_one_position()] if r.open else []}
+        if path.startswith("/v1/fills"):
+            b = _orders(r)[0][2]
+            row = {"id": f"ord-{b['client_order_id']}", "client_order_id": b["client_order_id"]}
+            row |= {"market_id": "binance|ETHUSDT", "side": "buy", "size": b["size"]}
+            return 200, {"data": [row | {"fill_price": 98.91, "reduce_only": False}]}
+        if path.endswith("/close"):
+            if not r.open:
+                return 404, {"error": {"code": "position_not_found"}}
+            r.open = False
+            order = {"id": "c1", "client_order_id": body["client_order_id"]}
+            return 201, {"data": order | {"status": "filled", "fill_price": 99.5}}
+        return None
+
+    async def scenario():
+        hub, (plain, _) = _build(tmp_path, clock, _fills_at(98.91, more))
+        hub.arms = [plain]
+        plain.open = True
+        hub.on_book(_book("ETHUSDT", 98.9))
+        await _beat()
+        body = _orders(plain)[0][2]
+        clock.ms += 10 * MIN
+        await asyncio.wait_for(plain.closers["ETHUSDT"], 5)
+        good = plain.eval.closed
+        assert plain.held == {} and plain.legs == {}
+        plain.lines = {}
+        _late_events(plain, body, "p1", _closes(plain)[0][2]["client_order_id"], opened, entry)
+        for _ in range(4):
+            plain.mend()
+            await asyncio.sleep(0.05)
+            clock.ms += 20_000
+        clock.ms += 60_000
+        hub.on_book(_book("ETHUSDT", 95.0))
+        for _ in range(30):
+            plain.mend()
+            await asyncio.sleep(0.03)
+            clock.ms += 20_000
+        return good, plain
+
+    good, plain = asyncio.run(scenario())
+    assert plain.eval.closed == good and len(_closes(plain)) == 1
+    assert not plain.held and not plain.positions
+
+
+def test_a_late_opened_event_of_the_old_position_does_not_take_the_new_trades_sell(
+    tmp_path, clock, quick, monkeypatch
+):
+    """The old trade (position p1) was sold from MFP's answer; a new trade is open on the coin (p2).
+    The stream's late "opened" for p1 must not make the new trade's sell go to p1."""
+    monkeypatch.setattr(da, "ASK_GAPS_S", (0.0, 0.0, 0.0))
+
+    def more(r, method, path, body):
+        if path.startswith("/v1/positions?"):
+            return 200, {"data": [_one_position(pid=r.pid)] if r.pid else []}
+        if path.endswith("/close"):
+            if r.pid is None or r.pid not in path.split("/"):
+                return 404, {"error": {"code": "position_not_found"}}
+            r.pid = None
+            order = {"id": "c1", "client_order_id": body["client_order_id"]}
+            return 201, {"data": order | {"status": "filled", "fill_price": 99.5}}
+        return None
+
+    async def scenario():
+        hub, (plain, _) = _build(tmp_path, clock, _fills_at(98.91, more))
+        hub.arms = [plain]
+        plain.pid = "p1"
+        hub.on_book(_book("ETHUSDT", 98.9))
+        await _beat()
+        body = _orders(plain)[0][2]
+        clock.ms += 10 * MIN
+        await asyncio.wait_for(plain.closers["ETHUSDT"], 5)
+        clock.ms += BAR
+        _bar(plain, clock)
+        plain.pid = "p2"
+        hub.on_book(_book("ETHUSDT", 98.9))
+        await _beat()
+        assert "ETHUSDT" in plain.held
+        _late_events(plain, body, "p1", _closes(plain)[0][2]["client_order_id"])
+        clock.ms += 10 * MIN
+        for _ in range(100):
+            await asyncio.sleep(0.02)
+            clock.ms += 1_000
+            if plain.pid is None:
+                break
+        plain.done.set()
+        return plain
+
+    assert asyncio.run(scenario()).pid is None  # MFP no longer holds p2: it was sold
+
+
+def test_a_failed_arm_closes_a_buy_of_unknown_fate_whose_position_is_on_the_account(
+    tmp_path, clock, quick, monkeypatch
+):
+    """The buy has no answer, a snapshot shows its position, and MFP will not let the fills be read, so
+    it is not yet a trade in the book. Ninety seconds on the arm fails. The position is still its own."""
+    monkeypatch.setattr(da, "AGAIN_S", 0.01)
+
+    def more(r, method, path, body):
+        if path.startswith("/v1/fills"):
+            return 429, {}
+        if path.startswith("/v1/positions?"):
+            return 200, {"data": [_one_position()]}
+        if path.endswith("/close"):
+            return 201, {"data": {"id": "c1", "status": "filled", "fill_price": 99.5}}
+        return None
+
+    async def scenario():
+        hub, (plain, _) = _build(tmp_path, clock, _no_answer(more))
+        hub.arms = [plain]
+        hub.on_book(_book("ETHUSDT", 98.9))
+        await _beat()
+        plain.log("account_down", error="closed None")
+        plain.log("account_hello", resumed=False)
+        clock.ms += 11_000
+        _snapshot(plain, [_one_position()])
+        await _beat()
+        clock.ms += 91_000
+        plain.mend()
+        await _beat()
+        assert "ETHUSDT" in plain.unseen  # its position is there: the slot is not given back
+        plain.fail("MFP has ended it")
+        await asyncio.wait_for(plain.stand_down(), 2)
+        return plain
+
+    assert len(_closes(asyncio.run(scenario()))) == 1
+
+
+def test_a_buy_whose_fill_was_replayed_before_its_answer_still_gets_its_sell(
+    tmp_path, clock, quick
+):
+    """The buy's answer is slow. The stream drops and comes back, and the buy's fill arrives as a
+    replayed event, which opens the trade's record but no trade. Then the answer says filled."""
+
+    def answers(r, method, path, body):
+        if path.startswith("/v1/fills"):
+            return 429, {"data": []}
+        if path.startswith("/v1/positions?"):
+            return 200, {"data": [_one_position()]}
+        if path.endswith("/close"):
+            return 201, {"data": {"id": "c1", "status": "filled", "fill_price": 99.5}}
+        return None
+
+    async def scenario():
+        hub, (plain, _) = _build(tmp_path, clock, answers)
+        hub.arms = [plain]
+        gate, inner, t0 = asyncio.Event(), plain.send, clock.ms
+
+        async def send(method, path, body=None, idem=None, tries=3):
+            if path != "/v1/orders":
+                return await inner(method, path, body, idem, tries)
+            b = body()
+            plain.calls.append((method, path, b, idem))
+            await gate.wait()
+            order = {"id": "ord1", "client_order_id": b["client_order_id"], "status": "filled"}
+            return 201, {"data": order | {"size": b["size"], "fill_price": 98.91, "settled_at": t0}}
+
+        plain.send = send
+        hub.on_book(_book("ETHUSDT", 98.9))
+        await _beat()
+        b = _orders(plain)[0][2]
+        plain.log("account_down", error="closed None")
+        plain.log("account_hello", resumed=False)
+        _snapshot(plain, [_one_position()])
+        fill = _fill_frame(
+            plain, "ETHUSDT", b["client_order_id"], "buy", b["size"], 98.91, fid="ord1"
+        )
+        plain.on_account_frame(fill | {"replay": True})
+        await _beat()
+        gate.set()
+        await _beat()
+        await _beat()
+        held = dict(plain.held)
+        clock.ms += 11 * MIN
+        for _ in range(20):
+            plain.mend()
+            await asyncio.sleep(0.02)
+        plain.done.set()
+        return plain, held, b["client_order_id"]
+
+    plain, held, cid = asyncio.run(scenario())
+    assert held["ETHUSDT"]["cid"] == cid and len(_closes(plain)) == 1
+
+
+def test_a_replayed_fill_of_a_buy_with_no_answer_is_a_trade_and_is_sold(
+    tmp_path, clock, quick, monkeypatch
+):
+    """The buy's answer is lost and the stream drops. MFP keeps the stream and replays what was missed:
+    the buy's fill, and no snapshot. That fill is the proof: a trade, its ten minutes, its sell."""
+    monkeypatch.setattr(da, "ASK_GAPS_S", (0.0, 0.0, 0.0))
+
+    def more(r, method, path, body):
+        if path.startswith("/v1/positions?"):
+            return 200, {"data": [_one_position()]}
+        if path.endswith("/close"):
+            return 201, {"data": {"id": "c1", "status": "filled", "fill_price": 99.5}}
+        return None
+
+    async def scenario():
+        hub, (plain, _) = _build(tmp_path, clock, _no_answer(more))
+        hub.arms = [plain]
+        hub.on_book(_book("ETHUSDT", 98.9))
+        await _beat()
+        b = _orders(plain)[0][2]
+        assert "ETHUSDT" in plain.unseen and not plain.held
+        plain.log("account_down", error="closed None")
+        plain.log("account_hello", resumed=True)
+        fill = _fill_frame(plain, "ETHUSDT", b["client_order_id"], "buy", b["size"], 98.91)
+        plain.on_account_frame(fill | {"replay": True})
+        plain.on_account_frame(fill | {"replay": True})  # and a second copy changes nothing
+        held, qty = dict(plain.held), plain.legs["ETHUSDT"]["qty"]
+        clock.ms += 10 * MIN
+        for _ in range(100):
+            await asyncio.sleep(0.01)
+            if _closes(plain):
+                break
+        plain.done.set()
+        return plain, held, qty, b
+
+    plain, held, qty, b = asyncio.run(scenario())
+    assert held["ETHUSDT"]["cid"] == b["client_order_id"] and "ETHUSDT" not in plain.unseen
+    assert qty == pytest.approx(b["size"]) and len(_closes(plain)) == 1
+
+
+def test_a_failed_arm_sells_a_trade_the_stream_shows_after_its_first_read(
+    tmp_path, clock, quick, monkeypatch
+):
+    """The arm fails with a buy unanswered; its first read shows nothing; then the stream delivers the
+    fill and the position's id. The sell goes out then, not at the next read minutes later."""
+    monkeypatch.setattr(da, "AGAIN_S", 0.01)
+
+    def more(r, method, path, body):
+        if path.startswith("/v1/positions?"):
+            return 200, {"data": [_one_position()] if r.there else []}
+        if path.endswith("/close"):
+            return 201, {"data": {"id": "c1", "status": "filled", "fill_price": 99.5}}
+        return None
+
+    async def scenario():
+        hub, (plain, _) = _build(tmp_path, clock, _no_answer(more))
+        hub.arms = [plain]
+        plain.there = False
+        hub.on_book(_book("ETHUSDT", 98.9))
+        await _beat()
+        assert "ETHUSDT" in plain.unseen
+        plain.fail("MFP has ended it")
+        ending = asyncio.create_task(plain.stand_down())
+        await asyncio.sleep(0.05)
+        plain.there = True
+        _filled(plain, "ETHUSDT", 98.91)
+        clock.ms += 11 * MIN
+        await asyncio.sleep(0.5)
+        n = len(_closes(plain))
+        hub.done.set()
+        await asyncio.sleep(0.05)
+        ending.cancel()
+        return n
+
+    assert asyncio.run(scenario()) == 1
+
+
+def test_a_close_that_lands_the_account_on_the_floor_is_not_sent_twice(tmp_path, clock, quick):
+    """The sell's fill takes the closed balance through the floor, and the position's "closed" event
+    is still to come. The failed account must not send that trade a second sell."""
+
+    def answers(r, method, path, body):
+        if path.startswith("/v1/positions?"):
+            return 200, {"data": []}
+        if path.endswith("/close"):
+            if len(_closes(r)) > 1:
+                return 404, {"error": {"code": "position_not_found"}}
+            order = {"id": "c1", "client_order_id": body["client_order_id"]}
+            return 201, {"data": order | {"status": "filled", "fill_price": 50.0}}
+        return None
+
+    async def scenario():
+        hub, (plain, _) = _build(tmp_path, clock, answers)
+        hub.arms = [plain]
+        hub.on_book(_book("ETHUSDT", 98.9))
+        await _beat()
+        b = _filled(plain, "ETHUSDT", 98.91)
+        pid = plain.positions["ETHUSDT"]["id"]
+        clock.ms += 10 * MIN
+        for _ in range(50):
+            await asyncio.sleep(0.01)
+            if _closes(plain):
+                break
+        sell = _closes(plain)[0][2]["client_order_id"]
+        plain.on_account_frame(
+            _fill_frame(plain, "ETHUSDT", sell, "sell", b["size"], 40.0, True, fid="c1")
+        )
+        await asyncio.sleep(0.01)  # the closed event is in the next packet
+        gone = {"id": pid, "market_id": "binance|ETHUSDT"}
+        plain.on_account_frame(_frame(plain, "position", event="closed", position=gone))
+        await asyncio.sleep(0.1)
+        return plain
+
+    plain = asyncio.run(scenario())
+    assert plain.eval.failed == 1 and len(_closes(plain)) == 1
+    assert _log(plain, "position_read") == []
+
+
+def test_a_due_sell_does_not_wait_for_another_coins_fills_read(tmp_path, clock, quick):
+    """ETH is due and its position's id is not known; the one read finds it, and also a position for a
+    SOL buy of unknown fate. MFP then holds the fills read back. ETH's sell must not wait for it."""
+
+    def more(r, method, path, body):
+        if path.startswith("/v1/positions?"):
+            rows = [_one_position("ETHUSDT", "px"), _one_position("SOLUSDT", "py")]
+            return 200, {"data": rows}
+        if path.endswith("/close"):
+            return 201, {"data": {"id": "c1", "status": "filled", "fill_price": 99.5}}
+        return None
+
+    async def scenario():
+        hub, (plain, _) = _build(tmp_path, clock, _fills_at(98.91, more))
+        hub.arms = [plain]
+        gate, inner = asyncio.Event(), plain.send
+
+        async def send(method, path, body=None, idem=None, tries=3):
+            if path.startswith("/v1/fills"):
+                await gate.wait()
+                return 429, {}
+            return await inner(method, path, body, idem, tries)
+
+        plain.send = send
+        hub.on_book(_book("ETHUSDT", 98.9))
+        await _beat()
+        plain.unseen["SOLUSDT"] = {"t": clock.ms, "cid": f"{plain.prefix}-1-SOLUSDT-b"}
+        plain.log("account_down", error="closed None")
+        clock.ms += 10 * MIN
+        await asyncio.sleep(0.3)
+        n = len(_closes(plain))
+        gate.set()
+        await asyncio.sleep(0.05)
+        plain.done.set()
+        return n
+
+    assert asyncio.run(scenario()) == 1
+
+
+def test_the_last_look_closes_the_state_files_trade_when_the_fills_cannot_be_read(
+    tmp_path, clock, monkeypatch, capsys
+):
+    """The state file holds ETH (its position's id not yet saved). MFP shows ETH and also SOL, which
+    the state file does not know, and will not let the fills be read. ETH is sold; SOL is left alone
+    and named; the stop is not a clean one."""
+
+    async def before():
+        hub, (plain, _) = _build(tmp_path, clock, _fills_at(98.91))
+        hub.on_book(_book("ETHUSDT", 98.9))
+        await _beat()
+        assert "ETHUSDT" in plain.held and plain.ids == {}
+        for task in plain.closers.values():
+            task.cancel()
+
+    asyncio.run(before())
+    sent = []
+
+    async def start_rest(self):
+        self.http, self.account_id = _Http(), "acct"
+        self.symbol_of |= {"binance|ETHUSDT": "ETHUSDT", "binance|SOLUSDT": "SOLUSDT"}
+
+    async def send(self, method, path, body=None, idem=None, tries=3):
+        sent.append((method, path.split("?")[0]))
+        if path.startswith("/v1/fills"):
+            return 429, {}
+        if path.startswith("/v1/positions") and method == "GET":
+            rows = [_one_position("ETHUSDT", "p1"), _one_position("SOLUSDT", "p9")]
+            return 200, {"data": rows}
+        if path.startswith("/v1/orders"):
+            return 200, {"data": []}
+        return 201, {"data": {"status": "filled", "fill_price": 98.0}}
+
+    monkeypatch.setattr(da.DropArm, "start_rest", start_rest)
+    monkeypatch.setattr(da.DropArm, "send", send)
+    monkeypatch.setattr(da, "LOOK_CLOSE_S", 0.0)
+    flat = asyncio.run(da.last_look(KEY, PLAIN, tmp_path))
+    said = capsys.readouterr().out
+    closes = [p for m, p in sent if p.endswith("/close")]
+    assert closes == ["/v1/positions/p1/close"] and flat is False
+    assert "COULD NOT READ THE FILLS" in said and "SOLUSDT" in said
