@@ -106,3 +106,42 @@ def test_one_trade_a_coin_when_asked():
     rows = [(100, "A", 1.0, 0.0), (105, "A", 1.0, 0.0), (105, "B", 1.0, 0.0)]
     assert list(_run(rows, one_per_coin=True)["taken"]) == [0, 2]
     assert list(_run(rows)["taken"]) == [0, 1, 2]
+
+
+# ---- the model add-on (rb_model_live, rb_model_history)
+
+
+def test_the_line_against_a_prior_low_is_into_under_or_through():
+    from analysis.momentum.review import rb_model_live as ml
+
+    # a down alert, normal range 0.5%: within 0.5% of the low is "into"
+    assert ml.state(100.3, 100.0, 0.5, down=True) == "into"
+    assert ml.state(99.8, 100.0, 0.5, down=True) == "into"
+    assert ml.state(101.0, 100.0, 0.5, down=True) == "under"  # the low is still ahead
+    assert ml.state(99.0, 100.0, 0.5, down=True) == "through"  # already below it
+    assert ml.state(101.0, 100.0, 0.5, down=False) == "through"  # an up alert above the high
+    assert ml.state(99.0, float("nan"), 0.5, down=True) == "unknown"
+
+
+def test_a_rule_is_summed_by_alert_and_by_moment():
+    from analysis.momentum.review import rb_model_live as ml
+
+    val = np.array([1.0, 1.0, 1.0, -3.0, np.nan])
+    moment = np.array(["a", "a", "a", "b", "b"])
+    got = ml.summary("x", np.ones(5, bool), val, moment)
+    assert got["alerts"] == 4 and got["moments"] == 2
+    assert got["avg_pct"] == 0.0 and got["avg_of_moments_pct"] == -1.0
+    assert got["moments_up"] == 1 and got["in_profit"] == 3
+
+
+def test_the_gap_between_two_rules_is_redrawn_by_whole_days():
+    from analysis.momentum.review import rb_model_history as mh
+
+    rng = np.random.default_rng(1)
+    day = np.repeat(np.arange(200), 10).astype(str)
+    val = rng.normal(0, 1, 2000)
+    a = np.arange(2000) % 2 == 0
+    val[a] += 0.5
+    point, lo, hi = mh.paired(a, np.ones(2000, bool), val, day)
+    assert lo < point < hi and lo > 0  # half the rows are 0.5 better: the gap to all rows is +0.25
+    assert point == pytest.approx(0.25, abs=0.1)

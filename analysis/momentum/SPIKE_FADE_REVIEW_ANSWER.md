@@ -5,14 +5,17 @@ Written 2026-12-22 in answer to `SPIKE_FADE_REVIEW_PACKET.md`, in the order its 
 - **Whose numbers.** Every number marked "mine" comes from code written for this review from sections 2 and 3
   of the packet (`analysis/momentum/review/`), before the project's replay code was opened. The project's code
   was read afterwards for claim 5 only, and its saved alert tables were compared with mine row by row.
-- **What was touched.** Nothing was started, stopped or traded. No account and no server was contacted. The
-  year folders were not merged (they are joined in memory). New data: public Binance archive files, about
+- **What was touched.** Nothing was started, stopped or traded. No account was contacted. The server was
+  not contacted for the review itself; on 2026-12-23, on the owner's word, the Sandbox 6 and 7 log folder was
+  copied from it once, read only, for the section on the model. The year folders were not merged (they are
+  joined in memory). New data: public Binance archive files, about
   1.2 GB, in `data/review_rebuild/` (not in the repository). For December 22 only, a few minutes of
   TradingView's Binance bars around each touch.
 - **Reading the tables.** "x% / y%" is account return / drawdown. Ranges in brackets are 5% to 95%.
 
 Contents: the short version. Claim by claim. 1 would any finding change a rule or stop the start. 2 worth
-knowing, changes nothing. 3 better ideas. What was not checked. How to rerun.
+knowing, changes nothing. 3 better ideas. 4 the model and the Sandbox 6 and 7 logs (added 2026-12-23). What
+was not checked. How to rerun.
 
 ---
 
@@ -32,6 +35,11 @@ knowing, changes nothing. 3 better ideas. What was not checked. How to rerun.
   four refused closes.
 - **The "unexplained point" about late fills (packet 4.5) has an explanation**, and it is not a fault in the
   replay.
+- **Added 2026-12-23, section 4: the model and the Sandbox 6 and 7 logs.** The arms do what is written
+  (all 65 live forecasts reproduce). Both accounts are down after 18 trades, on one short that ran 10%
+  against them. On history the model sorted the drops in two of three periods, one of them never seen
+  before, and picked almost every drop of the 2025-10-10 crash. In the three-slot account, buying every drop
+  made as much or more in two of the three periods. The shorts the model picks lost in all three.
 
 ---
 
@@ -425,12 +433,134 @@ from +0.060% to +0.017%. The new plan ignores levels. Is that a gap?
 
 ---
 
+## 4. The model and the Sandbox 6 and 7 logs (added 2026-12-23)
+
+Not in the packet's claims list. The owner asked for it before a final view on the model arms against the
+drops-only plan. Same method: my own code first (`rb_model_live.py`, `rb_model_history.py`), the project's
+code read only for the written rules, then compared.
+
+### 4.1 Sandbox 6 and 7, live: 2026-12-20 23:01 UTC to 2026-12-23 16:30 UTC
+
+65 alerts in 22 moments (a moment is one 15-minute bar and side). Both arms saw the same 65 and made the
+same 65 forecasts. 18 trades each.
+
+| | Sandbox 6 (2 x room) | Sandbox 7 (4 x room) |
+|---|---|---|
+| Balance of the simulated $10,000 | $9,926.98 | $9,843.33 |
+| Trades in profit | 11 of 18 | 11 of 18 |
+| The worst trade | -$104.83 | -$219.09 |
+| Everything else together | +$31.81 | +$62.42 |
+
+- **One trade is the result.** A ZEC short at 19:53 UTC on December 22, forecast +0.51%: ZEC ran 10% further
+  up in the ten minutes. The model picked 4 of the 29 short alerts.
+- **The program does what is written.**
+  - The model file on the server is the file on the PC (same checksum).
+  - All 65 logged forecasts are what that file gives (largest gap 0.000005%).
+  - The logged inputs match my rebuild from the archive on the 61 touches through December 22, except one
+    input on two touches: ONDO at 00:14 and 00:28 UTC on December 22 logged the prior day's level as
+    "unknown". Just after midnight UTC the program does not yet have the day that just closed. Neither
+    decision changes with the right level.
+  - 18 of 18 entries and 18 of 18 timed exits were accepted at the first try. Fill against the line: 0.07%
+    better on average (middle 0.01% better), worst 0.50% worse.
+  - The price feed dropped 20 times, 177 seconds in all, two of them 61 seconds.
+- **A log detail to fix, not a trading fault.** Inputs are logged to six decimals. From the logged inputs 27
+  of 65 forecasts do not reproduce (by up to 0.30%, and one sits on the other side of the trade cut), because
+  the trees split on the last binary digit of the hour's sine and cosine. With the hour put back at full
+  precision all 65 match. Log the hour itself, or the inputs unrounded.
+
+**The same alerts under each rule.** In and out at the logged book (buy at the ask, sell at the bid, ten
+minutes), less the owner's fee of 0.02%. 64 of 65 alerts have a book ten minutes on.
+
+| Rule | Alerts | Moments | Average | Moments in profit |
+|---|---|---|---|---|
+| Every alert | 64 | 22 | -0.095% | 13 |
+| The model's picks | 26 | 13 | -0.276% | 9 |
+| The model's picks without the ZEC short | 25 | 12 | +0.131% | 9 |
+| The model's skips | 38 | 12 | +0.029% | 6 |
+| Buy every drop, no model | 35 | 14 | +0.219% | 12 |
+| Drops the model picked | 22 | 9 | +0.158% | 8 |
+| Drops the model skipped | 13 | 7 | +0.324% | 5 |
+| Every short | 29 | 8 | -0.474% | 1 |
+| Shorts the model picked | 4 | 4 | -2.659% | 1 |
+| Shorts the model skipped | 25 | 5 | -0.124% | 1 |
+
+- Three days and 22 moments settle nothing about which rule earns more. 50 of the 65 alerts came on
+  December 22.
+- What it does show: the arms' loss so far is a short, and the drops-only plan never shorts.
+- The replay reads the same alerts the same way (line fill, archive bars, 0.045%, 61 alerts): the model's
+  picks -0.325%, buy every drop +0.131%.
+
+### 4.2 The model on history, rebuilt week by week
+
+**What was built.** The written rules only: the 23 inputs, the tree settings in the saved file, taught on
+the 45 days before each cut, rebuilt every 7 days, an alert traded when the forecast is above 0.032%. Results
+after 0.045%, line fill, scored on the 34 MyFundedPerps coins.
+
+**The reading, written in the script before the first run.**
+
+- "Sorts the drops": picked drops less skipped drops is above zero and beats at least 57 of 60 scrambled
+  copies (the same model taught on results slid along its teaching alerts).
+- "Beats buying every drop": picked drops less every drop has a 5% to 95% range above zero.
+- Three periods, read separately.
+
+**Two passes.** The first taught on the 34 coins only. It did not reproduce the project's sorting on the 155
+days, and the number of coins taught on was the one known difference, so a second pass was added: taught on
+every coin in the archive folder (147 and 173 coins), as the deployed file is. The reading was not changed.
+The table is the second pass.
+
+| | Jul 2024 to May 2025 | Jul 2025 to May 2026 | Jul 16 to Dec 17 2026 |
+|---|---|---|---|
+| Had the model been run on it | No | Yes (TVB-55) | Yes, the arms were designed on it |
+| Every drop, no model | 3,087: +0.261% | 4,547: -0.274% | 2,742: +0.059% |
+| Drops the model picked | 2,133: +0.373% | 2,975: -0.476% | 1,812: +0.134% |
+| Drops the model skipped | 954: +0.010% | 1,572: +0.109% | 930: -0.086% |
+| Scrambled copies that sorted as well, of 60 | 1 | 37 | 1 |
+| Picked drops less every drop | +0.112 (+0.040 to +0.190) | -0.202 (-0.515 to +0.031) | +0.075 (+0.013 to +0.139) |
+| Sorts the drops / beats every drop | Yes / yes | No / no | Yes / yes |
+| Shorts the model picked | 1,760: -0.055% | 2,236: -0.118% | 1,025: -0.071% |
+| The model's picks, shorts included | 3,893: +0.180% | 5,211: -0.322% | 2,837: +0.060% |
+
+The same three rules as a $10,000 account, 10% a trade, three slots, the middle of 60 same-minute orders:
+
+| | Jul 2024 to May 2025 | Jul 2025 to May 2026 | Jul 16 to Dec 17 2026 |
+|---|---|---|---|
+| Every drop, no model (the Sandbox 8 trade) | +41.6% / 3.7% | +12.8% / 14.3% | +10.4% / 4.8% |
+| Drops the model picked | +30.4% / 3.7% | +7.7% / 16.0% | +11.5% / 3.4% |
+| The model's picks, shorts included (the Sandbox 6 and 7 trade) | +30.4% / 4.4% | +6.5% / 15.8% | +5.2% / 5.5% |
+
+- **The project's numbers on the model reproduce.** Unseen year: 5,211 picks at -0.322% and 2,975 picked
+  drops at -0.476%, against the receipt's 5,214 at -0.329% and 2,990 at -0.479%. The 155 days: 2,837 picks at
+  +0.060%, picked drops +0.134% against skipped -0.086%, 1 scrambled copy of 60 as good; the receipt has
+  2,864 at +0.060%, +0.115% against -0.044%, 1 of 60.
+- **New: on July 2024 to May 2025, where the model had never been run, it sorted the drops.** Picked +0.373%,
+  skipped +0.010%, 1 scrambled copy of 60 as good. The first pass agrees: +0.369% against +0.018%, none of
+  60. Drops by fifth of forecast, lowest to highest: +0.00, +0.06, +0.14, +0.09, +1.02.
+- **It failed where it mattered most.** On 2025-10-10 it picked 126 of the 136 drops, and those averaged
+  -13.4%. Without that day it still did not sort that year: picked +0.097%, every drop +0.107%.
+- **The sorting on the 155 days needs the other coins.** Taught on the 34 coins only: picked +0.057%, skipped
+  +0.063%, 23 scrambled copies of 60 as good. The live arms use the file taught on 173.
+- **Sorting the drops did not raise the account.** With three slots, every drop made more in two of the
+  three periods. In 2024 to 2025 the skipped drops were flat, not losers, and skipping them left slots
+  empty (1,029 trades against 1,437). On the 155 days the picked drops made slightly more with less
+  drawdown.
+- **The shorts are the drag.** The shorts the model picks lost in all three periods, in both passes. They
+  are in Sandbox 6 and 7 and not in the drops-only plan. A model arm that buys drops only has not been run
+  live.
+- **Limits.** The 2024 to 2025 result is one run of my rebuild, not of the deployed file. My liquidity rank
+  is my own definition; the other 22 inputs equal the project's on all 34,984 alerts the two share. The
+  second pass was added after the first was read.
+
+---
+
 ## What was not checked
 
 - **Survivors (packet 9.5).** No list of coins the venue or Binance dropped is in the repository.
 - **Packet section 6** (28-day ranges at the live size) and **4.4** (pass and fail rates). Not in the claims
   list. 1(a) bears on the loss-switch columns of both.
-- **The model (4.7)** and the Sandbox 6 and 7 logs, which are on the server.
+- **The deployed model file on history.** Section 4 rebuilds the model week by week with my code; the one
+  saved file (taught to 2026-12-17) has only its live forecasts checked.
+- **The liquidity rank as the project computes it.** Mine is my own definition (22 of 23 inputs equal the
+  project's on 34,984 alerts; the rank tracks it at 0.97).
 - **The true order outside the eleven days.**
 - **Whether the venue refuses a market close in a fast market.** Documentation only.
 
@@ -451,6 +581,8 @@ Data fetched from the public Binance archive, each file checked against its publ
 | `rb_first_touch build` then `rb_claim9` | Claim 9 | `review_claim9_first_touch.json` |
 | `rb_tv_dec22` | Claim 8, December 22 on TradingView's bars (recorded by hand in the script, no download) | `review_claim8_dec22_tv_bars.json` |
 | `rb_extra` | Every other number here (sections `tables`, `live`, `late`, `trace`, `sizes`, `watch`, `baseline`) | `review_extra_checks.json`, `review_claim8_touch_detail.json` |
+| `rb_model_live` | Section 4.1, from a copy of the server's log folder (not in the repository) | `review_model_live.json` |
+| `rb_model_history 34`, then `rb_model_history wide` | Section 4.2 | `review_model_history_34.json`, `review_model_history_wide.json` |
 
 - `rb_core.py` is the line, the alert and the result. `rb_account.py` is the three-slot account.
   `tests/test_review_rebuild.py` covers both.

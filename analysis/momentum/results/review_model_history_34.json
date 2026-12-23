@@ -1,0 +1,406 @@
+{
+ "inputs": [
+  "side is up",
+  "line distance %",
+  "normal 15m range %",
+  "minutes into the bar",
+  "other coins already alerting this bar",
+  "alerts last hour, same way",
+  "alerts last hour, other way",
+  "same coin alerted last bar",
+  "weekend",
+  "US-open hour",
+  "hour (sin)",
+  "hour (cos)",
+  "floor set the line",
+  "liquidity rank",
+  "into the prior day",
+  "under the prior day",
+  "through the prior day",
+  "into the prior week",
+  "under the prior week",
+  "through the prior week",
+  "into the prior month",
+  "under the prior month",
+  "through the prior month"
+ ],
+ "trees": {
+  "n_estimators": 200,
+  "learning_rate": 0.05,
+  "num_leaves": 15,
+  "min_child_samples": 100,
+  "subsample": 0.8,
+  "subsample_freq": 1,
+  "colsample_bytree": 0.8,
+  "random_state": 51,
+  "n_jobs": 1,
+  "deterministic": true,
+  "force_row_wise": true,
+  "verbose": -1
+ },
+ "placebos": 60,
+ "Jul 2024 to May 2025": {
+  "scored_days": 318,
+  "every alert": {
+   "n": 6128,
+   "avg": 0.093,
+   "range": [
+    0.005,
+    0.183
+   ]
+  },
+  "buy every drop": {
+   "n": 3087,
+   "avg": 0.261,
+   "range": [
+    0.111,
+    0.42
+   ]
+  },
+  "every short": {
+   "n": 3041,
+   "avg": -0.078,
+   "range": [
+    -0.181,
+    0.016
+   ]
+  },
+  "the model's picks": {
+   "n": 3822,
+   "avg": 0.187,
+   "range": [
+    0.067,
+    0.309
+   ]
+  },
+  "drops the model picked": {
+   "n": 2132,
+   "avg": 0.369,
+   "range": [
+    0.183,
+    0.569
+   ]
+  },
+  "drops the model skipped": {
+   "n": 955,
+   "avg": 0.018,
+   "range": [
+    -0.149,
+    0.183
+   ]
+  },
+  "shorts the model picked": {
+   "n": 1690,
+   "avg": -0.044,
+   "range": [
+    -0.156,
+    0.067
+   ]
+  },
+  "shorts the model skipped": {
+   "n": 1351,
+   "avg": -0.121,
+   "range": [
+    -0.274,
+    0.002
+   ]
+  },
+  "picked drops less skipped drops": 0.352,
+  "scrambled copies at or above that gap": 0,
+  "scrambled copies at or above the picks' average": 0,
+  "scrambled gap 5 / 50 / 95": [
+   -0.348,
+   -0.088,
+   0.204
+  ],
+  "picked drops less every drop": [
+   0.109,
+   0.028,
+   0.191
+  ],
+  "the model's picks less every drop": [
+   -0.074,
+   -0.159,
+   0.009
+  ],
+  "drops by fifth of forecast, lowest to highest": [
+   -0.014,
+   0.186,
+   0.078,
+   0.224,
+   0.828
+  ],
+  "forecast and result, rank correlation on drops": 0.14,
+  "account, 10% a trade, three slots: every drop": {
+   "return_pct": 41.6,
+   "drawdown_pct": 3.7,
+   "trades": 1437
+  },
+  "account, 10% a trade, three slots: picked drops": {
+   "return_pct": 36.8,
+   "drawdown_pct": 3.7,
+   "trades": 1051
+  },
+  "reading": {
+   "the model sorts the drops": true,
+   "beats buying every drop": true
+  },
+  "account, 10% a trade, three slots: the model's picks, shorts included (what the arms trade)": {
+   "return_pct": 39.9,
+   "drawdown_pct": 4.2,
+   "trades": 2275
+  }
+ },
+ "Jul 2025 to May 2026": {
+  "scored_days": 320,
+  "every alert": {
+   "n": 8774,
+   "avg": -0.192,
+   "range": [
+    -0.616,
+    0.064
+   ]
+  },
+  "buy every drop": {
+   "n": 4547,
+   "avg": -0.274,
+   "range": [
+    -0.991,
+    0.161
+   ]
+  },
+  "every short": {
+   "n": 4227,
+   "avg": -0.105,
+   "range": [
+    -0.214,
+    -0.009
+   ]
+  },
+  "the model's picks": {
+   "n": 4822,
+   "avg": -0.201,
+   "range": [
+    -0.689,
+    0.102
+   ]
+  },
+  "drops the model picked": {
+   "n": 2694,
+   "avg": -0.228,
+   "range": [
+    -0.918,
+    0.226
+   ]
+  },
+  "drops the model skipped": {
+   "n": 1853,
+   "avg": -0.34,
+   "range": [
+    -1.065,
+    0.106
+   ]
+  },
+  "shorts the model picked": {
+   "n": 2128,
+   "avg": -0.165,
+   "range": [
+    -0.349,
+    -0.021
+   ]
+  },
+  "shorts the model skipped": {
+   "n": 2099,
+   "avg": -0.044,
+   "range": [
+    -0.126,
+    0.038
+   ]
+  },
+  "picked drops less skipped drops": 0.111,
+  "scrambled copies at or above that gap": 22,
+  "scrambled copies at or above the picks' average": 25,
+  "scrambled gap 5 / 50 / 95": [
+   -0.852,
+   -0.449,
+   0.719
+  ],
+  "picked drops less every drop": [
+   0.045,
+   -0.011,
+   0.109
+  ],
+  "the model's picks less every drop": [
+   0.073,
+   -0.097,
+   0.323
+  ],
+  "drops by fifth of forecast, lowest to highest": [
+   -0.047,
+   -0.643,
+   -0.179,
+   -0.636,
+   0.137
+  ],
+  "forecast and result, rank correlation on drops": 0.066,
+  "account, 10% a trade, three slots: every drop": {
+   "return_pct": 12.8,
+   "drawdown_pct": 14.3,
+   "trades": 1902
+  },
+  "account, 10% a trade, three slots: picked drops": {
+   "return_pct": 10.0,
+   "drawdown_pct": 15.8,
+   "trades": 1266
+  },
+  "reading": {
+   "the model sorts the drops": false,
+   "beats buying every drop": false
+  },
+  "2025-10-10": {
+   "drops": 136,
+   "picked": 111,
+   "avg of the picked": -9.11,
+   "avg of the skipped": -28.24,
+   "without that day: picked drops": {
+    "n": 2583,
+    "avg": 0.153,
+    "range": [
+     0.038,
+     0.267
+    ]
+   },
+   "without that day: every drop": {
+    "n": 4411,
+    "avg": 0.107,
+    "range": [
+     0.016,
+     0.189
+    ]
+   },
+   "without that day: picked less every drop": [
+    0.046,
+    -0.013,
+    0.105
+   ]
+  },
+  "account, 10% a trade, three slots: the model's picks, shorts included (what the arms trade)": {
+   "return_pct": 0.1,
+   "drawdown_pct": 16.2,
+   "trades": 2632
+  }
+ },
+ "Jul 16 to Dec 17 2026": {
+  "scored_days": 155,
+  "every alert": {
+   "n": 4800,
+   "avg": -0.001,
+   "range": [
+    -0.068,
+    0.069
+   ]
+  },
+  "buy every drop": {
+   "n": 2742,
+   "avg": 0.059,
+   "range": [
+    -0.027,
+    0.149
+   ]
+  },
+  "every short": {
+   "n": 2058,
+   "avg": -0.08,
+   "range": [
+    -0.175,
+    0.011
+   ]
+  },
+  "the model's picks": {
+   "n": 2913,
+   "avg": 0.034,
+   "range": [
+    -0.039,
+    0.115
+   ]
+  },
+  "drops the model picked": {
+   "n": 1891,
+   "avg": 0.057,
+   "range": [
+    -0.051,
+    0.172
+   ]
+  },
+  "drops the model skipped": {
+   "n": 851,
+   "avg": 0.063,
+   "range": [
+    -0.043,
+    0.166
+   ]
+  },
+  "shorts the model picked": {
+   "n": 1022,
+   "avg": -0.008,
+   "range": [
+    -0.096,
+    0.079
+   ]
+  },
+  "shorts the model skipped": {
+   "n": 1036,
+   "avg": -0.151,
+   "range": [
+    -0.318,
+    -0.001
+   ]
+  },
+  "picked drops less skipped drops": -0.006,
+  "scrambled copies at or above that gap": 23,
+  "scrambled copies at or above the picks' average": 9,
+  "scrambled gap 5 / 50 / 95": [
+   -0.226,
+   -0.025,
+   0.212
+  ],
+  "picked drops less every drop": [
+   -0.002,
+   -0.044,
+   0.042
+  ],
+  "the model's picks less every drop": [
+   -0.025,
+   -0.077,
+   0.023
+  ],
+  "drops by fifth of forecast, lowest to highest": [
+   0.076,
+   0.112,
+   -0.105,
+   -0.044,
+   0.256
+  ],
+  "forecast and result, rank correlation on drops": 0.001,
+  "account, 10% a trade, three slots: every drop": {
+   "return_pct": 10.4,
+   "drawdown_pct": 4.8,
+   "trades": 1122
+  },
+  "account, 10% a trade, three slots: picked drops": {
+   "return_pct": 9.1,
+   "drawdown_pct": 4.5,
+   "trades": 846
+  },
+  "reading": {
+   "the model sorts the drops": false,
+   "beats buying every drop": false
+  },
+  "account, 10% a trade, three slots: the model's picks, shorts included (what the arms trade)": {
+   "return_pct": 3.5,
+   "drawdown_pct": 6.6,
+   "trades": 1517
+  }
+ },
+ "taught_on": "34"
+}
