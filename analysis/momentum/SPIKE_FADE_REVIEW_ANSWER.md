@@ -37,8 +37,9 @@ was not checked. How to rerun.
   replay.
 - **Added 2026-12-23, section 4: the model and the Sandbox 6 and 7 logs.** The arms do what is written
   (all 65 live forecasts reproduce). Both accounts are down after 18 trades, on one short that ran 10%
-  against them. On history the model sorted the drops in two of three periods, one of them never seen
-  before, and picked almost every drop of the 2025-10-10 crash. In the three-slot account, buying every drop
+  against them. On history the model sorted the drops in two of three periods and picked almost every drop
+  of the 2025-10-10 crash. (Corrected 2026-12-23: this line said one of the two periods was "never seen
+  before". The project had run the model on it in TVB-56; see the correction in 4.2.) In the three-slot account, buying every drop
   made as much or more in two of the three periods. The shorts the model picks lost in all three.
 
 ---
@@ -510,13 +511,13 @@ The table is the second pass.
 
 | | Jul 2024 to May 2025 | Jul 2025 to May 2026 | Jul 16 to Dec 17 2026 |
 |---|---|---|---|
-| Had the model been run on it | No | Yes (TVB-55) | Yes, the arms were designed on it |
+| Had the model been run on it | Yes (TVB-56, as an account; corrected, this said No) | Yes (TVB-55) | Yes, the arms were designed on it |
 | Every drop, no model | 3,087: +0.261% | 4,547: -0.274% | 2,742: +0.059% |
 | Drops the model picked | 2,133: +0.373% | 2,975: -0.476% | 1,812: +0.134% |
 | Drops the model skipped | 954: +0.010% | 1,572: +0.109% | 930: -0.086% |
 | Scrambled copies that sorted as well, of 60 | 1 | 37 | 1 |
 | Picked drops less every drop | +0.112 (+0.040 to +0.190) | -0.202 (-0.515 to +0.031) | +0.075 (+0.013 to +0.139) |
-| Sorts the drops / beats every drop | Yes / yes | No / no | Yes / yes |
+| Sorts the drops / beats every drop | Yes / yes | No / no | Yes / yes by this code, not repeated by the project's (see the correction) |
 | Shorts the model picked | 1,760: -0.055% | 2,236: -0.118% | 1,025: -0.071% |
 | The model's picks, shorts included | 3,893: +0.180% | 5,211: -0.322% | 2,837: +0.060% |
 
@@ -532,7 +533,15 @@ The same three rules as a $10,000 account, 10% a trade, three slots, the middle 
   drops at -0.476%, against the receipt's 5,214 at -0.329% and 2,990 at -0.479%. The 155 days: 2,837 picks at
   +0.060%, picked drops +0.134% against skipped -0.086%, 1 scrambled copy of 60 as good; the receipt has
   2,864 at +0.060%, +0.115% against -0.044%, 1 of 60.
-- **New: on July 2024 to May 2025, where the model had never been run, it sorted the drops.** Picked +0.373%,
+- **Correction, 2026-12-23, from the project's check of this section (packet 13.5).** Two things here were
+  wrong or too strong. (a) The model HAD been run on July 2024 to May 2025: TVB-56 has it as an account
+  (+26.0% / 5.8%; drops only +28.1% / 3.8%; receipt, TVB-56 table). I had read that table and still wrote
+  "never run". What is new below is only how it sorts the drops there. (b) "Beats every drop: yes" on July
+  to December 2026 holds in my build (+0.013 to +0.139) and not in the project's (-0.005 to +0.120): it
+  does not survive a second build. The project also found that without its five best days the first
+  year's gain over every drop touches zero (-0.009 to +0.124). The two builds give the same yes or no on
+  88% to 91% of alerts.
+- **On July 2024 to May 2025 the model sorted the drops.** Picked +0.373%,
   skipped +0.010%, 1 scrambled copy of 60 as good. The first pass agrees: +0.369% against +0.018%, none of
   60. Drops by fifth of forecast, lowest to highest: +0.00, +0.06, +0.14, +0.09, +1.02.
 - **It failed where it mattered most.** On 2025-10-10 it picked 126 of the 136 drops, and those averaged

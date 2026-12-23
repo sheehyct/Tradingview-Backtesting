@@ -5,6 +5,118 @@
 
 ---
 
+## Session TVB-57 review: the drops-only packet rebuilt with separate code by a second model; the model and the Sandbox 6 and 7 logs checked; two rules changed on the owner's word; a Helsinki relay server set up (COMPLETE)
+
+**Date:** 2026-12-22 to 2026-12-23
+**Status:** COMPLETE. The review the packet asked for is written, pushed and itself checked by the
+packet's author (TVB-58). Nothing was built, started, stopped or traded by this session. Suite 728
+passed, 3 skipped, with `tests/test_spike_fade_drop_arm.py` left out: that file belongs to the
+TVB-59 build in progress in another terminal and had one failing test at this close. Ruff clean.
+
+**Note on this file.** No entries exist here for TVB-52 to TVB-56, TVB-58 or TVB-59. Their record
+is `analysis/momentum/SPIKE_FADE_RECEIPT.md`, the review packet and `docs/ARM_LEDGER.md`.
+
+### The owner's asks and rulings, in his terms
+
+- Prove the packet, do not attack or defend it: rebuild section 10's claims with own code before
+  opening the project's, claims 8 and 9 first. Read only.
+- "Wouldn't you think this is something we should do before providing the final answer?" (on my
+  first opinion, given with the model and the Sandbox 6 and 7 logs unchecked). He then gave the
+  word for one read of the server.
+- **Proceed with the drops-only plan; do not reopen the model's training.**
+- **Keep the kill switch, not a "when not to buy" model.** One crash cannot teach a model.
+- **Two rule changes, confirmed 2026-12-23:** Sandbox 9's loss switch reads every alert, bought or
+  skipped; the ten-minute sell is retried until flat and every try logged.
+- At the close: one last review, possibly one Codex review, then deploy.
+
+### What was found
+
+- **Claims 1, 2, 3, 5, 6, 7 confirmed.** Alerts identical on 21,177 rows.
+- **Claim 8 (replay against live) confirmed.** All 65 Sandbox 5 touches of December 22 are in the
+  replay, 62 in the same minute; the line matches on 3,220 coin-bars; live buys +0.213% a trade
+  against +0.196% in the replay.
+- **Claim 9 (true order of touches).** The three-slot benefit holds without a switch (+39.7% with a
+  4.3% drawdown, +34.5% with 12.2%). The first 3% loss switch does NOT trip on 2025-10-10: the three
+  slots held ETH, UNI and AAVE, which closed 0.5%, 2.8% and 2.6% down. Jul 2025 to Dec 2026: +27.6%
+  with a 12.7% drawdown, against the packet's +32.0% with 6.1%.
+- **The new switch (reads every alert), run once at 3% and 24 hours:** +21.1% / 3.1% and +29.1% /
+  5.9% in the true order. About half the return given up in a calm year, drawdown halved over the
+  crash. TVB-58 replayed it under the live rules: +20.7% / 3.2% and +28.3% / 5.9%.
+- **Sandbox 6 and 7, December 20 to 23.** All 65 logged forecasts reproduce from the model file;
+  the file on the server is the file on the PC. After 18 trades the accounts stood at $9,926.98 and
+  $9,843.33; one ZEC short the model picked (about 10% against it in ten minutes) is the whole loss.
+  Two small faults that touched no trade: the prior-day level reads "unknown" just after midnight
+  UTC, and the log rounds the inputs to six decimals.
+- **The model on history, rebuilt.** It sorted the drops on Jul 2024 to May 2025 and on Jul to Dec
+  2026, not on the crash year (it picked 126 of 136 drops on 2025-10-10). With three slots, buying
+  every drop made as much or more in two of three periods. The shorts it picks lost in all three.
+- **Two statements of mine were wrong and are corrected in the answer (found by TVB-58, packet
+  13.5):** the model HAD been run on Jul 2024 to May 2025 (TVB-56); and "beats every drop" on Jul to
+  Dec 2026 does not repeat under the project's own code. I also told the owner the first of these
+  in chat.
+
+### Context for next session
+
+- **TVB-59 is being built in another terminal:** `analysis/momentum/spike_fade_drop_arm.py`,
+  `deploy/spike-fade-drop-arm.service`, `tests/test_spike_fade_drop_arm.py`, all untracked at this
+  close. Its docstring says the owner approved the whole rule table on 2026-12-23. This session did
+  not read or change those files beyond the docstring.
+- The server log copy is at `analysis/momentum/data/spike_fade/sandbox_model_vps_copy/` (ignored by
+  git). The server was read once, on the owner's word; the word is per session.
+- **A second server exists (Helsinki, set up 2026-12-23):** a relay for Binance's public data,
+  reached by a free host name, password login off. No recorder runs on it. Its address and token
+  are in no file of this repo. The sibling repo's deploy README still says nothing is deployed.
+- TradingView's connector serves Binance bars (daily call quota); the public archive is one day
+  late and works from the US.
+
+### Files created/modified
+
+- `analysis/momentum/SPIKE_FADE_REVIEW_ANSWER.md` (new; the answer, sections 1 to 4)
+- `analysis/momentum/review/` (new): `rb_fetch`, `rb_core`, `rb_account`, `rb_live_match`,
+  `rb_first_touch`, `rb_claim9`, `rb_lookahead`, `rb_claims`, `rb_extra`, `rb_tv_dec22`,
+  `rb_model_live`, `rb_model_history`
+- `analysis/momentum/results/review_*.json` (new, ten files)
+- `tests/test_review_rebuild.py` (new, 13 tests)
+- `analysis/momentum/SPIKE_FADE_REVIEW_PACKET.md` (section 2 and a note at the top, on the owner's
+  word); `docs/ARM_LEDGER.md` (the TVB-57 card)
+
+### Open
+
+- [ ] The last review of the TVB-59 program before it starts (owner, 2026-12-23).
+- [ ] A Codex review before deployment: the owner said "possibly"; not requested yet.
+- [ ] `tests/test_spike_fade_drop_arm.py::test_every_alert_is_read_whatever_happened_to_it` failed
+      at this close (the other terminal's work in progress).
+- [ ] Before any start: ending the two programs on the owner's computer (Sandbox 2, and 3 to 5) to
+      free price connections, and the owner's word to connect to the server. Not verified by this
+      session whether either has happened.
+- [ ] A model arm that buys drops only has never been run live. It can be read from the Sandbox 6
+      and 7 logs through 2027-01-17 without a new arm. Not proposed as an arm.
+- [ ] Answer section 4.2: the deployed model file itself was not run on history; the liquidity
+      rank input is my own definition (the other 22 inputs match the project's).
+- [ ] The relay server: no recorder, no own domain, deploy README not updated.
+
+### External Review (for Codex / cloud review agents)
+
+> For Codex / other external review agents: review THIS session's work (range
+> below) and write a verbatim assessment to docs/reviews/tvb57-review-codex-audit.md.
+> See docs/EXTERNAL_REVIEW_PROTOCOL.md.
+
+- Review status: N/A for this session's own commits (the session is itself a review, and TVB-58
+  checked it: packet section 13). A Codex review before deployment is the owner's open decision;
+  its subject would be the TVB-59 program once committed.
+- Commits to review: `4a9f1ed..HEAD-OF-CLOSE` on `main` (see REVIEW_REQUEST.md for the pinned sha).
+  4a9f1ed is the commit the session started from. The range also holds ae5a609 (TVB-58, another
+  session).
+- Scope / what changed: a second, separate rebuild of the packet's nine claims, the live logs and
+  the model; two rule lines in packet section 2.
+- Focus areas (if ever reviewed): that `review/` imports none of the project's replay code; the
+  true-order replay of the eleven liquidation days; the walk-forward cut (no alert whose hold
+  closes after the cut is taught on).
+- Reviewed by: the packet's author (TVB-58), for sections 1(a), 3.2 and 4.
+- Findings: packet section 13.5; folded into the answer as dated corrections.
+
+---
+
 ## Session TVB-51: first sandbox trades read for best and worst point; an exit replay; a walk-forward what-if; two model-filtered arms sized as a $10,000 prop account, built and started on the owner's server (COMPLETE)
 
 **Date:** 2026-12-20

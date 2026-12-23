@@ -12,39 +12,42 @@
 
 - Status: N/A
   <!-- REQUESTED | RETURNED (audit file written) | ADDRESSED | N/A -->
-- **No review is requested.** The owner's standing word, 2026-11-21: no external reviews while
-  the work is exploratory. A review will be requested when a line of this research is about to
-  become a notice field, a watch table or a rule.
+- **No review is requested yet.** On 2026-12-23 the owner said a Codex review before the next
+  deployment is possible ("possibly one codex review before deployment"). He has not asked for it.
+  Its subject would be the TVB-59 program (`analysis/momentum/spike_fade_drop_arm.py`, its service
+  file and its tests), which was NOT committed when this file was written. The session that commits
+  that program rewrites this file with pinned commits if he asks.
 - Earlier requests that were never picked up stay set aside: TVB-45 (`a914880..04d8612`) and
-  TVB-44. No audit file exists for either, nor for TVB-46, TVB-47, TVB-49, TVB-50 or TVB-51.
-- Latest session: TVB-51 (2026-12-20). Exploratory: the first sandbox trades read for best and
-  worst point with an exit replay, a walk-forward what-if on the replayed alerts, a tree model on
-  live inputs, and two model-filtered sandbox arms sized as a $10,000 prop account, started as a
-  service on the owner's server. Real orders on sandbox accounts only (simulated money). No
-  engine change, no Pine, no prereg.
+  TVB-44. No audit file exists for either, nor for TVB-46, TVB-47 or TVB-49 to TVB-56.
+- Latest session: the TVB-57 review (2026-12-22 to 2026-12-23). It is itself a review: a second
+  model rebuilt the nine claims of `analysis/momentum/SPIKE_FADE_REVIEW_PACKET.md` with separate
+  code (`analysis/momentum/review/`) and answered in `SPIKE_FADE_REVIEW_ANSWER.md`. The packet's
+  author checked that answer in TVB-58 (packet section 13). Read only: nothing built, started,
+  stopped or traded.
 
 ## Commits (for the record, not a work order)
 
 | Repo | Local path | Range / commits |
 |------|------------|-----------------|
-| tradingview-backtesting (this repo, `main`) | `C:/Strat_Trading_Bot/tradingview-backtesting` | `3501cd4..7da929c` (3501cd4 is the commit the session started from). |
+| tradingview-backtesting (this repo, `main`) | `C:/Strat_Trading_Bot/tradingview-backtesting` | `4a9f1ed..{pending push}` (4a9f1ed is the commit the session started from; the range also holds ae5a609, TVB-58, another session). |
 
-Raw bars, the model file and the sandbox logs are gitignored and re-fetchable or re-recordable;
-the run commands are at the end of the receipt.
+Raw bars, trade data, the model file and the sandbox logs are gitignored and re-fetchable or
+re-recordable; the rerun commands are at the end of the answer.
 
-## If a review is asked for later
+## If the Codex review is asked for
 
-Read first: `analysis/momentum/SPIKE_FADE_RECEIPT.md` (the two TVB-51 sections), then
-`spike_fade_model_arm.py` (its docstring holds every rule), `spike_fade_model.py`,
-`spike_fade_walkforward.py`, `spike_fade_exit_replay.py`, and the changed parts of
-`spike_fade_sandbox.py`.
+Read first: packet section 2 (the rules, with the two lines changed 2026-12-23) and section 13,
+then the program's docstring (it holds every rule), then `SPIKE_FADE_REVIEW_ANSWER.md` sections 1
+and 3.2.
 
-Focus areas: that the live row builder and the history's give the same numbers and a fit cannot
-see past its cut; the walk-forward's daily freeze and its no-leak test; the simulated account
-(floor with open trades at bid / ask, target on closed trades, attempts, fees at the owner's
-rate); the cap on open trades and the room-based size; what a restart does to open trades and to
-the book; the choice of the prior levels, made on the scored period; whether every receipt
-sentence is carried by a script's printed output and both directions are stated with equal
-weight.
+Focus areas: that the program does each line of packet section 2 and nothing else; the loss switch
+(reads EVERY drop alert, bought or skipped; the middle of the book at the touch to the middle ten
+minutes later, less 0.045%; 3%; 24 hours from the reading; kept across a restart and across a
+failed account); the ten-minute sell retried until flat with every try logged; three open at most
+and the room-based size; the simulated $10,000 account (floor with open trades counted, target on
+closed trades, fees at the owner's rate); that it refuses any key that is not a sandbox key; what a
+restart or a feed outage does to open trades, waiting readings and the pause; MFP's shared limits
+beside the running model arms (requests a minute, price connections); that no key, account id or
+server address is in the repo.
 
-Write any audit to `docs/reviews/tvb51-codex-audit.md` (copy `docs/reviews/_TEMPLATE.md`).
+Write any audit to `docs/reviews/tvb59-codex-audit.md` (copy `docs/reviews/_TEMPLATE.md`).
