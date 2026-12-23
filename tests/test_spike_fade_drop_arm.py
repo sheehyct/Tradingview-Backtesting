@@ -2012,6 +2012,56 @@ def test_a_replayed_fill_of_a_buy_with_no_answer_is_a_trade_and_is_sold(
     assert qty == pytest.approx(b["size"]) and len(_closes(plain)) == 1
 
 
+def test_a_replayed_fill_of_an_older_buy_is_not_taken_for_the_buy_on_its_way(
+    tmp_path, clock, quick
+):
+    """A buy is on its way and its answer is slow. MFP replays a fill the program never saw, of an
+    EARLIER buy on the same coin. That is not this buy's proof: the trade is the one MFP's answer
+    names, timed from that answer, and nothing is taken from the replayed fill."""
+
+    def answers(r, method, path, body):
+        if path.startswith("/v1/positions?"):
+            return 200, {"data": [_one_position()]}
+        if path.endswith("/close"):
+            return 201, {"data": {"id": "c1", "status": "filled", "fill_price": 99.5}}
+        return None
+
+    async def scenario():
+        hub, (plain, _) = _build(tmp_path, clock, answers)
+        hub.arms = [plain]
+        gate, inner, t0 = asyncio.Event(), plain.send, clock.ms
+
+        async def send(method, path, body=None, idem=None, tries=3):
+            if path != "/v1/orders":
+                return await inner(method, path, body, idem, tries)
+            b = body()
+            plain.calls.append((method, path, b, idem))
+            await gate.wait()
+            order = {"id": "ordB", "client_order_id": b["client_order_id"], "status": "filled"}
+            return 201, {"data": order | {"size": b["size"], "fill_price": 98.91, "settled_at": t0}}
+
+        plain.send = send
+        hub.on_book(_book("ETHUSDT", 98.9))
+        await _beat()
+        b = _orders(plain)[0][2]
+        older = sb.order_id_for(plain.k - BAR, "ETHUSDT", "buy", plain.prefix)
+        assert "ETHUSDT" in plain.pending and older != b["client_order_id"]
+        fill = _fill_frame(plain, "ETHUSDT", older, "buy", b["size"], 97.0, fid="ordA")
+        plain.on_account_frame(fill | {"replay": True})
+        after_replay = dict(plain.held)
+        gate.set()
+        await _beat()
+        await _beat()
+        held = dict(plain.held)
+        plain.done.set()
+        return plain, after_replay, held, b
+
+    plain, after_replay, held, b = asyncio.run(scenario())
+    assert not after_replay and _log(plain, "replayed_fill_taken") == []
+    assert held["ETHUSDT"]["cid"] == b["client_order_id"]
+    assert _log(plain, "entry_clash") == []
+
+
 def test_a_failed_arm_sells_a_trade_the_stream_shows_after_its_first_read(
     tmp_path, clock, quick, monkeypatch
 ):

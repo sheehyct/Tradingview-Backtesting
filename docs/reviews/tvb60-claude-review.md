@@ -185,8 +185,38 @@ replayed events, and none of 328 fills was a replayed one. Numbers 1 and 3 need 
 seen yet. Numbers 2, 5 and 6 need MFP to hold back a read at the wrong moment, which the shared read
 budget makes possible.
 
-Limits: the random runs were on the afternoon's earlier versions, not repeated on the final file. No
-crash-and-restart was in them.
+**The recheck of the fixed program.** The second reader was then asked to run its random trades
+again on the file as fixed, and to read the fixes for a defect they bring in. What its result files
+show, read here (its own written account had not arrived when this was written):
+
+| Mix of faults | Runs | Trades | Most open | Problem runs |
+|---|---|---|---|---|
+| None; slow and lost answers; stream drops; a kept stream that replays; MFP's feed behind; floor hits; all of these together | 200 | 8,248 | 3 | 0 |
+| The same with the service stopped and started (137 stops) or crashed and restarted (123) | 40 | 2,152 | 3 | 0 |
+| The same with the arm failing for good (19 times) | 20 | 319 | 3 | 1, traced: no effect |
+| Position reads up to 9 seconds old, alone and with each of the above | 125 | 4,262 | 3 | 0 |
+| **Position reads that leave out an open position (3 reads in 10)** | 25 | 956 | **4** | **10** |
+
+- No stop said "flat" with something open. One stop of 137 ended "not confirmed" with a trade open:
+  MFP answered neither the close nor the read in that run, and the stop said so. That is its job.
+- The one flagged run in the third row: an arm that had already failed for good kept its note of an
+  unanswered buy after its last read showed nothing open. A failed arm does not buy; nothing follows.
+- Six of the mixes were run side by side on the program before and after the seven fixes: the same
+  counts in five, and 787 trades against 789 in the sixth (a kept stream that replays, which is
+  where the fixes act).
+- **One new case, in the fix for number 3:** a replayed fill of an OLDER buy on a coin was taken as
+  the trade while a new buy on that coin was on its way. It needs a buy MFP never showed for ninety
+  seconds on a live stream, then a replay of it in the fraction of a second another buy is out.
+  Tightened: only the fill that names the buy counts. Test added.
+- **The last row is a limit, not a defect of the fixes.** When MFP's list of open positions leaves
+  out a position that is open and more than ten seconds old, the program believes it: the trade is
+  settled as an estimate, the position is found again later and booked a second time, and in one run
+  a fourth trade was open beside it. The program before the fixes does the same (side by side, 9
+  problem runs of 25 each). MFP's documents describe no such answer and the logs show none.
+  Section 9.
+
+Limits: none of this is MFP. The stand-in answers as the documents and the logs say MFP does, plus
+the faults named.
 
 ## 9. What is left as it is, and what none of this can show
 
@@ -201,6 +231,9 @@ Left, and why:
 - No lock stops two copies of the program running on one folder. `check` can no longer write, which
   was the way it could happen by accident.
 - The ten seconds after MFP's "reconnect" notice (section 7).
+- The program believes MFP's list of open positions once a trade is ten seconds old (section 8, the
+  last row). A guard would be a second read before a trade is settled as gone, paid for from the 60
+  reads an hour. Not built: nothing says MFP gives such an answer.
 - The report splits an alert into traded, sent with no fill seen, and not traded. Codex's fuller
   split (admitted, sent, filled, settled, by trade across restarts) is not built.
 - Alerts that fire while the program is down are never read (the owner's ruling 2).
@@ -223,9 +256,11 @@ What no test or replay here can show:
 
 ## 10. What was run
 
-- The whole suite: **809 passed, 3 skipped, no known failure** (before the session: 761 passed, 3
-  skipped, 1 known failure). The program's own test file went from 33 tests to 79. Ruff clean.
+- The whole suite: **810 passed, 3 skipped, no known failure** (before the session: 761 passed, 3
+  skipped, 1 known failure). The program's own test file went from 33 tests to 80. Ruff clean.
 - The second reader's ten proofs, kept outside the repo: 9 failed before its fixes, 10 pass after.
+- Its random trades on the fixed file: about 15,900 over 410 runs (section 8).
+- The five windows once more after the last tightening: the result files did not change.
 - The changed program on the real trades of five windows: the four crash days of TVB-59 and
   2026-08-22 04:30 to 06:30 UTC. Trades, results, the failed account and the switch times of the four
   days are as stored before the changes. Receipt, section TVB-60.
@@ -237,4 +272,4 @@ What no test or replay here can show:
 The commit before any code of this session is `5c99e8d`. Each part is its own commit: `f94e331` the
 shared runner (the only one that touches the program on Sandbox 6 and 7, and only once that service
 is restarted), `6e3938f` the drops-only program, `8e88ffe` the evidence, `fcb8b45` the reading,
-`da562e4` the second reader's fixes.
+`da562e4` the second reader's fixes, and one small commit after it for the replayed-fill tightening.

@@ -27,7 +27,7 @@ the TVB-60 entry at the top of `docs/HANDOFF.md`, then `docs/reviews/tvb60-claud
 8 and 9), then `analysis/momentum/spike_fade_drop_arm.py` from its docstring. Most useful: any path that
 leaves a filled buy with no sell, or sends a sell to the wrong position, when two things go wrong at once;
 the stop's last look; and the two edits to `spike_fade_sandbox.py` against the three programs that run it.
-Expected from `uv run pytest tests -q`: 809 passed, 3 skipped, no known failure.
+Expected from `uv run pytest tests -q`: 810 passed, 3 skipped, no known failure.
 
 ---
 

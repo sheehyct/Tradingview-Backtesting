@@ -84,7 +84,8 @@ And from a second reader of the change, the same day (rare paths, each with its 
 - A buy of unknown fate keeps its slot for as long as a position is on its coin, so a failed arm still
   knows to close it.
 - A buy's fill that MFP replays after a dropped stream is a trade: with the answer lost that fill is
-  the proof, and with the answer still to come the answer no longer finds a record in its way.
+  the proof, and with the answer still to come the answer no longer finds a record in its way. Only
+  the fill that names that buy counts, not an older buy's on the same coin.
 - A failed arm takes up a trade the stream shows after its first read, at once.
 - The stop's last look sells the state file's trades first and reads MFP's fills only for a position
   the state file does not know, for 15 seconds at most; if MFP will not say, that position is named
@@ -279,6 +280,7 @@ class DropArm(ModelArm):
         ] = {}  # coin -> its position's id, so a stop can close without a read
         self.refused: set[str] = set()  # our closes that MFP accepted and then ended unfilled
         self.unseen: dict[str, dict] = {}  # coin -> {t, cid}: a buy whose fate is not known yet
+        self.going: dict[str, str] = {}  # coin -> the id of the buy on its way, until MFP answers
         self.adopted: dict[str, int] = {}  # order ids and our ids already counted from an answer
         self.stream_up = False  # the account stream: False from a drop until the state is known
         self.stream_since = 0  # when it last came up (ms)
@@ -488,6 +490,7 @@ class DropArm(ModelArm):
         """One market buy. MFP's answer "filled" is the trade; a refusal frees the slot; anything else
         keeps the slot until it is known what became of the order."""
         cid, seen = order_id_for(k, s, side, self.prefix), {}
+        self.going[s] = cid
         try:
             m = self.markets[s]
             size = order_size(notional, line, m["size_step"], m["min_size"], m["min_notional"])
@@ -559,6 +562,7 @@ class DropArm(ModelArm):
             print(f"[{self.arm.name}] market order for {s} failed: {e!r}", flush=True)
         finally:
             self.pending.discard(s)
+            self.going.pop(s, None)
 
     def enter(self, s: str, cid: str, side: str, size: float, order: dict) -> None:
         """MFP answered that the buy filled. The trade is booked and its ten minutes start here,
@@ -1133,11 +1137,12 @@ class DropArm(ModelArm):
             self.check_floor()  # a close can itself land the closed balance on the floor
             return
         cid = f.get("client_order_id") or ""
-        waited = s in self.pending or self.unseen.get(s, {}).get("cid") == cid
+        waited = cid in (self.going.get(s), self.unseen.get(s, {}).get("cid"))
         if frame.get("replay") and fresh and waited and s not in self.held:
             if cid.startswith(self.prefix + "-"):
-                # MFP kept the stream and replays what it missed: the fill of a buy whose fate was not
-                # known. That is the proof. (The shared code opens no trade from a replayed fill.)
+                # MFP kept the stream and replays what it missed: the fill of the very buy that is on
+                # its way or of unknown fate, by its id. That is the proof. (The shared code opens no
+                # trade from a replayed fill, and an older buy's fill on the coin is not this one's.)
                 self.log("replayed_fill_taken", s=s, cid=cid, id=f.get("id"))
                 self.on_entry_fill(s, f)
         if (

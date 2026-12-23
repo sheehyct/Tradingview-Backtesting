@@ -176,6 +176,7 @@ has been stopped or started.
 - Every late event of a position already closed and booked is left aside, not only its "closed".
 - A buy of unknown fate keeps its slot while a position is on its coin, so a failed arm still sells it.
 - A buy's fill that MFP replays after a dropped stream is a trade, with or without the buy's answer.
+  Only the fill that names that buy counts.
 - A failed arm takes up a trade the stream shows after its first read, at once.
 - The stop sells the state file's trades first and reads MFP's fills only for a position that file does
   not know; if MFP will not say whose it is, the position is named, left alone, and the stop is not clean.

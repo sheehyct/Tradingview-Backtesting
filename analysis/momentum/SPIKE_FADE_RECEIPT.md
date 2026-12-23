@@ -1057,6 +1057,14 @@ section 2). Still built, not started. Full account: `docs/reviews/tvb60-claude-r
   and a late feed: never more than three open, every trade booked once, the latest sell 224 seconds late.
 - How rare these paths are: the six arms run so far opened the account stream 125 times, 71 after a drop,
   and MFP gave a new stream with a snapshot every time; none of 328 fills was a replayed one.
+- Random trades again on the fixed program, about 15,000 over 385 runs with stops, crashes, failed
+  arms and position reads up to 9 seconds old added: never more than three open, no stop that said
+  "flat" with something open, and counts that match the program before the fixes. One more
+  contrived case turned up and was tightened (a replayed fill counts only for the buy it names).
+- A limit it showed in 25 more runs (956 trades), the same before and after: if MFP's list of open
+  positions leaves out a position that is open, the program believes it. A trade was booked twice
+  in 10 of the 25 and once a fourth trade was open. Not built against; MFP's documents describe no
+  such answer.
 - The five windows above were run again on the final program: the result files did not change.
 - Detail: `docs/reviews/tvb60-claude-review.md`, sections 7 and 8.
 
