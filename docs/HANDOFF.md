@@ -84,8 +84,9 @@ is `analysis/momentum/SPIKE_FADE_RECEIPT.md`, the review packet and `docs/ARM_LE
 
 - [ ] The last review of the TVB-59 program before it starts (owner, 2026-12-23).
 - [ ] A Codex review before deployment: the owner said "possibly"; not requested yet.
-- [ ] `tests/test_spike_fade_drop_arm.py::test_every_alert_is_read_whatever_happened_to_it` failed
-      at this close (the other terminal's work in progress).
+- [x] `tests/test_spike_fade_drop_arm.py::test_every_alert_is_read_whatever_happened_to_it` failed
+      at this close (the other terminal's work in progress). Passing minutes later, fixed by the
+      TVB-59 terminal: full suite 755 passed, 3 skipped, that file included (still uncommitted).
 - [ ] Before any start: ending the two programs on the owner's computer (Sandbox 2, and 3 to 5) to
       free price connections, and the owner's word to connect to the server. Not verified by this
       session whether either has happened.
