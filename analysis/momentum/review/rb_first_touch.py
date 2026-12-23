@@ -11,6 +11,10 @@ For every drop alert on a day with trade data:
                 whatever the tape shows.
 
     uv run python -m analysis.momentum.review.rb_first_touch build
+    uv run python -m analysis.momentum.review.rb_first_touch build added   # TVB-60: 2026-08-22, its own file
+
+The eleven days' table is never rewritten by `build added`: every published number that reads it stays
+reproducible. A day added later goes to first_touch_added.parquet and is read only where asked for.
 """
 
 from __future__ import annotations
@@ -28,6 +32,10 @@ CRASH = (
     "2024-08-05 2024-12-09 2025-02-03 2025-04-07 2025-09-22 2025-10-10 2025-11-21 2026-01-31"
     " 2026-02-05 2026-08-19 2026-12-04"
 ).split()
+# TVB-60 (2026-12-23): the morning the Codex review's slot-order test failed on. Not one of the eleven
+# days the earlier work was read on; kept in its own file.
+ADDED = ("2026-08-22",)
+OUT_ADDED = OUT.with_name("first_touch_added.parquet")
 DELAYS = (1_000, 4_000)
 HOLD_MS = rc.HOLD * rc.MIN
 COMMISSION = 0.02
@@ -50,6 +58,24 @@ def tape(symbol: str, day: str):
     t, p, m = tr["t"].to_numpy(), tr["p"].to_numpy(dtype=float), tr["m"].to_numpy()
     bid, ask = _ffill(p, m), _ffill(p, ~m)
     return t, p, bid, ask
+
+
+def crossing(t: np.ndarray, mid: np.ndarray, mid_ms: int, line: float) -> int:
+    """The row of the mid touch itself. `mid_ms` is its millisecond and several trades can share one:
+    the last of them can be far from the price that crossed (XMR, 2024-12-09 21:03:07.425: 171.68 at the
+    crossing, 170.08 by the last trade of that millisecond). Found by the Codex review of TVB-59."""
+    i0, i1 = np.searchsorted(t, [mid_ms, mid_ms + 1])
+    with np.errstate(invalid="ignore"):
+        hit = np.nonzero(mid[i0:i1] <= line)[0]
+    return int(i0 + hit[0]) if len(hit) else int(i1 - 1)
+
+
+def table(added: bool = False) -> pd.DataFrame:
+    """The eleven days' table; with `added`, the days of ADDED as well (when that file was built)."""
+    f = pd.read_parquet(OUT)
+    if added and OUT_ADDED.exists():
+        f = pd.concat([f, pd.read_parquet(OUT_ADDED)], ignore_index=True)
+    return f
 
 
 def touches(alerts: pd.DataFrame) -> pd.DataFrame:
@@ -95,24 +121,26 @@ def touches(alerts: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def build() -> pd.DataFrame:
+def build(days: tuple | list = CRASH, out=OUT) -> pd.DataFrame:
     frames = []
-    for table in ("first", "second"):
-        ev = rc.cached(table)[0]
-        e = ev[(ev["side"] == "down") & ev["day"].isin(CRASH)]
+    for name in ("first", "second"):
+        ev = rc.cached(name)[0]
+        e = ev[(ev["side"] == "down") & ev["day"].isin(days)]
+        if not len(e):
+            continue
         f = touches(e)
         f = f.merge(e[["symbol", "k", "entry", "ret10", "late", "low0", "c0"]], on=["symbol", "k"])
-        f["table"] = table
+        f["table"] = name
         frames.append(f)
-        print(table, len(e), "drops on the eleven days,", len(f), "with a tape", flush=True)
-    out = pd.concat(frames, ignore_index=True)
-    out.to_parquet(OUT, index=False)
-    return out
+        print(name, len(e), f"drops on the {len(days)} days,", len(f), "with a tape", flush=True)
+    got = pd.concat(frames, ignore_index=True)
+    got.to_parquet(out, index=False)
+    return got
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["build"]:
-        d = build()
+    if sys.argv[1:] in (["build"], ["build", "added"]):
+        d = build(ADDED, OUT_ADDED) if sys.argv[2:] else build()
         print(
             d.groupby("day")
             .agg(

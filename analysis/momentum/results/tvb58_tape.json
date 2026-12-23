@@ -3,8 +3,12 @@
  "levels": {
   "2.0%": {
    "bad by bar": 157,
-   "bad by book": 144,
-   "bad by both": 143,
+   "bad by book": 143,
+   "bad by both": 142,
+   "as first published: bad by book / by both": [
+    144,
+    143
+   ],
    "2025-10-10, bad readings known before the collapse": 22,
    "2025-10-10, first known at": "2025-10-10 15:31:45"
   },
@@ -12,20 +16,32 @@
    "bad by bar": 138,
    "bad by book": 128,
    "bad by both": 125,
+   "as first published: bad by book / by both": [
+    128,
+    125
+   ],
    "2025-10-10, bad readings known before the collapse": 20,
    "2025-10-10, first known at": "2025-10-10 15:31:45"
   },
   "3.0%": {
    "bad by bar": 116,
-   "bad by book": 100,
-   "bad by both": 98,
+   "bad by book": 101,
+   "bad by both": 99,
+   "as first published: bad by book / by both": [
+    100,
+    98
+   ],
    "2025-10-10, bad readings known before the collapse": 13,
    "2025-10-10, first known at": "2025-10-10 21:03:57"
   },
   "3.5%": {
    "bad by bar": 93,
-   "bad by book": 84,
-   "bad by both": 82,
+   "bad by book": 86,
+   "bad by both": 83,
+   "as first published: bad by book / by both": [
+    84,
+    82
+   ],
    "2025-10-10, bad readings known before the collapse": 8,
    "2025-10-10, first known at": "2025-10-10 21:03:57"
   },
@@ -33,6 +49,10 @@
    "bad by bar": 84,
    "bad by book": 72,
    "bad by both": 71,
+   "as first published: bad by book / by both": [
+    72,
+    71
+   ],
    "2025-10-10, bad readings known before the collapse": 6,
    "2025-10-10, first known at": "2025-10-10 21:03:57"
   },
@@ -40,15 +60,29 @@
    "bad by bar": 68,
    "bad by book": 59,
    "bad by both": 58,
+   "as first published: bad by book / by both": [
+    59,
+    58
+   ],
    "2025-10-10, bad readings known before the collapse": 0,
    "2025-10-10, first known at": "2025-10-10 21:22:38"
   },
   "6.0%": {
    "bad by bar": 60,
-   "bad by book": 56,
-   "bad by both": 56,
+   "bad by book": 57,
+   "bad by both": 57,
+   "as first published: bad by book / by both": [
+    56,
+    56
+   ],
    "2025-10-10, bad readings known before the collapse": 0,
    "2025-10-10, first known at": "2025-10-10 21:22:38"
   }
+ },
+ "touch price": {
+  "what": "the middle of the book at the touch: the crossing trade's own (used below), against the last trade of the same millisecond (as first published, TVB-58)",
+  "touches where a later trade shared the millisecond": 275,
+  "of them, already back above the line by the last trade": 46,
+  "largest change in a reading, points": 1.767879994511845
  }
 }

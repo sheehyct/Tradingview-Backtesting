@@ -11,16 +11,34 @@ tape    The reading as the program will take it (middle of the book at the touch
         later, less 0.045%) on the trades of the eleven days, against the bar reading the replay uses.
 model   The review's model rebuild (answer section 4.2) alert by alert against the forecasts this project
         saved in TVB-56, before the review existed; then scrambled copies under this project's code.
+orders  TVB-60, after the Codex review of TVB-59 (C1): the prop account opened on every day at 2 x room
+        under EIGHT orderings of the alerts that share a minute, where `switch` used two. Pass, fail and
+        still open by ordering, and the moment of every failure. Then the same with 2026-08-22 in its
+        measured order (review/rb_first_touch build added). A sensitivity table: no failure odds follow
+        from it. Written to results/tvb60_slot_order.json.
 
     uv run python -m analysis.momentum.spike_fade_amended_switch switch      # about 45 s each
     uv run python -m analysis.momentum.spike_fade_amended_switch tape
     uv run python -m analysis.momentum.spike_fade_amended_switch model
+    uv run python -m analysis.momentum.spike_fade_amended_switch orders
+    uv run python -m analysis.momentum.spike_fade_amended_switch triples
+
+triples TVB-60: the morning `orders` fails on, 2026-08-22, on its real trades. 22 coins alerted inside one
+        minute (05:09 UTC) and three get the slots. For every set of three of them: a fresh $10,000 account
+        buys $1,000 of each at its own touch (the stand-in ask), holds ten minutes, and is marked at the
+        stand-in bid along the way, less 0.01% a fill. Does equity touch $9,500 on the prices as they
+        came? Marked twice: at the last trade of each 150 ms (what the program is sent) and at the lowest
+        trade of each 150 ms (the worst it could have been shown). Written to results/tvb60_triples.json.
+
+TVB-60 also changed `tape`: the middle of the book at the touch is the crossing trade's own, not the last
+trade of that millisecond (Codex C2). Both counts are in the result.
 """
 
 from __future__ import annotations
 
 import json
 import sys
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -37,22 +55,26 @@ from analysis.momentum.review import rb_core as rc
 from analysis.momentum.review import rb_first_touch as ft
 
 OUT = str(Path(__file__).parent / "results" / "tvb58_{}.json")
+OUT_ORDERS = Path(__file__).parent / "results" / "tvb60_slot_order.json"
+OUT_TRIPLES = Path(__file__).parent / "results" / "tvb60_triples.json"
+ORDERINGS = range(8)
 ARMS = ("no switch", "first switch", "amended switch")
 LEVELS = (0.02, 0.025, 0.03, 0.035, 0.04, 0.05, 0.06)
 WORKERS = 8
 _C: dict = {}
 
 
-def get(period: str) -> tuple[dict, np.ndarray]:
-    """The drops, and each one's true place inside its minute (NaN off the eleven days)."""
-    if period not in _C:
+def get(period: str, added: bool = False) -> tuple[dict, np.ndarray]:
+    """The drops, and each one's true place inside its minute (NaN off the eleven days; with `added`,
+    off the eleven days and 2026-08-22)."""
+    if (period, added) not in _C:
         d, e = dc.drops(period)
-        f = pd.read_parquet(ft.OUT)[["symbol", "t", "print_ms"]]
+        f = ft.table(added)[["symbol", "t", "print_ms"]]
         key = pd.DataFrame({"symbol": e["symbol"].astype(str), "t": e["t_trig"]})
         j = key.merge(f, on=["symbol", "t"], how="left")
         assert len(j) == len(e)
-        _C[period] = d, ((j["print_ms"] - j["t"]) / rc.MIN).to_numpy()
-    return _C[period]
+        _C[period, added] = d, ((j["print_ms"] - j["t"]) / rc.MIN).to_numpy()
+    return _C[period, added]
 
 
 def order(d: dict, place: np.ndarray, seed: int, true: bool) -> np.ndarray:
@@ -146,6 +168,124 @@ def switch() -> dict:
     return rep
 
 
+# ---------------------------------------------------------------- which three coins get the slots
+
+
+def starts(job: tuple) -> tuple:
+    """One ordering: the account opened on every day of the period; how each ended, and at what minute."""
+    period, arm, seed, added = job
+    d, place = get(period, added)
+    o = order(d, place, seed, True)
+    m, kw, out = d["minute"][o], rule(d, arm), []
+    day = d["minute"] // 1440
+    for start in range(
+        int(day.min()), int(day.max()) - 60
+    ):  # at least 60 days to run, as in `switch`
+        x = dc.run(d, o[np.searchsorted(m, start * 1440) :], mult=2.0, first=True, **kw)
+        out.append((x["ends"][0], int(x["ended"][0])) if x["ends"] else ("open", -1))
+    return job, out
+
+
+def orders() -> dict:
+    jobs = [
+        (p, arm, s, added)
+        for added in (False, True)
+        for p in (("seen",) if added else ("reserve", "seen"))  # 2026-08-22 is in the later period
+        for arm in (ARMS[0], ARMS[2])
+        for s in ORDERINGS
+    ]
+    rep: dict = {
+        "what": "prop account at 2 x room opened on every day with at least 60 days to run; orderings 0"
+        " and 1 are the two the TVB-58 table used; a sensitivity table, not failure odds",
+        "periods": {"reserve": "Jul 2024 to May 2025", "seen": "Jul 2025 to Dec 2026"},
+    }
+    with ProcessPoolExecutor(WORKERS) as pool:
+        for (p, arm, s, added), v in pool.map(starts, jobs):
+            ends = [e for e, _ in v]
+            at = Counter(str(pd.Timestamp(m * 60, unit="s"))[:16] for e, m in v if e == "failed")
+            days = "eleven days and 2026-08-22" if added else "eleven days"
+            rep.setdefault(f"{p} | {arm} | true order on the {days}", {})[f"ordering {s}"] = {
+                "starts": len(v),
+                "passed": ends.count("passed"),
+                "failed": ends.count("failed"),
+                "open": ends.count("open"),
+                "failed at, UTC": dict(sorted(at.items())),
+            }
+    return rep
+
+
+def triples(day: str = "2026-08-22", minute: str = "05:09", stake: float = 1_000.0) -> dict:
+    from itertools import combinations
+
+    grid, fee = 150, 0.0001
+    m0 = rc.ms(day) + (int(minute[:2]) * 60 + int(minute[3:])) * rc.MIN
+    f = ft.table(added=True)
+    f = f[(f["day"] == day) & (f["mid_ms"] >= m0) & (f["mid_ms"] < m0 + rc.MIN)]
+    f = f.sort_values("mid_ms").drop_duplicates("symbol")
+    end = int(f["mid_ms"].max()) + ft.HOLD_MS + rc.MIN
+    edges = np.arange(m0, end + grid, grid)
+    coins, last, worst = [], [], []
+    for r in f.itertuples():
+        t, _p, bid, ask = ft.tape(r.symbol, day)
+        i = ft.crossing(t, (bid + ask) / 2, int(r.mid_ms), float(r.line))
+        qty, out = stake / ask[i], int(r.mid_ms) + ft.HOLD_MS
+        j = np.searchsorted(t, out, side="right") - 1
+        sold = qty * (bid[j] - ask[i]) - stake * fee - qty * bid[j] * fee
+        k = (
+            np.searchsorted(t, edges, side="right") - 1
+        )  # the last trade at or before each grid time
+        seen = np.where(k >= 0, bid[np.maximum(k, 0)], np.nan)
+        low = seen.copy()  # the lowest bid-side trade inside each 150 ms
+        lo = pd.Series(bid).groupby(np.searchsorted(edges, t, side="left")).min()
+        idx = lo.index.to_numpy()
+        ok = idx < len(edges)
+        low[idx[ok]] = np.fmin(low[idx[ok]], lo.to_numpy()[ok])
+        paths = []
+        for mark in (seen, low):
+            eq = qty * (mark - ask[i]) - stake * fee
+            eq = np.where(edges < r.mid_ms, 0.0, np.where(edges >= out, sold, eq))
+            paths.append(np.nan_to_num(eq))
+        coins.append(r.symbol)
+        last.append(paths[0])
+        worst.append(paths[1])
+    last, worst = np.array(last), np.array(worst)
+    rows = []
+    for c in combinations(range(len(coins)), 3):
+        a, b = last[list(c)].sum(0), worst[list(c)].sum(0)
+        rows.append((c, float(a.min()), float(b.min()), float(a[-1])))
+    low_a, low_b = np.array([r[1] for r in rows]), np.array([r[2] for r in rows])
+    room = dc.BASE - dc.FLOOR if hasattr(dc, "BASE") else 500.0
+    order = list(f["symbol"])
+    name = lambda c: [coins[i].replace("USDT", "") for i in c]  # noqa: E731
+    pick = {tuple(sorted(name(r[0]))): r for r in rows}
+    one = lambda r: {"lowest equity, as sent": round(10_000 + r[1], 2), "lowest equity, worst trade": round(10_000 + r[2], 2), "after the three sales": round(10_000 + r[3], 2)}  # fmt: skip  # noqa: E731
+    by_coin = {
+        coins[i].replace("USDT", ""): int(sum(1 for r in rows if i in r[0] and r[1] <= -room))
+        for i in range(len(coins))
+    }
+    return {
+        "what": f"{day} {minute} UTC: every set of three of the coins that alerted in that minute, on a"
+        " fresh $10,000 account at 2 x room ($1,000 a trade), on the day's real trades",
+        "coins, in the order their lines were touched": [s.replace("USDT", "") for s in order],
+        "sets of three": len(rows),
+        "equity touches $9,500, marked at the last trade of each 150 ms": int(
+            (low_a <= -room).sum()
+        ),
+        "equity touches $9,500, marked at the lowest trade of each 150 ms": int(
+            (low_b <= -room).sum()
+        ),
+        "lowest equity over the sets, 5 / 50 / 95, as sent": [
+            round(10_000 + x, 2) for x in np.quantile(low_a, [0.05, 0.5, 0.95])
+        ],  # fmt: skip
+        "the first three touched": {"coins": order[:3]}
+        | one(pick[tuple(sorted(s.replace("USDT", "") for s in order[:3]))]),  # fmt: skip
+        "DOGE, WLD, XLM (the failing draw of the bar replay)": one(pick[("DOGE", "WLD", "XLM")])
+        if ("DOGE", "WLD", "XLM") in pick
+        else None,  # fmt: skip
+        "failing sets a coin is in, as sent": dict(sorted(by_coin.items(), key=lambda kv: -kv[1])),
+    }
+
+
 # ---------------------------------------------------------------- the reading on real trades
 
 
@@ -165,8 +305,20 @@ def coin_day(key: tuple[str, str]) -> list[tuple]:
         due = r.mid_ms + ft.HOLD_MS
         if r.mid_ms < 0 or due > t[-1]:
             continue
-        a, b = np.searchsorted(t, [r.mid_ms, due], side="right") - 1
-        out.append((key[1], key[0], int(r.mid_ms), reading(mid[a], mid[b]), float(r.ret10)))
+        last, b = np.searchsorted(t, [r.mid_ms, due], side="right") - 1
+        a = ft.crossing(t, mid, int(r.mid_ms), float(r.line))  # the touch itself (TVB-60, Codex C2)
+        out.append(
+            (
+                key[1],
+                key[0],
+                int(r.mid_ms),
+                reading(mid[a], mid[b]),
+                float(r.ret10),
+                reading(mid[last], mid[b]),
+                int(last - a),
+                bool(mid[last] > r.line),
+            )
+        )
     return out
 
 
@@ -174,14 +326,24 @@ def tape() -> dict:
     keys = list(pd.read_parquet(ft.OUT).groupby(["symbol", "day"]).size().index)
     with ProcessPoolExecutor(6) as pool:
         rows = [x for g in pool.map(coin_day, keys, chunksize=4) for x in g]
-    t = pd.DataFrame(rows, columns=["day", "symbol", "touch", "book", "bar"])
+    cols = ["day", "symbol", "touch", "book", "bar", "book_last", "rows_later", "back_above"]
+    t = pd.DataFrame(rows, columns=cols)
     c, rep = t[t["day"] == "2025-10-10"], {"drops": len(t), "levels": {}}
+    rep["touch price"] = {
+        "what": "the middle of the book at the touch: the crossing trade's own (used below), against the"
+        " last trade of the same millisecond (as first published, TVB-58)",
+        "touches where a later trade shared the millisecond": int((t["rows_later"] > 0).sum()),
+        "of them, already back above the line by the last trade": int(t["back_above"].sum()),
+        "largest change in a reading, points": float((t["book"] - t["book_last"]).abs().max()),
+    }
     fall = rc.ms("2025-10-10") + ((21 * 60 + 12) * 60 + 38) * 1000  # first touch of the collapse
     for lv in LEVELS:
         a, b, x = t["bar"] <= -lv * 100, t["book"] <= -lv * 100, c[c["book"] <= -lv * 100]
+        old = t["book_last"] <= -lv * 100
         known = x["touch"] + ft.HOLD_MS
         rep["levels"][f"{lv:.1%}"] = {
             "bad by bar": int(a.sum()), "bad by book": int(b.sum()), "bad by both": int((a & b).sum()),
+            "as first published: bad by book / by both": [int(old.sum()), int((a & old).sum())],
             "2025-10-10, bad readings known before the collapse": int((known < fall).sum()),
             "2025-10-10, first known at": str(pd.Timestamp(int(known.min()), unit="ms"))[:19],
         }  # fmt: skip
@@ -273,10 +435,11 @@ def model() -> dict:
 
 def main() -> None:
     name = sys.argv[1] if len(sys.argv) > 1 else "switch"
-    rep = {"switch": switch, "tape": tape, "model": model}[name]()
+    rep = {"switch": switch, "tape": tape, "model": model, "orders": orders, "triples": triples}[name]()  # fmt: skip
     text = json.dumps(rep, indent=1, default=float) + "\n"
     print(text)
-    Path(OUT.format(name)).write_text(text, encoding="utf-8", newline="")
+    out = {"orders": OUT_ORDERS, "triples": OUT_TRIPLES}.get(name) or Path(OUT.format(name))
+    out.write_text(text, encoding="utf-8", newline="")
 
 
 if __name__ == "__main__":

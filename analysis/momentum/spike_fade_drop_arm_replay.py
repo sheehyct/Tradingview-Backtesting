@@ -152,7 +152,10 @@ def venue(r: da.DropArm, clock: Time):
             "id": f"f{i}", "client_order_id": body["client_order_id"], "market_id": f"binance|{s}", "size": size,
             "side": "sell" if close else "buy", "price": price, "reduce_only": close, "time": clock.ms,
         }  # fmt: skip
-        pos = {"id": f"p{i}", "market_id": f"binance|{s}", "side": "long", "size": size}
+        # a position keeps one id from its opened event to its closed one (163 of 163 in the logs of
+        # the programs running on 2026-12-23): until TVB-60 this stand-in made up a new id at the close
+        pid = r.positions[s]["id"] if close else f"p{i}"
+        pos = {"id": pid, "market_id": f"binance|{s}", "side": "long", "size": size}
         if close:
             frame("fill", fill=fill)
             frame("position", event="closed", position=pos)
@@ -243,14 +246,15 @@ async def drive(day: str, a: int, b: int, out: Path) -> dict:
 
 def outside(day: str, a: int, b: int) -> pd.DataFrame:
     """TVB-58's touches and readings of the day, measured on the same trades outside the program."""
-    f = pd.read_parquet(ft.OUT)
+    f = ft.table(added=True)
     f = f[(f["day"] == day) & (f["mid_ms"] >= a + BAR) & (f["mid_ms"] + ft.HOLD_MS < b)]
     got = []
     for s, g in f.groupby("symbol"):
         t, _, bid, ask = ft.tape(s, day)
         mid = (bid + ask) / 2
         for r in g.itertuples():
-            i, j = np.searchsorted(t, [r.mid_ms, r.mid_ms + ft.HOLD_MS], side="right") - 1
+            j = np.searchsorted(t, r.mid_ms + ft.HOLD_MS, side="right") - 1
+            i = ft.crossing(t, mid, int(r.mid_ms), float(r.line))  # the touch itself (TVB-60)
             got.append((s, int(r.k), int(r.mid_ms), da.reading(mid[i], mid[j])))
     return pd.DataFrame(got, columns=["s", "k", "touch", "pct"])
 

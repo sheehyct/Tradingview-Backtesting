@@ -1,0 +1,390 @@
+{
+ "what": "prop account at 2 x room opened on every day with at least 60 days to run; orderings 0 and 1 are the two the TVB-58 table used; a sensitivity table, not failure odds",
+ "periods": {
+  "reserve": "Jul 2024 to May 2025",
+  "seen": "Jul 2025 to Dec 2026"
+ },
+ "reserve | no switch | true order on the eleven days": {
+  "ordering 0": {
+   "starts": 259,
+   "passed": 259,
+   "failed": 0,
+   "open": 0,
+   "failed at, UTC": {}
+  },
+  "ordering 1": {
+   "starts": 259,
+   "passed": 259,
+   "failed": 0,
+   "open": 0,
+   "failed at, UTC": {}
+  },
+  "ordering 2": {
+   "starts": 259,
+   "passed": 259,
+   "failed": 0,
+   "open": 0,
+   "failed at, UTC": {}
+  },
+  "ordering 3": {
+   "starts": 259,
+   "passed": 259,
+   "failed": 0,
+   "open": 0,
+   "failed at, UTC": {}
+  },
+  "ordering 4": {
+   "starts": 259,
+   "passed": 259,
+   "failed": 0,
+   "open": 0,
+   "failed at, UTC": {}
+  },
+  "ordering 5": {
+   "starts": 259,
+   "passed": 258,
+   "failed": 0,
+   "open": 1,
+   "failed at, UTC": {}
+  },
+  "ordering 6": {
+   "starts": 259,
+   "passed": 259,
+   "failed": 0,
+   "open": 0,
+   "failed at, UTC": {}
+  },
+  "ordering 7": {
+   "starts": 259,
+   "passed": 259,
+   "failed": 0,
+   "open": 0,
+   "failed at, UTC": {}
+  }
+ },
+ "reserve | amended switch | true order on the eleven days": {
+  "ordering 0": {
+   "starts": 259,
+   "passed": 258,
+   "failed": 0,
+   "open": 1,
+   "failed at, UTC": {}
+  },
+  "ordering 1": {
+   "starts": 259,
+   "passed": 258,
+   "failed": 0,
+   "open": 1,
+   "failed at, UTC": {}
+  },
+  "ordering 2": {
+   "starts": 259,
+   "passed": 258,
+   "failed": 0,
+   "open": 1,
+   "failed at, UTC": {}
+  },
+  "ordering 3": {
+   "starts": 259,
+   "passed": 258,
+   "failed": 0,
+   "open": 1,
+   "failed at, UTC": {}
+  },
+  "ordering 4": {
+   "starts": 259,
+   "passed": 258,
+   "failed": 0,
+   "open": 1,
+   "failed at, UTC": {}
+  },
+  "ordering 5": {
+   "starts": 259,
+   "passed": 254,
+   "failed": 0,
+   "open": 5,
+   "failed at, UTC": {}
+  },
+  "ordering 6": {
+   "starts": 259,
+   "passed": 259,
+   "failed": 0,
+   "open": 0,
+   "failed at, UTC": {}
+  },
+  "ordering 7": {
+   "starts": 259,
+   "passed": 255,
+   "failed": 0,
+   "open": 4,
+   "failed at, UTC": {}
+  }
+ },
+ "seen | no switch | true order on the eleven days": {
+  "ordering 0": {
+   "starts": 459,
+   "passed": 336,
+   "failed": 85,
+   "open": 38,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 85
+   }
+  },
+  "ordering 1": {
+   "starts": 459,
+   "passed": 334,
+   "failed": 83,
+   "open": 42,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 83
+   }
+  },
+  "ordering 2": {
+   "starts": 459,
+   "passed": 336,
+   "failed": 85,
+   "open": 38,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 85
+   }
+  },
+  "ordering 3": {
+   "starts": 459,
+   "passed": 249,
+   "failed": 170,
+   "open": 40,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 85,
+    "2026-08-22 05:11": 85
+   }
+  },
+  "ordering 4": {
+   "starts": 459,
+   "passed": 336,
+   "failed": 83,
+   "open": 40,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 83
+   }
+  },
+  "ordering 5": {
+   "starts": 459,
+   "passed": 332,
+   "failed": 83,
+   "open": 44,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 83
+   }
+  },
+  "ordering 6": {
+   "starts": 459,
+   "passed": 331,
+   "failed": 84,
+   "open": 44,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 84
+   }
+  },
+  "ordering 7": {
+   "starts": 459,
+   "passed": 337,
+   "failed": 82,
+   "open": 40,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 82
+   }
+  }
+ },
+ "seen | amended switch | true order on the eleven days": {
+  "ordering 0": {
+   "starts": 459,
+   "passed": 417,
+   "failed": 0,
+   "open": 42,
+   "failed at, UTC": {}
+  },
+  "ordering 1": {
+   "starts": 459,
+   "passed": 408,
+   "failed": 0,
+   "open": 51,
+   "failed at, UTC": {}
+  },
+  "ordering 2": {
+   "starts": 459,
+   "passed": 415,
+   "failed": 0,
+   "open": 44,
+   "failed at, UTC": {}
+  },
+  "ordering 3": {
+   "starts": 459,
+   "passed": 308,
+   "failed": 101,
+   "open": 50,
+   "failed at, UTC": {
+    "2026-08-22 05:11": 101
+   }
+  },
+  "ordering 4": {
+   "starts": 459,
+   "passed": 414,
+   "failed": 0,
+   "open": 45,
+   "failed at, UTC": {}
+  },
+  "ordering 5": {
+   "starts": 459,
+   "passed": 406,
+   "failed": 0,
+   "open": 53,
+   "failed at, UTC": {}
+  },
+  "ordering 6": {
+   "starts": 459,
+   "passed": 406,
+   "failed": 0,
+   "open": 53,
+   "failed at, UTC": {}
+  },
+  "ordering 7": {
+   "starts": 459,
+   "passed": 410,
+   "failed": 0,
+   "open": 49,
+   "failed at, UTC": {}
+  }
+ },
+ "seen | no switch | true order on the eleven days and 2026-08-22": {
+  "ordering 0": {
+   "starts": 459,
+   "passed": 336,
+   "failed": 85,
+   "open": 38,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 85
+   }
+  },
+  "ordering 1": {
+   "starts": 459,
+   "passed": 334,
+   "failed": 83,
+   "open": 42,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 83
+   }
+  },
+  "ordering 2": {
+   "starts": 459,
+   "passed": 336,
+   "failed": 85,
+   "open": 38,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 85
+   }
+  },
+  "ordering 3": {
+   "starts": 459,
+   "passed": 334,
+   "failed": 85,
+   "open": 40,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 85
+   }
+  },
+  "ordering 4": {
+   "starts": 459,
+   "passed": 336,
+   "failed": 83,
+   "open": 40,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 83
+   }
+  },
+  "ordering 5": {
+   "starts": 459,
+   "passed": 332,
+   "failed": 83,
+   "open": 44,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 83
+   }
+  },
+  "ordering 6": {
+   "starts": 459,
+   "passed": 331,
+   "failed": 84,
+   "open": 44,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 84
+   }
+  },
+  "ordering 7": {
+   "starts": 459,
+   "passed": 337,
+   "failed": 82,
+   "open": 40,
+   "failed at, UTC": {
+    "2025-10-10 21:17": 82
+   }
+  }
+ },
+ "seen | amended switch | true order on the eleven days and 2026-08-22": {
+  "ordering 0": {
+   "starts": 459,
+   "passed": 417,
+   "failed": 0,
+   "open": 42,
+   "failed at, UTC": {}
+  },
+  "ordering 1": {
+   "starts": 459,
+   "passed": 404,
+   "failed": 0,
+   "open": 55,
+   "failed at, UTC": {}
+  },
+  "ordering 2": {
+   "starts": 459,
+   "passed": 415,
+   "failed": 0,
+   "open": 44,
+   "failed at, UTC": {}
+  },
+  "ordering 3": {
+   "starts": 459,
+   "passed": 409,
+   "failed": 0,
+   "open": 50,
+   "failed at, UTC": {}
+  },
+  "ordering 4": {
+   "starts": 459,
+   "passed": 414,
+   "failed": 0,
+   "open": 45,
+   "failed at, UTC": {}
+  },
+  "ordering 5": {
+   "starts": 459,
+   "passed": 394,
+   "failed": 0,
+   "open": 65,
+   "failed at, UTC": {}
+  },
+  "ordering 6": {
+   "starts": 459,
+   "passed": 386,
+   "failed": 0,
+   "open": 73,
+   "failed at, UTC": {}
+  },
+  "ordering 7": {
+   "starts": 459,
+   "passed": 405,
+   "failed": 0,
+   "open": 54,
+   "failed at, UTC": {}
+  }
+ }
+}

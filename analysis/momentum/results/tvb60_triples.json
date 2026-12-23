@@ -1,0 +1,74 @@
+{
+ "what": "2026-08-22 05:09 UTC: every set of three of the coins that alerted in that minute, on a fresh $10,000 account at 2 x room ($1,000 a trade), on the day's real trades",
+ "coins, in the order their lines were touched": [
+  "NEAR",
+  "SUI",
+  "1000SHIB",
+  "ARB",
+  "1000PEPE",
+  "ONDO",
+  "DOGE",
+  "WLD",
+  "AVAX",
+  "UNI",
+  "LINK",
+  "FIL",
+  "PENGU",
+  "XLM",
+  "ETH",
+  "TAO",
+  "ADA",
+  "LTC",
+  "XRP",
+  "BCH",
+  "BNB",
+  "ENA"
+ ],
+ "sets of three": 1540,
+ "equity touches $9,500, marked at the last trade of each 150 ms": 132,
+ "equity touches $9,500, marked at the lowest trade of each 150 ms": 169,
+ "lowest equity over the sets, 5 / 50 / 95, as sent": [
+  9480.72,
+  9640.85,
+  9763.46
+ ],
+ "the first three touched": {
+  "coins": [
+   "NEARUSDT",
+   "SUIUSDT",
+   "1000SHIBUSDT"
+  ],
+  "lowest equity, as sent": 9561.51,
+  "lowest equity, worst trade": 9559.05,
+  "after the three sales": 9815.36
+ },
+ "DOGE, WLD, XLM (the failing draw of the bar replay)": {
+  "lowest equity, as sent": 9527.64,
+  "lowest equity, worst trade": 9511.46,
+  "after the three sales": 9826.09
+ },
+ "failing sets a coin is in, as sent": {
+  "WLD": 80,
+  "ONDO": 72,
+  "NEAR": 34,
+  "PENGU": 29,
+  "ADA": 26,
+  "SUI": 21,
+  "FIL": 19,
+  "AVAX": 15,
+  "LINK": 15,
+  "ARB": 13,
+  "1000SHIB": 12,
+  "UNI": 12,
+  "DOGE": 10,
+  "XRP": 10,
+  "1000PEPE": 6,
+  "XLM": 6,
+  "TAO": 6,
+  "BCH": 3,
+  "ENA": 3,
+  "LTC": 2,
+  "ETH": 1,
+  "BNB": 1
+ }
+}

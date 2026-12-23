@@ -23,12 +23,12 @@
   ],
   "readings compared": 38,
   "reading gap in points, median and most": [
-   0.056,
-   1.6348
+   0.0578,
+   2.5395
   ],
   "bad by both / only outside / only program": [
    1,
-   0,
+   1,
    0
   ],
   "bad readings": 1,
@@ -60,12 +60,12 @@
   ],
   "readings compared": 38,
   "reading gap in points, median and most": [
-   0.056,
-   1.6348
+   0.0578,
+   2.5395
   ],
   "bad by both / only outside / only program": [
    1,
-   0,
+   1,
    0
   ],
   "bad readings": 1,
