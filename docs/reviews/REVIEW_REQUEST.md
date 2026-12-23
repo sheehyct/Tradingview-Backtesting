@@ -10,49 +10,74 @@
 
 ## Status
 
-- Status: N/A
+- Status: REQUESTED
   <!-- REQUESTED | RETURNED (audit file written) | ADDRESSED | N/A -->
-- **No review is requested yet.** On 2026-12-23 the owner said a Codex review before the next
-  deployment is possible ("possibly one codex review before deployment"). He has not asked for it.
-  Its subject would be the TVB-59 program (`analysis/momentum/spike_fade_drop_arm.py`, its service
-  file and its tests), committed 2026-12-23 as `bd7446e` and not started. If the owner asks, set the
-  status to REQUESTED; the rest of this file is ready.
-- Earlier requests that were never picked up stay set aside: TVB-45 (`a914880..04d8612`) and
-  TVB-44. No audit file exists for either, nor for TVB-46, TVB-47 or TVB-49 to TVB-56.
-- Latest session: the TVB-57 review (2026-12-22 to 2026-12-23). It is itself a review: a second
-  model rebuilt the nine claims of `analysis/momentum/SPIKE_FADE_REVIEW_PACKET.md` with separate
-  code (`analysis/momentum/review/`) and answered in `SPIKE_FADE_REVIEW_ANSWER.md`. The packet's
-  author checked that answer in TVB-58 (packet section 13). Read only: nothing built, started,
-  stopped or traded.
+- Session: TVB-59, the drops-only program for two sandbox accounts, and everything behind it since TVB-52.
+  Requested by the owner 2026-12-23: one review of everything, before anything is started.
+- Audit output: `docs/reviews/tvb59-codex-audit.md` (copy `docs/reviews/_TEMPLATE.md`).
+- After it, a Claude review, then the owner decides on the start. Nothing is running yet on API Sandbox 8 and 9.
+- Set aside, not part of this request: TVB-45 (`a914880..04d8612`) and TVB-44.
 
-## Commits (for the record, not a work order)
+## Commits to review
 
 | Repo | Local path | Range / commits |
 |------|------------|-----------------|
-| tradingview-backtesting (this repo, `main`) | `C:/Strat_Trading_Bot/tradingview-backtesting` | `4a9f1ed..52d03cb` (4a9f1ed is the commit the session started from; the range also holds ae5a609, TVB-58, another session). |
-| tradingview-backtesting (this repo, `main`) | `C:/Strat_Trading_Bot/tradingview-backtesting` | `27a6d67..bd7446e`: the TVB-59 program, one commit. This is the range for the Codex review, if asked for. |
+| tradingview-backtesting (this repo, `main`) | `C:/Strat_Trading_Bot/tradingview-backtesting` | `{pending push}` |
 
-Raw bars, trade data, the model file and the sandbox logs are gitignored and re-fetchable or
-re-recordable; the rerun commands are at the end of the answer.
+The new program is `bd7446e` (one commit). It is built on three older files that this range does not show; read them
+whole at the head commit, because they run on the server today and the new program inherits them:
+`analysis/momentum/spike_fade_sandbox.py`, `spike_fade_arms.py`, `spike_fade_model_arm.py`.
 
-## If the Codex review is asked for
+Raw bars, trade data, the model file and the sandbox logs are ignored by git, so the replays cannot be rerun from a
+fresh clone without fetching the data first (commands at the end of `SPIKE_FADE_RECEIPT.md`). The tests need none of it:
+`uv run pytest tests -q`. Expected: 1 known failure, listed below.
 
-Read first: packet section 2 (the rules, with the two lines changed 2026-12-23) and section 13,
-then the program's docstring (it holds every rule), then `SPIKE_FADE_REVIEW_ANSWER.md` sections 1
-and 3.2.
+## Read first, in this order
 
-Focus areas: that the program does each line of packet section 2 and nothing else; the loss switch
-(reads EVERY drop alert, bought or skipped; the middle of the book at the touch to the middle ten
-minutes later, less 0.045%; 3%; 24 hours from the reading; kept across a restart and across a
-failed account); the ten-minute sell retried until flat with every try logged; three open at most
-and the room-based size; the simulated $10,000 account (floor with open trades counted, target on
-closed trades, fees at the owner's rate); that it refuses any key that is not a sandbox key; what a
-restart or a feed outage does to open trades, waiting readings and the pause; MFP's shared limits
-beside the running model arms (requests a minute, price connections); that no key, account id or
-server address is in the repo.
+1. `CLAUDE.md`, then the TVB-59 entry at the top of `docs/HANDOFF.md`.
+2. `analysis/momentum/SPIKE_FADE_REVIEW_PACKET.md`: section 2 (every rule, approved by the owner) and section 13
+   (the numbers that count now; where earlier sections disagree with it, 13 wins).
+3. `deploy/SPIKE_FADE_RESTART_NOTES.md`: what a stop, a restart and the rollout do, with five questions for you.
+4. `analysis/momentum/spike_fade_drop_arm.py`, its docstring first, then `deploy/spike-fade-drop-arm.service` and
+   `tests/test_spike_fade_drop_arm.py`.
+5. For part C: `SPIKE_FADE_RECEIPT.md` from TVB-53 on, and `SPIKE_FADE_REVIEW_ANSWER.md`.
 
-Already checked, so not needed again unless something looks wrong: the requests, fields and limits
-against MyFundedPerps' documents (two passes, 2026-12-23), and the program run on the real trades of
-four crash days (`SPIKE_FADE_RECEIPT.md`, "The program for Sandbox 8 and 9").
+## What to review, most important first
 
-Write any audit to `docs/reviews/tvb59-codex-audit.md` (copy `docs/reviews/_TEMPLATE.md`).
+**A. The program, before it is trusted with an account.**
+- Does it do each line of packet section 2, and nothing that is not there?
+- The ten-minute sell: is there any path (a refusal, an outage, a crash, a restart, a failed account, an order still
+  on its way) that leaves a trade open with nothing trying to close it?
+- The loss switch: every drop alert read, bought or skipped; middle of the book at the touch to the middle ten
+  minutes later, less 0.045%; at -3.00 or lower no buying for 24 hours from the reading, started again by every new
+  one; kept across a restart and into the next $10,000 account.
+- Three open at most and the size from the room above $9,500, also while the account stream is silent.
+- The $10,000 account: the floor counts open trades, the target counts closed ones, fees at 0.01% a fill, no trade
+  counted twice or never.
+- It refuses any key that is not a sandbox key. No key, account id or server address is in the repo.
+
+**B. The restart and the rollout** (`deploy/SPIKE_FADE_RESTART_NOTES.md`). The owner wants every consequence understood
+before any program is restarted. Check section 2 against the code. Judge the options in section 3. Answer section 5.
+
+**C. The evidence.** Whether the receipt's sentences are carried by the scripts' output, in both directions; anything
+that looks ahead; whether the rules fixed in advance (TVB-55 and TVB-56) were followed; whether the three-slot results
+depend on the order of same-minute alerts. This part is replayed history already studied: say what it does and does
+not show. It is not asked whether the strategy should exist.
+
+## Known, so not a finding
+
+- **The gap in the program running on Sandbox 6 and 7:** after a failed $10,000 account, the next trade on a coin that
+  was open at the failure gets no timed close. Test: `test_the_first_trade_after_a_failed_account_gets_its_timed_close`
+  in `tests/test_spike_fade_model_arm.py`, marked as a known failure. The new program does not have it. Useful from you:
+  whether the one-line fix is enough.
+- Alerts that fire while the new program is down are never read. No rule covers it.
+- Fees and spread in the replays are flat, the same in a crash. The crash-day runs of the program fill at once at the
+  traded price, which is kinder than a crash would be.
+- Checked twice against MyFundedPerps' documents on 2026-12-23 by a read-only agent: requests, fields, limits.
+
+## Output
+
+Write the audit to `docs/reviews/tvb59-codex-audit.md`. For each finding: severity, file and line, the exact case in
+which it goes wrong, and what it would do to an open trade or to the account. Put the ones that must be fixed before a
+start first, and say plainly if there are none. Do not change code, start or stop any program, or connect to
+MyFundedPerps or a server.

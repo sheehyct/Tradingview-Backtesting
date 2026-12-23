@@ -360,6 +360,41 @@ def test_touching_the_floor_fails_the_attempt_closes_everything_and_starts_again
     assert [x["counted"] for x in _log(tmp_path, FULL, "trade_closed")] == [False] * 3
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="known gap, found 2026-12-23 (TVB-59): the program running on API Sandbox 6 and 7 has it and was"
+    " left unchanged for the owner's word; deploy/SPIKE_FADE_RESTART_NOTES.md, section 3",
+)
+def test_the_first_trade_after_a_failed_account_gets_its_timed_close(tmp_path):
+    """fail_attempt puts its own closing task in `closers` and nothing takes it out when it is done, so
+    on_entry_fill thinks the coin's next trade already has a timed close."""
+    calls = []
+
+    async def scenario():
+        r = _arm(tmp_path, calls, spec=FULL)
+        await _ready(r)
+
+        async def close_now(s, cid):  # the failed account's close goes through at once
+            for book in (r.positions, r.held, r.legs):
+                book.pop(s, None)
+
+        r.close_now = close_now
+        await _open(r, calls, "ETHUSDT", 98.9, 99.0)
+        r.fail_attempt()
+        await asyncio.sleep(0.05)
+        r.fired.clear()
+        r.pending.clear()
+        await _open(r, calls, "ETHUSDT", 98.9, 99.0)
+        waiting = r.closers["ETHUSDT"]
+        got = "ETHUSDT" in r.held, waiting.done()
+        waiting.cancel()
+        return got
+
+    held, already_finished = asyncio.run(scenario())
+    assert held
+    assert not already_finished
+
+
 def test_reaching_the_target_on_closed_trades_passes_and_starts_again(tmp_path):
     calls = []
 

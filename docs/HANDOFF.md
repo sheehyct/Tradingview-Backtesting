@@ -5,6 +5,121 @@
 
 ---
 
+## Session TVB-59: the drops-only program for Sandbox 8 and 9 built and checked, not started; what a restart does, written down; and the record of TVB-53 to TVB-58 (COMPLETE)
+
+**Date:** 2026-12-22 to 2026-12-23
+**Status:** COMPLETE. The program is committed and pushed (bd7446e). Nothing was stopped, started, installed
+or traded. Next: one Codex review of everything, then a Claude review, then the owner decides on the
+start. Suite 761 passed, 3 skipped, 1 known failure (the gap below); ruff clean; secret scan clean.
+
+**Read with this entry:** `deploy/SPIKE_FADE_RESTART_NOTES.md` (what a stop, a restart and the rollout do,
+the gap, the rollout order, questions for the reviewers). This entry also stands in for the missing
+entries of TVB-53 to TVB-56 and TVB-58, all from this session. The next entry down is the second
+model's review session, which ran beside this one; its text is unchanged except one ticked item.
+
+### The owner's asks and rulings, in their terms
+
+- A paper on the Sandbox 6 and 7 strategy, judged on drawdown against return, not only prop passes. Made
+  (a private page). **After the new program runs, redo that page with the updates.**
+- Test on history nobody has looked at. A kill switch is worth having: it works like an option premium.
+- Two sandbox accounts supplied: API Sandbox 8 and 9. No more Ascent work.
+- **2026-12-23, 13:49 ET:** the whole rule table approved, the late reading included; ending the two PC
+  programs approved; deployment approved.
+- **13:57 ET, in the other terminal:** one last review first, possibly one by Codex. The start was held for it.
+- **At the close:** Codex runs one review on everything; Claude reviews too before any deployment; every
+  possible consequence of a restart is to be understood first.
+
+### What was accomplished
+
+- **TVB-53:** the model arms read as an ordinary account. Correction: 4 x the room passes 56% and fails 43% of
+  prop accounts, not 92% and 0% (the first figures took same-minute alerts in alphabetical order).
+- **TVB-54:** the model beat 59 of 60 copies taught on scrambled results, and buying every drop with no model
+  did as well.
+- **TVB-55, rules written first:** June 2025 to May 2026. No version held up. One day did it, 2025-10-10.
+- **TVB-56, rules written first:** July 2024 to May 2025. Buying every drop held up (+0.244% a trade after costs);
+  no switch earned its place in that year. A switch is insurance.
+- **TVB-57:** the review packet, then the owner's two rule changes after the second model's review.
+- **TVB-58:** the changed loss switch replayed with separate code in the true order of touches: +20.7% with a 3.2%
+  drawdown and +28.3% with 5.9%. **My earlier claim that the first 3% switch cut the drawdown to 6.1% was wrong
+  in the true order; the second model caught it.**
+- **TVB-59, the program** (`spike_fade_drop_arm.py`): every rule of packet section 2, on the running arms' code
+  without changing it. Report, service file, 33 tests.
+  - Two reviews against MyFundedPerps' documents. The second found nothing that had to be fixed before a start and
+    five weak spots, all fixed (a failed account that stopped trying to close; a silent stream that could let a fourth
+    trade through; a buy merging with an old trade; a trade found after a crash with no price and no booked result;
+    the last look taken one account at a time), plus two smaller points: one fixed, one written down (if
+    MyFundedPerps has ended one account, a restart starts neither).
+  - The finished program run on the real trades of four crash days, twice, before and after those fixes: the
+    same result files. All 291 alerts match the outside measurement, all 93 bad readings agree.
+
+| Crash day | No switch (Sandbox 8 rules) | Loss switch (Sandbox 9 rules) |
+|---|---|---|
+| 2025-10-10 | -$564, account failed 21:17 UTC | -$112, buying stopped 21:03:57 UTC |
+| 2025-02-03 | +$221 | -$20 |
+| 2024-12-09 | +$169 | -$8 |
+| 2026-12-04 | +$36 | -$54 |
+
+  Days already studied: this checks the program and adds no evidence for the strategy.
+
+### Context for next session
+
+- **A gap in the program running on Sandbox 6 and 7, not touched:** after a failed $10,000 account, the next trade
+  on a coin that was open at the failure gets no ten-minute sell. Neither had failed. It can be run:
+  `test_the_first_trade_after_a_failed_account_gets_its_timed_close`, marked as a known failure. Options and
+  risks: restart notes, section 3. **The owner has not decided.**
+- **A restart with no trade open costs at most the rest of one 15-minute bar.** With a trade open on Sandbox 6 or 7
+  it sells early and books an estimate.
+- **What the new program cannot know:** alerts that fire while it is down are never read, so the switch can be
+  late if a crash starts during an outage. There is no rule for that; adding one is the owner's decision.
+- Server read once on the owner's word, 2026-12-23 19:04 UTC: model service active since 2026-12-20, no restarts,
+  nothing held, $9,926.98 and $9,843.33, 63 GB free, code at a0d1019, clean tree. The files it uses are the
+  same at bd7446e. pytest is not installed there. The word is per session; its address is in no file of this repo.
+- API Sandbox 8 and 9 were active at $100,000 and untouched. MyFundedPerps ends one at $96,000 in a day or $94,000 in
+  all, so the program's own stop is $3,000.
+- The strategy page's source is one hand-written HTML file, `analysis/momentum/results/tvb53_spike_fade_paper.html`
+  (ignored by git, no build script). It still shows the first switch's 6.1%: replace with packet section 13.
+- A safety hook refuses a `git push` that shares a command line with any `-f` flag. Push on its own line.
+
+### Files created/modified (this session; TVB-57's review files are in the next entry)
+
+- New programs: `analysis/momentum/spike_fade_` `accounts`, `model_stress`, `unseen`, `switch`, `deploy_check`,
+  `amended_switch`, `drop_arm`, `drop_arm_replay`, `drop_arm_report` (`.py`), with tests for all but the replay and
+  `amended_switch`
+- `deploy/spike-fade-drop-arm.service`, `deploy/SPIKE_FADE_RESTART_NOTES.md` (new)
+- `SPIKE_FADE_UNSEEN_PREREG.md`, `SPIKE_FADE_SWITCH_PREREG.md`, `SPIKE_FADE_REVIEW_PACKET.md` (new);
+  `SPIKE_FADE_RECEIPT.md`, `docs/ARM_LEDGER.md` (cards TVB-53 to TVB-59)
+- `spike_fade_model_arm_report.py` (one function split in two, same output)
+- `tests/test_spike_fade_model_arm.py` (the known-failure test); `results/tvb53_*` to `tvb59_*`
+
+### Open
+
+- [ ] The Codex review of everything: `docs/reviews/REVIEW_REQUEST.md`, answer in `docs/reviews/tvb59-codex-audit.md`.
+- [ ] A Claude review before any deployment, restart notes included; then fold both.
+- [ ] The owner's decision on the Sandbox 6 and 7 gap: fix with the rollout (suggested), or leave it.
+- [ ] Start Sandbox 8 and 9 (restart notes, section 4). The owner says each again in that session: ending the two PC
+      programs, connecting to the server, the start.
+- [ ] After the start: redo the strategy page with the new strategy, TVB-55 to TVB-59 and the corrected drawdowns.
+- [ ] If the PC programs are ended early or run to 2026-12-25 22:45 ET: their reports, receipt and ledger.
+- [ ] Should buying wait after an outage until the switch has seen ten minutes? A question, not a proposal.
+- [ ] This file is close to 1,500 lines: the next session asks the owner before archiving older entries.
+
+### External Review (for Codex / cloud review agents)
+
+> For Codex / other external review agents: review THIS session's work (range
+> below) and write a verbatim assessment to docs/reviews/tvb59-codex-audit.md.
+> See docs/EXTERNAL_REVIEW_PROTOCOL.md.
+
+- Review status: REQUESTED
+- Commits to review: {pending push}
+- Scope / what changed: the drops-only program and its rollout plan first; then the evidence behind it, TVB-52 to
+  TVB-58, the second model's review included.
+- Focus areas: the program against packet section 2, line by line; the timed close and the loss switch through a
+  stop, a crash and a feed outage; the five questions in the restart notes; the shared limits of the one key.
+- Reviewed by: pending (Codex, then Claude)
+- Findings:
+
+---
+
 ## Session TVB-57 review: the drops-only packet rebuilt with separate code by a second model; the model and the Sandbox 6 and 7 logs checked; two rules changed on the owner's word; a Helsinki relay server set up (COMPLETE)
 
 **Date:** 2026-12-22 to 2026-12-23
@@ -83,7 +198,8 @@ is `analysis/momentum/SPIKE_FADE_RECEIPT.md`, the review packet and `docs/ARM_LE
 ### Open
 
 - [ ] The last review of the TVB-59 program before it starts (owner, 2026-12-23).
-- [ ] A Codex review before deployment: the owner said "possibly"; not requested yet.
+- [x] A Codex review before deployment: the owner said "possibly"; not requested yet. (Requested by the
+      owner at the TVB-59 close, 2026-12-23.)
 - [x] `tests/test_spike_fade_drop_arm.py::test_every_alert_is_read_whatever_happened_to_it` failed
       at this close (the other terminal's work in progress). Passing minutes later, fixed by the
       TVB-59 terminal: full suite 755 passed, 3 skipped, that file included (still uncommitted).
