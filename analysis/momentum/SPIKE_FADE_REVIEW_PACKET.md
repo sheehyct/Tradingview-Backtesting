@@ -42,7 +42,9 @@ before. 9 weak points. 10 what to prove. 11 how to answer. 12 files and commands
 
 ## 2. What would be deployed
 
-Status: **not built, not started.** Simulated money only (MyFundedPerps sandbox).
+Status: **built 2026-12-23 (TVB-59), not started.** Simulated money only (MyFundedPerps sandbox). The program is
+`spike_fade_drop_arm.py`; its docstring repeats every rule below. The owner approved the whole table on
+2026-12-23, the late reading included, and asked for one last review before the start.
 
 ### The rules, the same for both accounts
 
@@ -75,8 +77,8 @@ Status: **not built, not started.** Simulated money only (MyFundedPerps sandbox)
     2026 in the true order, against +39.7% / 4.3% and +34.6% / 12.2% with no switch (answer 3.1 and 3.2).
   - The first rule, replaced: "after any trade closes 3% or more down after costs, no new buy for 24 hours".
   - An alert with no book ten minutes on has no reading and cannot trip the switch; it is logged as such.
-    **Proposed instead, not yet confirmed: a late reading counts** (below).
-  - **Exact enough to build from (proposed 2026-12-23, the owner to confirm with the rule table):**
+    **Changed and confirmed 2026-12-23: a late reading counts** (below).
+  - **The exact wording, as built (confirmed by the owner 2026-12-23):**
     1. Drop alerts only. One reading for each, whatever happened to it: bought, slots full, coin held, too
        small, or switch already on.
     2. Reading = (middle at touch + 10:00) / (middle on the book that fired the alert) - 1, in %, less 0.045.
@@ -103,9 +105,27 @@ Status: **not built, not started.** Simulated money only (MyFundedPerps sandbox)
   followed for ten minutes so the switch can read it, and the timed close is retried until flat. The close that
   follows a failed account goes through the same code and needs the same retry.
 
-**What the owner has and has not agreed:** they asked for two sandbox accounts and supplied them. On
-2026-12-23 they confirmed the two changes marked above. The rule table as a whole and ending the PC programs
-are still to be confirmed before anything is built or started.
+**What the owner has agreed:** on 2026-12-23 the rule table as a whole, ending the two PC programs, and the
+server. The same day they asked for one last review, possibly a second one by Codex, before the start. Nothing
+has been stopped or started.
+
+**Settled in the build, not rules of the strategy (2026-12-23):**
+
+- An arm stops opening when its real sandbox balance is $3,000 down. MyFundedPerps ends that $100,000 account
+  itself at 4% down in a day or 6% in all; the earlier arms' $20,000 stop could never have come first.
+- A service stop closes what the state file says is open, tries again for a minute, then takes one last look.
+- An order still on its way when the $10,000 account fails is closed on arrival and not counted in the next one.
+- An order MFP has answered, or left unanswered, keeps its slot until the account stream shows what became of it (at
+  most 90 seconds). Without this a silent stream could have let a fourth trade through.
+- A failed account keeps closing its own trades every half minute for as long as the program runs, and leaves alone
+  any position it did not open. It gave up after a minute before.
+- A trade found on the account after a hard crash is closed on time at its entry price if there is no quote yet, and
+  its result is counted.
+- If MyFundedPerps has ended one of the two accounts, a restart starts neither.
+- Every alert also logs its distance to the prior day's, week's and month's low. No rule uses it.
+- **Found in the shared code, still in the program running Sandbox 6 and 7:** after a failed $10,000 account, the
+  next trade on a coin that was open at the failure gets no timed close. Neither account has failed yet. The new
+  program does not have it; the running one was not touched.
 
 ---
 

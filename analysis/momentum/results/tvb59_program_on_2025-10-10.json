@@ -1,0 +1,87 @@
+{
+ "day": "2025-10-10",
+ "window UTC": [
+  "14:00",
+  "23:45"
+ ],
+ "coins": 33,
+ "books": 3465665,
+ "program errors": [],
+ "drops_plain": {
+  "alerts": 131,
+  "why not bought": {
+   "3 trades open": 110,
+   "holds a position": 4
+  },
+  "alerts matched / only outside / only program": [
+   131,
+   2,
+   0
+  ],
+  "touch later than outside, ms, median and most": [
+   112.0,
+   52871.0
+  ],
+  "readings compared": 131,
+  "reading gap in points, median and most": [
+   0.035,
+   4.7628
+  ],
+  "bad by both / only outside / only program": [
+   71,
+   0,
+   0
+  ],
+  "bad readings": 71,
+  "first bad reading": "21:03:57.750",
+  "first alert refused by the switch": null,
+  "trades": 17,
+  "result, $": -564.37,
+  "worst trade, $": -200.92,
+  "accounts": [
+   "1 failed at 21:17:44.547"
+  ],
+  "balance": 9933.33,
+  "trades still open": [],
+  "closes needing more than one try": 0,
+  "errors": 0
+ },
+ "drops_switch": {
+  "alerts": 131,
+  "why not bought": {
+   "loss switch on": 66,
+   "3 trades open": 52,
+   "holds a position": 1
+  },
+  "alerts matched / only outside / only program": [
+   131,
+   2,
+   0
+  ],
+  "touch later than outside, ms, median and most": [
+   112.0,
+   52871.0
+  ],
+  "readings compared": 131,
+  "reading gap in points, median and most": [
+   0.035,
+   4.7628
+  ],
+  "bad by both / only outside / only program": [
+   71,
+   0,
+   0
+  ],
+  "bad readings": 71,
+  "first bad reading": "21:03:57.750",
+  "first alert refused by the switch": "21:12:38.998",
+  "trades": 12,
+  "result, $": -111.84,
+  "worst trade, $": -28.13,
+  "accounts": [],
+  "balance": 9888.16,
+  "trades still open": [],
+  "closes needing more than one try": 0,
+  "errors": 0
+ }
+}

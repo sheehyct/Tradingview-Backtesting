@@ -1137,7 +1137,7 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
 - **Correction:** the 10% stop of TVB-55 was filled too kindly; see the receipt.
 - **Proposed, not agreed:** two sandbox arms, drops only, with and without the loss switch.
 
-### TVB-57 the two proposed arms, before they start (2026-12-22) -- NOT STARTED, under review
+### TVB-57 the two proposed arms, before they start (2026-12-22) -- BUILT 2026-12-23 (TVB-59), NOT STARTED
 
 - **In trader terms:** buy every drop alert on the 34 coins, out ten minutes later, three open at most, sized at
   2 x the room above $9,500. One account with no switch, one that stops buying for a day after a 3% loss.
@@ -1157,11 +1157,14 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
     +29.1% with 5.9% (Jul 2025 to Dec 2026); no switch +39.7% / 4.3% and +34.6% / 12.2%. About half the
     return given up in a calm year, drawdown halved over the crash. The numbers and the 28-day figures above
     this line are for the first version.
-  - Still open before a start: the rule table as a whole and ending the two PC programs.
 - **The new switch replayed under the live rules (TVB-58, 2026-12-23, hindsight):** +20.7% / 3.2% and +28.3% / 5.9%.
   Opened on any day of July 2025 to December 2026, 90% of prop accounts passed and none failed (no switch 73% / 18%).
   A normal 28 days is +$159 (-$163 to +$533), behind the no-switch account in 73% of months. On 2025-10-10 it had 13
   bad readings before the collapse, the first almost 9 minutes ahead. `SPIKE_FADE_REVIEW_PACKET.md` section 13.
+- **Built (TVB-59, 2026-12-23):** the owner approved the rule table. The finished program was run on the real trades of
+  four crash days. On 2025-10-10 the no-switch account lost $564 and failed at 21:17 UTC; the switch account stopped
+  buying at 21:03:57 and lost $112. On the other three days the switch cost money: +$169 against -$8, +$221
+  against -$20, +$36 against -$54.
 
 ## Maintenance rule
 

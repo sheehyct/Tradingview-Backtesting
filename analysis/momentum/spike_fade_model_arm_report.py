@@ -136,14 +136,13 @@ def build(out: Path = OUT, names: tuple[str, ...] | None = None, cost: float = 0
     return report
 
 
-def summary(report: dict) -> list[str]:
+def account_lines(report: dict, alerts: str = "alerts rated") -> list[str]:
+    """Each arm's alerts, skips, attempts and closed trades."""
     lines = []
-    if not report["arms"]:
-        return ["No model arm log yet."]
     for name, arm in report["arms"].items():
         t = arm["touches"]
         traded = sum(x["why"] is None for x in t)
-        lines.append(f"{name}: {len(t)} alerts rated, {traded} traded")
+        lines.append(f"{name}: {len(t)} {alerts}, {traded} traded")
         if arm["skips"]:
             lines.append(
                 "  not traded: "
@@ -166,6 +165,13 @@ def summary(report: dict) -> list[str]:
                 f"  closed trades: {len(arm['pnl'])}, total ${sum(arm['pnl']):+,.2f},"
                 f" worst ${min(arm['pnl']):+,.2f}, best ${max(arm['pnl']):+,.2f}"
             )
+    return lines
+
+
+def summary(report: dict) -> list[str]:
+    if not report["arms"]:
+        return ["No model arm log yet."]
+    lines = account_lines(report)
     lines.append("")
     lines.append(
         f"Did the model sort the alerts? Paper 10-minute fade off the book, every alert, after"

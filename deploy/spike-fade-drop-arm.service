@@ -1,0 +1,27 @@
+# TVB-59 sandbox drop arms as a service (MyFundedPerps SANDBOX, simulated money), beside
+# spike-fade-model-arm.service on the same server and the same sandbox key.
+# Install as /etc/systemd/system/spike-fade-drop-arm.service on a server that has:
+#   a user "mfp", this repo at /home/mfp/tradingview-backtesting with `uv sync` run,
+#   the sandbox key at /home/mfp/.mfp_test_key.txt (mode 600, owner mfp).
+# The key allows 5 price connections: this program holds 2 and the model arms hold 2.
+# A stop or a reboot closes the arms' trades first; a crash restarts after 5 minutes, at most
+# 3 times an hour (every start and stop spends about 8 MFP reads; the key has 60 an hour for all).
+[Unit]
+Description=TVB-59 spike fade drop arms (MFP sandbox)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=3600
+StartLimitBurst=3
+
+[Service]
+User=mfp
+WorkingDirectory=/home/mfp/tradingview-backtesting
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/mfp/tradingview-backtesting/.venv/bin/python -m analysis.momentum.spike_fade_drop_arm run
+Restart=on-failure
+RestartSec=300
+KillSignal=SIGTERM
+TimeoutStopSec=180
+
+[Install]
+WantedBy=multi-user.target

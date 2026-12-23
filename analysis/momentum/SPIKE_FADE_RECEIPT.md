@@ -984,6 +984,28 @@ of touches on the eleven liquidation days, one trade a coin, after 0.045%.
 - **The review's model rebuild agrees with TVB-56's saved forecasts** on 88% to 91% of alerts and to about 0.02 of a
   point on picked drops.
 
+## The program for Sandbox 8 and 9, run on real crash trades (TVB-59, 2026-12-23)
+
+Built, not started. `spike_fade_drop_arm.py` is a separate program that reuses the running arms' code without
+changing it. Before it is trusted with an account, the program itself (its bar clock, readings, switch, orders
+and timed closes, not a copy of the rules) was run on the real Binance trades of four liquidation days. Only the
+clock, the price feed and the venue were stood in for: fills are at once and at the traded bid or ask, so the
+dollars are kinder than a crash would be. Hours are UTC; $10,000 simulated account, live size and slots.
+
+| Day and hours | Alerts | No switch: trades, result | With the switch: trades, result | Switch on at |
+|---|---|---|---|---|
+| 2025-10-10, 14:00 to 23:45 | 131 | 17, -$564, account failed 21:17 | 12, -$112 | 21:03:57 |
+| 2025-02-03, 00:15 to 03:00 | 56 | 7, +$221 | 4, -$20 | 02:04:16 |
+| 2024-12-09, 20:30 to 23:45 | 38 | 9, +$169 | 6, -$8 | 21:03:11 |
+| 2026-12-04, 22:15 to 23:45 | 66 | 6, +$36 | 3, -$54 | 22:56:58 |
+
+- **The program does what was tested.** All 291 alerts it raised are alerts TVB-58 measured on the same trades
+  outside the program; 3 more were seen only outside. Every one of the 93 bad readings is bad in both and none in
+  one only. No errors, no trade left open.
+- **The switch cost money on three of the four days** and saved the account on the fourth. That is what it is for.
+- The first buy it refused on 2025-10-10 came at 21:12:38, the first second of the collapse.
+- Days already seen. This checks the program, it adds no evidence for the strategy.
+
 ## Not counted
 
 - Costs and fills are now counted for MyFundedPerps (the deployment check above), with an estimated
@@ -1030,5 +1052,8 @@ of touches on the eleven liquidation days, one trade a coin, after 0.045%.
     uv run python -m analysis.momentum.spike_fade_switch --period reserve --write      # the reading fixed in advance
     uv run python -m analysis.momentum.spike_fade_switch --checks --write              # looked at after the result
     uv run python -m analysis.momentum.spike_fade_deploy_check --write                 # TVB-57 the exact live rules, pooled numbers, 28-day ranges
+    uv run python -m analysis.momentum.spike_fade_drop_arm_replay 2025-10-10 14:00 23:45  # TVB-59 the program itself on a real crash day
+    uv run python -m analysis.momentum.spike_fade_drop_arm check                    # reads only; Sandbox 8 and 9 (needs 2 free price connections)
+    uv run python -m analysis.momentum.spike_fade_drop_arm_report                   # the drop arms' accounts, readings and switch
     uv run python -m analysis.momentum.spike_fade_model_arm watch                   # no account, no order: rate live alerts on 34 coins
     uv run python -m analysis.momentum.spike_fade_model_arm_report                  # the model arms' accounts and the model's sorting (--watch for the watch log)
