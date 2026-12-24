@@ -1152,7 +1152,7 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
 - **Correction:** the 10% stop of TVB-55 was filled too kindly; see the receipt.
 - **Proposed, not agreed:** two sandbox arms, drops only, with and without the loss switch.
 
-### TVB-57 the two proposed arms, before they start (2026-12-22) -- BUILT 2026-12-23 (TVB-59), REVIEWED AND CHANGED (TVB-60), NOT STARTED
+### TVB-57 the two drops-only arms (2026-12-22) -- BUILT 2026-12-23 (TVB-59), REVIEWED AND CHANGED (TVB-60), RUNNING on "API Sandbox 8" and "API Sandbox 9" from 2026-12-23 20:40 ET to 2027-01-20 20:40 ET (TVB-61)
 
 - **In trader terms:** buy every drop alert on the 34 coins, out ten minutes later, three open at most, sized at
   2 x the room above $9,500. One account with no switch, one that stops buying for a day after a 3% loss.
@@ -1196,6 +1196,11 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
     alerts. In the eighth, 101 of 459 start days fail, all at that one moment.
   - On that morning's real trades, 132 to 169 of the 1,540 possible sets of three coins take a fresh
     account through $9,500. No failure rate follows from one morning.
+- **Started (TVB-61, 2026-12-23 20:40 ET):** both accounts at $10,000, running on the server beside the
+  Sandbox 6 and 7 program. No trade in the first hour: no drop alert fired. One deliberate stop with nothing
+  open: both accounts confirmed flat by MyFundedPerps, and the restart kept the account, the attempt and the
+  end date. Still to see: a first buy with its sell ten minutes later. `deploy/SPIKE_FADE_RESTART_NOTES.md`
+  section 6.
 - **Cross-arm:** the switch protects against a crash that lasts longer than ten minutes. A wave that is
   over inside ten minutes is carried by the size and the three-trade cap alone, on both accounts alike.
 

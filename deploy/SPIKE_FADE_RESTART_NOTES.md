@@ -1,8 +1,8 @@
 # Spike fade programs: what a stop, a restart and the rollout do
 
 Written 2026-12-23 at the close of TVB-59, from the code (file and line given) and one read of the server
-that day. Simulated money only (MyFundedPerps sandbox, one key for everything). **Nothing here has been
-done yet.** For the reviewers (Codex, then Claude) and for the owner, who asked to understand every
+that day. Simulated money only (MyFundedPerps sandbox, one key for everything). **Nothing here had been
+done when this was written; the rollout was done in TVB-61 and is recorded in section 6.** For the reviewers (Codex, then Claude) and for the owner, who asked to understand every
 consequence of a restart before one happens.
 
 **Updated the same day in TVB-60**, after the Codex review (`docs/reviews/tvb59-codex-audit.md`), the
@@ -20,16 +20,19 @@ The new program's classes are built on the first three files, so a change to any
 
 | Program | Accounts | Where | State on 2026-12-23 | Ends (ET) |
 |---|---|---|---|---|
-| Wick fills (TVB-49) | Sandbox 2 | owner's PC, a terminal tab | running | 2026-12-25 22:45 |
-| Far line and market twin (TVB-50) | Sandbox 3, 4, 5 | owner's PC, a terminal tab | running | 3 and 4: 2027-01-02 10:21; 5: 2026-12-25 22:45 |
-| Model arms (TVB-51), `spike-fade-model-arm.service` | Sandbox 6, 7 | server | running since 2026-12-20 23:01 UTC, no restart yet, no trade open at 19:04 UTC | 2027-01-17 18:01 |
-| Drops only (TVB-59), `spike-fade-drop-arm.service` | Sandbox 8, 9 | nowhere | built, not installed, not started | 28 days from its first start |
+| Wick fills (TVB-49) | Sandbox 2 | owner's PC, a terminal tab | ENDED 2026-12-23 23:52 UTC (TVB-61, section 6) | was 2026-12-25 22:45 |
+| Far line and market twin (TVB-50) | Sandbox 3, 4, 5 | owner's PC, a terminal tab | ENDED 2026-12-23 23:54 UTC (TVB-61, section 6) | was 3 and 4: 2027-01-02 10:21; 5: 2026-12-25 22:45 |
+| Model arms (TVB-51), `spike-fade-model-arm.service` | Sandbox 6, 7 | server | running; restarted once, 2026-12-24 00:40 UTC, with no trade open, onto the TVB-60 code (section 6) | 2027-01-17 18:01 |
+| Drops only (TVB-59), `spike-fade-drop-arm.service` | Sandbox 8, 9 | server | running since 2026-12-24 01:40 UTC (section 6) | 2027-01-20 20:40 |
 
 The server runs the code of commit `a0d1019`. The twelve files its program loads or is installed from are
 unchanged between that commit and `bd7446e`. **TVB-60 changed one of them, `sandbox`** (the two edits of
 section 3). A pull still changes nothing for the running process, which keeps the code it loaded; the next
 restart of the model service loads the changed file. The same holds for the two PC programs: either one, if
 restarted before the rollout, runs the changed file.
+
+**Since the rollout (TVB-61, section 6) the server holds commit `1b5235d` and both services run it.** The
+paragraph above is kept as written: it describes the day before.
 
 ## 2. What a stop or restart does
 
@@ -257,3 +260,50 @@ Claude review (`docs/reviews/tvb60-claude-review.md`) checked each answer agains
    fees and was not checked at a close, the switch could judge an alert before a reading that was already
    due, and the broken-program stop was one cent late. All three match now, each with its test; the Claude
    review lists the lines one by one.
+
+## 6. The rollout as done (TVB-61; evening of 2026-12-23 ET, times below in UTC)
+
+Every step was done on the owner's word in that session. Simulated money only.
+
+| UTC | Step | What was seen |
+|---|---|---|
+| 12-23 23:52:48 | Ctrl-C to the Sandbox 2 program | ended in about 18 s; 20 cancels, every one accepted |
+| 12-23 23:54:13 | Ctrl-C to the Sandbox 3, 4, 5 program | ended in about 21 s; 20 cancels on the far-line limit account, none needed on the other two |
+| 12-23 about 23:56 | The four accounts read | no order and no position on any of the four |
+| 12-24 00:37 | Server, read only | model service up since 12-20 23:01, 0 restarts, nothing held, commit `a0d1019`, tree clean |
+| 00:39 | Pull | `a0d1019` to `1b5235d`; of the files the model service loads, only `sandbox` changed |
+| 00:40:01 | Model service restarted with nothing held | back at 00:40:06; same model, attempt 1 at $9,926.98 and $9,843.33, 18 trades each kept, same end date; lines on 34 coins at 00:45 and 01:00 |
+| 01:01 to 01:05 | `check` of the new program | `Ready`: both accounts active and empty, 34 of 34 coins with a line and a book; it wrote nothing |
+| 01:40:00 | New service installed, enabled and started | both arms at attempt 1, $10,000.00, end 2027-01-21 01:40 UTC |
+| 01:40 to 02:43 | First hour | lines on 34 coins at the 01:45, 02:00, 02:15 and 02:30 bars on both arms; no drop alert, so no trade |
+| 02:13 to 02:18 | MyFundedPerps dropped the connections | the account streams of all four accounts (02:13:28 to 02:14:16) and the price connections of both programs (02:18:05) came back on their own; each account's new snapshot showed 0 orders and 0 positions; no restart of either service |
+| 02:51:30 | Deliberate stop of the new service, nothing open | took 2 s; both accounts printed `flat, confirmed by MFP`; unit `inactive`, result `success` |
+| 02:52:30 | Started again | same attempt, same $10,000.00, same end date, same `run.json`; start line "last wrote 1.0 minutes ago"; daily bars back at 02:59:32; lines on 34 coins at the 03:00 bar on both arms |
+
+The model service was not touched by the new service's start, stop or second start: same process from
+00:40:06 on, 0 restarts, lines on 34 coins at every bar looked at (01:45 to 03:00).
+
+**What differed from section 4:**
+
+- Step 1. The owner was away from the PC, so the Ctrl-C was sent by a second process: it attached to the
+  program's console, sent the console's own Ctrl-C event and detached. The program cannot tell that from
+  the key, and ran the same cancel-and-close. A forced end (`taskkill`, `Stop-Process`) was not used: it
+  runs no close. The four accounts were then read through the connector and not on the website: 9
+  counted reads, inside the hour's 60.
+- Step 5. `check` finds the key file through HOME. Run it as the service's user with HOME set to that
+  user's home directory; under another HOME it looks for the key in the wrong place.
+- Step 6. The first start loaded its fifteen-minute bars in under five minutes and its daily bars in
+  just under seven (01:46:52), because both programs share the 30 bar requests a minute. The second
+  start was therefore made seven and a half minutes before the quarter hour, not five.
+- Step 7 is **not complete**. The first hour had no drop alert, so no trade was bought, sold after ten
+  minutes and booked. That part of the day-one test is still open; read it from the first report that
+  has a trade (`uv run python -m analysis.momentum.spike_fade_drop_arm_report`).
+
+**Seen once and worth knowing:** the 02:13 to 02:18 drop was MyFundedPerps' side, on every connection of the
+key at once. With nothing open it cost nothing. A drop alert in those minutes would not have been bought
+(section 2.2: no buy while the account stream is down, and an alert while the price connection is down is
+never read). The 02:15 lines were set 10 seconds after the bar opened and the 02:30 lines 5 seconds after,
+against under 1 second at the other bars.
+
+**Starts used:** the new service has been started twice inside one hour (01:40 and 02:52). Its limit is 3
+starts an hour (section 2.2).
