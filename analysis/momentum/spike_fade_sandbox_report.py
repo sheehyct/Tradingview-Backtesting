@@ -18,7 +18,8 @@ DEFINITIONS (written 2026-12-18, after the one-bar trial, which reached no line,
 - Groups: by the longest episode before the fill (filled orders) or in the whole window (unfilled):
   under 0.5 s, 0.5 to 2 s, 2 to 5 s, 5 to 15 s, 15 to 60 s, over 60 s.
 - A trade: the entry fill and the reduce-only fill that closed it, with both fees. Result per $1,000 of
-  entry notional, before and after fees. Spread paid on the exit: the exit price against the mid of
+  entry notional, before and after fees. The total is in dollars at the size traded (corrected
+  2026-12-23: it had added the per-$1,000 figures, twice the dollars of a $500 trade). Spread paid on the exit: the exit price against the mid of
   the bid and ask logged when the close was sent, in basis points.
 
     uv run python -m analysis.momentum.spike_fade_sandbox_report            # print
@@ -178,6 +179,8 @@ def _trade(s, placed, fill, fill_t, exits, closes) -> dict | None:
         "gross_per_1000": gross,
         "fees_per_1000": fees / notional * 1000,
         "net_per_1000": gross - fees / notional * 1000,
+        "notional": notional,
+        "net_usd": (gross - fees / notional * 1000) * notional / 1000,
         "realized_pnl": out.get("realized_pnl"),
     }
     if sends:
@@ -221,7 +224,8 @@ def summary(book: dict) -> list[str]:
             "",
             f"- Trades closed: {len(trades)}; average per $1,000 before fees "
             f"${statistics.mean(t['gross_per_1000'] for t in trades):.2f}, after fees "
-            f"${statistics.mean(net):.2f}; total after fees ${sum(net):.2f}.",
+            f"${statistics.mean(net):.2f}; total after fees, in dollars at the size traded, "
+            f"${sum(t['net_usd'] for t in trades):.2f}.",
         ]
         if spread:
             lines.append(

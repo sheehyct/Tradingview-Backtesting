@@ -1028,6 +1028,21 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
   the middle, 0.18 s after it was sent, and the sandbox charged 0.03% a fill (MFP's standard
   rate, three times the owner's). First bar: 20 of 20 far limits resting, the two far arms on
   the same lines, the near twin on the wick-fill arm's lines exactly.
+- **Close-out of the four sandbox arms (ended early 2026-12-23, TVB-61, on the owner's word, to
+  free the price connections for the drops-only program):** the wick-fill arm and its market twin
+  ran 4 days 20 hours of 7, the far pair 4 days 8 hours of 14. Nothing was open at the stop.
+  **Does MFP fill a limit resting at the line on a wick? On the sandbox, yes:** 59 of 60 reaches
+  filled, 35 of 36 that lasted under half a second, at the limit price, 0.72 s after the reach in
+  the middle. **The two routes on the same 66 touches (14 moments, $500 a trade):** the market
+  order at the touch made +0.124% a trade before fees (+$40.84; +$34.24 at 0.01% a fill), the
+  resting limit +0.026% on the 60 it traded (+$7.80; +$1.80 at 0.01%). Where both traded, the
+  limit made $0.39 less: the market order filled 1.35 s later and, in a fast spike, further
+  through the line. **By side, the same on both routes:** buys positive (market 29 of 45 in
+  profit, +0.213%; limit 24 of 39, +0.148%), sells negative (market 10 of 21, -0.067%; limit 7 of
+  21, -0.201%), from ten buy moments and four sell moments. **The far line** was touched once
+  (ETH, +$6 either way). This reads fills and costs; 14 moments say nothing about edge. A
+  correction came with it: the wick-fill report's dollar total had been doubled (per-$1,000
+  results added for $500 trades); the account's own change showed it; fixed with a test.
 - **Not counted:** a real quote history (the spread is estimated from the trade tape on 119
   sampled alerts); latency; whether MFP fills a resting limit on a wick (being measured in the
   sandbox, above); coins that died (survivorship); the mid vs trade price.

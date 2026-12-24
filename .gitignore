@@ -126,3 +126,6 @@ analysis/pairs/results/pairs_rows_*.csv.gz
 analysis/pairs/results/pairs_cells.json
 analysis/momentum/results/tvb49_scalp_page.html
 analysis/momentum/results/tvb53_spike_fade_paper.html
+
+# TVB-49 wick-fill report: every order of the week (2.9 MB), rebuilt from the logs by --write
+analysis/momentum/results/tvb49_sandbox_fills.json

@@ -556,6 +556,8 @@ bar and side), so the count that matters is 5.
   already through the line when the order was sent. The market route traded all four.
 - Far line: one touch (ETH buy), +$6.46 by market and +$6.36 by limit before fees.
 - The wick-fill account is $15.58 down after the sandbox's 0.03% a fill.
+  *Corrected 2026-12-23 (TVB-61): that figure was the report's total, which added per-$1,000
+  results for $500 trades. In dollars traded it was about half, $7.79. See the close-out section.*
 
 ### Best and worst point inside the hold (`spike_fade_exit_replay.py`)
 
@@ -1151,6 +1153,79 @@ the line. Largest change in one reading: 1.77 points. Corrected in `tape`; both 
   goes from +10.874% / 3.933% to +10.840% / 3.938% (Codex's numbers). Not in the new program.
 - **The drop arms' report** called an alert "traded" when its buy was sent. It now says traded only when the
   buy filled, and lists "sent, no fill seen" apart.
+
+## The wick-fill week and the three arms, ended early (TVB-61, 2026-12-23)
+
+Both programs on the owner's PC were ended on his word, as the first step of the rollout of the drops-only
+program: the key allows 5 price connections and these held 4. The wick-fill program stopped at 23:52 UTC
+and the three-arm program at 23:54 UTC on 2026-12-23, each by Ctrl-C, so each ran its own closing step.
+No trade was open on any of the four accounts. Sandbox 2 and Sandbox 3 each cancelled the 20 orders
+resting for that bar. MyFundedPerps then showed no position and no working order on Sandbox 2, 3, 4 and 5.
+
+What was given up: the wick-fill week and its market twin were to run to 2026-12-25 22:45 ET and ran 4 days
+20 hours of 7 (464 bars). The far pair was to run to 2027-01-02 10:21 ET and ran 4 days 8 hours of 14.
+
+Reports: `results/tvb49_sandbox_fills.md`, `results/spike_fade_arms_pairs.md` (and `.json`).
+
+### The question the week was built for: does MFP fill a limit resting at the line on a wick?
+
+On the sandbox it did, down to touches of a fraction of a second.
+
+| Longest touch on MFP's book | Orders | Filled |
+| - | - | - |
+| under 0.5 s | 36 | 35 |
+| 0.5 to 2 s | 23 | 23 |
+| 2 to 5 s | 1 | 1 |
+
+- 9,196 orders accepted, 4 refused (all four at the 14:00 UTC bar on 2026-12-20: price was already
+  through the line when the order was sent).
+- The one reach that did not fill lasted 98 ms and went 1.4 bps through the line (a 1000SHIB buy).
+- One order filled with no reach in the log (an AVAX buy): a touch shorter than the 150 ms between
+  the books MFP sends. Counted, as the definitions say.
+- From the reach to the fill: 0.72 s in the middle. Every fill was at the limit price exactly.
+- No touch lasted longer than 5 seconds, so the longer groups are empty.
+
+What it does not show: the 60 reaches came from 14 moments (a moment = one 15-minute bar and side),
+and this is the sandbox. MFP says a challenge account uses the same engine; that was not tested.
+
+### What the trades made, both routes (14 moments: this reads fills and costs, not edge)
+
+66 touches of the scanner's line: 10 moments on the buy side, 4 on the sell side. $500 a trade, out at
+market 10 minutes after the fill.
+
+| Route | Trades | In profit | A trade, before fees | Total before fees | After 0.03% a fill (charged) | At 0.01% a fill |
+| - | - | - | - | - | - | - |
+| Market order at the touch (Sandbox 5) | 66 | 39 | +0.124% | +$40.84 | +$21.02 | +$34.24 |
+| ...buys | 45 | 29 | +0.213% | +$47.90 | +$34.38 | +$43.40 |
+| ...sells | 21 | 10 | -0.067% | -$7.06 | -$13.36 | -$9.16 |
+| Resting limit at the line (Sandbox 2) | 60 | 31 | +0.026% | +$7.80 | -$10.22 | +$1.80 |
+| ...buys | 39 | 24 | +0.148% | +$28.86 | +$17.15 | +$24.96 |
+| ...sells | 21 | 7 | -0.201% | -$21.06 | -$27.37 | -$23.16 |
+
+- On the 60 touches both routes traded, the limit made $0.39 less a trade on average.
+- The market order filled 1.35 s after the touch in the middle, and on average 0.090% better than the
+  line (0.027% in the middle): in a fast spike price had run further through the line by then, which
+  for a fade is a better entry.
+- The limit did not trade 6 touches: the 4 refused orders, and 2 that were resting and did not fill.
+  The market route averaged +$1.57 on those six before fees.
+- Both directions, the same on both routes: the buys were positive and the sells negative. Ten buy
+  moments and four sell moments.
+- The accounts themselves: Sandbox 5 up $20.86, Sandbox 2 down $10.43.
+
+### The far line
+
+One touch in 4 days 8 hours on ten coins: an ETH buy at 14:00 UTC on 2026-12-20, +$6.46 by market order
+and +$6.36 by resting limit before fees. One trade says nothing about the line. Sandbox 3 closed up
+$6.05, Sandbox 4 up $6.15.
+
+### A correction found at the close-out: the wick-fill report's total was doubled
+
+The report's "total after fees" added up the per-$1,000 results. The trades were $500, so the line showed
+twice the dollars: -$20.43 where the trades made -$10.26. The account, which moved -$10.43, is how it was
+seen. Fixed in `spike_fade_sandbox_report.py` (the total is now in dollars at the size traded) with a test
+(`tests/test_spike_fade_sandbox_report.py`). The $0.17 between the report and the account was not traced.
+Every percentage, every per-$1,000 average and the whole pair report were right; the one earlier line
+that carried the doubled total is marked in the TVB-51 section above.
 
 ## Not counted
 
