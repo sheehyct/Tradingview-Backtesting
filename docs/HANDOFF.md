@@ -112,7 +112,8 @@ the hand-written `analysis/momentum/results/tvb53_spike_fade_paper.html` (ignore
 - Review status: N/A (not requested. Documents only: no code, no rule and no test changed; the page is
   private and outside this repo. The owner's decision of 2026-12-23 keeps a second pass on the trading
   program for the step that risks money or for something on the sandbox nobody can explain)
-- Commits to review: `{pending push}`
+- Commits to review: `8bb9fa8..134e3af` on `main` (one commit, 134e3af; a small commit after it only pins
+  this range)
 - Scope / what changed: the handoff, the next session's prompt, a dated read on two ledger cards and in
   the rollout notes
 - Focus areas (if ever reviewed): whether the read's numbers in this entry match
