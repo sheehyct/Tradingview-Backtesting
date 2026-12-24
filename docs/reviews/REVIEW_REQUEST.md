@@ -16,8 +16,13 @@
   Requested by the owner 2026-12-23: one review of everything, before anything is started.
 - Audit output: `docs/reviews/tvb59-codex-audit.md` (copy `docs/reviews/_TEMPLATE.md`).
 - What was done with each finding: `docs/reviews/tvb60-claude-review.md`, section 3. The Claude review the
-  owner asked for is that same file. Nothing is running yet on API Sandbox 8 and 9: the start is the owner's.
+  owner asked for is that same file. API Sandbox 8 and 9 were started in TVB-61 on the owner's word
+  (2026-12-23 20:40 ET); when this line was first written nothing was running on them.
 - Set aside, not part of this request: TVB-45 (`a914880..04d8612`) and TVB-44.
+- **TVB-61 (2026-12-23) requested no review.** It changed one report's arithmetic (two tests) and documents,
+  and carried out the rollout: both services now run on the server, API Sandbox 6 and 7 on the fixed code and
+  API Sandbox 8 and 9 on the program reviewed here. Its range and
+  focus are in the TVB-61 entry's External Review block in `docs/HANDOFF.md`.
 
 ### If a second pass is wanted (not requested; the owner decides)
 
@@ -30,7 +35,8 @@ the TVB-60 entry at the top of `docs/HANDOFF.md`, then `docs/reviews/tvb60-claud
 8 and 9), then `analysis/momentum/spike_fade_drop_arm.py` from its docstring. Most useful: any path that
 leaves a filled buy with no sell, or sends a sell to the wrong position, when two things go wrong at once;
 the stop's last look; and the two edits to `spike_fade_sandbox.py` against the three programs that run it.
-Expected from `uv run pytest tests -q`: 812 passed, 3 skipped, no known failure.
+Expected from `uv run pytest tests -q`: 814 passed, 3 skipped, no known failure (812 at the close of TVB-60;
+TVB-61 added two report tests).
 
 ---
 

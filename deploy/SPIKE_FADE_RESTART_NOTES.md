@@ -99,7 +99,8 @@ As changed in TVB-60. Every line here has a test in `tests/test_spike_fade_drop_
 - **It does not buy while its account stream is down** (the connection dropped, a new stream whose snapshot
   has not arrived, or MyFundedPerps reporting its own feed behind). Sells keep running the whole time. An
   alert in that time is logged as not traded, "account stream down", and is still read for the switch.
-- It trades again from the next quarter hour. Its bar history takes a little over three minutes to load.
+- It trades again from the next quarter hour. Its bar history takes a little over three minutes to load
+  alone, and just under seven with the model service running beside it (seen at the rollout, section 6).
 - **If MyFundedPerps has ended one of the two accounts, a restart starts neither.**
 - A crash restarts it after 5 minutes, at most 3 starts an hour. A crash also runs the two closing steps
   above on its way out, unless the process was killed outright (power cut, `kill -9`, the 180 seconds running out).
