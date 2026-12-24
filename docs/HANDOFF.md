@@ -132,8 +132,8 @@ and a half hours is ordinary.
 - Review status: N/A (not requested. The session changed one report's arithmetic, with two tests, and
   documents; the owner's decision of 2026-12-23 keeps a second pass on the trading program for the step
   that risks money or for something on the sandbox nobody can explain)
-- Commits to review: `857e8f2..HEAD` on `main` at the close of TVB-61 (1b5235d, 234e860, 82e1d3b and the
-  close-out commit)
+- Commits to review: `857e8f2..791b37b` on `main` (1b5235d, 234e860, 82e1d3b and the close-out commit
+  791b37b; one small commit after it only pins this range)
 - Scope / what changed: the wick-fill report's dollar total; the close-out of four sandbox arms; the
   rollout record; the handoff archive
 - Focus areas (if ever reviewed): `_trade` and `summary` in `spike_fade_sandbox_report.py`; whether the
