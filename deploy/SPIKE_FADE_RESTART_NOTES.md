@@ -296,7 +296,8 @@ The model service was not touched by the new service's start, stop or second sta
   just under seven (01:46:52), because both programs share the 30 bar requests a minute. The second
   start was therefore made seven and a half minutes before the quarter hour, not five.
 - Step 7 is **not complete**. The first hour had no drop alert, so no trade was bought, sold after ten
-  minutes and booked. That part of the day-one test is still open; read it from the first report that
+  minutes and booked. A second watch, 03:00 to 06:04 UTC, saw the same: lines on 34 coins at all 13 bars on
+  both arms, both services active with 0 restarts, no connection drop, no drop alert, no trade. That part of the day-one test is still open; read it from the first report that
   has a trade (`uv run python -m analysis.momentum.spike_fade_drop_arm_report`).
 
 **Seen once and worth knowing:** the 02:13 to 02:18 drop was MyFundedPerps' side, on every connection of the
