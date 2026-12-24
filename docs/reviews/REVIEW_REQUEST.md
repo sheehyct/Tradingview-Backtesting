@@ -23,6 +23,9 @@
   and carried out the rollout: both services now run on the server, API Sandbox 6 and 7 on the fixed code and
   API Sandbox 8 and 9 on the program reviewed here. Its range and
   focus are in the TVB-61 entry's External Review block in `docs/HANDOFF.md`.
+- **TVB-62 (2026-12-24) requested no review.** Documents only: the handoff, the next session's prompt, and a
+  dated read of the server on two ledger cards and in the rollout notes. No code, rule or test changed. Its
+  range is in the TVB-62 entry's External Review block in `docs/HANDOFF.md`.
 
 ### If a second pass is wanted (not requested; the owner decides)
 

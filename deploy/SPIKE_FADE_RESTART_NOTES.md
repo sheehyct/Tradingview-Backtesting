@@ -301,6 +301,12 @@ The model service was not touched by the new service's start, stop or second sta
   both arms, both services active with 0 restarts, no connection drop, no drop alert, no trade. That part of the day-one test is still open; read it from the first report that
   has a trade (`uv run python -m analysis.momentum.spike_fade_drop_arm_report`).
 
+**Read again at 16:54 UTC on 2026-12-24 (TVB-62, on the owner's word, read only).** Step 7 is still not
+complete: no drop alert in the first 15 hours, no trade, both accounts at $10,000.00. Lines at all 61 quarter
+hours since the start, both services active with 0 restarts. The Sandbox 6 and 7 program logged 29 alerts
+that day on the same 34 coins and every one was a jump, so no drop was missed. Since their restart those two
+accounts took three trades, all shorts, each closed ten minutes after its fill.
+
 **Seen once and worth knowing:** the 02:13 to 02:18 drop was MyFundedPerps' side, on every connection of the
 key at once. With nothing open it cost nothing. A drop alert in those minutes would not have been bought
 (section 2.2: no buy while the account stream is down, and an alert while the price connection is down is

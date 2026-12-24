@@ -1093,6 +1093,11 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
   sorting (+$414); the levels or the 173-coin counts each restored it.
 - **Not counted:** fills, fast-move spread, swap; one period; the choice to add the levels was
   made on this same history. The model's edge over every alert has a range through zero.
+- **Read 2026-12-24 16:54 UTC (TVB-62), 3.3 days in, not a close-out:** 21 trades each from 16 moments,
+  13 in profit; $9,930.20 at 2 x room and $9,848.54 at 4 x room. The 14 buys made +$39.75 and +$77.09;
+  the 7 shorts lost $109.55 and $228.55, and one ZEC short is $104.83 and $219.09 of that. On paper the
+  alerts the model rated above the cost averaged -0.236% and the ones it rated under it +0.113%
+  (16 and 18 moments: too few to read).
 
 ### TVB-53 the model arms read as an ordinary account, and one correction (2026-12-22) -- EXPLORATORY, no arm changed
 
@@ -1201,6 +1206,10 @@ settings at $1 risk, but with 26 fills they stay unread as arms.
   open: both accounts confirmed flat by MyFundedPerps, and the restart kept the account, the attempt and the
   end date. Still to see: a first buy with its sell ten minutes later. `deploy/SPIKE_FADE_RESTART_NOTES.md`
   section 6.
+- **Read 2026-12-24 16:54 UTC (TVB-62), 15 hours in:** no drop alert, no trade, both accounts at $10,000.
+  Lines at all 61 quarter hours, 0 restarts. The Sandbox 6 and 7 program saw 29 alerts that day on the
+  same coins and every one was a jump, so there was nothing to buy. The first buy with its sell is
+  still to see.
 - **Cross-arm:** the switch protects against a crash that lasts longer than ten minutes. A wave that is
   over inside ten minutes is carried by the size and the three-trade cap alone, on both accounts alike.
 

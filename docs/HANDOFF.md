@@ -5,6 +5,123 @@
 
 ---
 
+## Session TVB-62: the first read of the server after the rollout, and the private strategy page brought up to date with the drops-only strategy (COMPLETE)
+
+**Date:** 2026-12-24
+**Status:** COMPLETE. Documents and one private page; no code, no rule, nothing stopped or started. Both
+services still run on the owner's server on simulated money (MyFundedPerps, MFP). Suite 814 passed,
+3 skipped; ruff clean; secret scan clean; pushed.
+**Still open from the rollout:** no drop alert had fired by the read, so a first buy on Sandbox 8 or 9
+with its sell ten minutes later has still not been seen.
+
+### The owner's words
+
+- On which document the page update means: "Yes this is the document" (the private page "Spike fade
+  paper", first made 2026-12-22).
+- On reading the server: "Yes you may connect". Read only; nothing on it was changed.
+
+### What was accomplished
+
+**1. The server read, 2026-12-24 16:54 UTC (11:54 ET).** Both reports were run on the server's logs, as
+the service's user, with no bytecode written.
+
+- Both services active, 0 restarts. The drops-only log has lines at all 61 quarter hours since its start
+  (01:45 to 16:45 UTC).
+- **Sandbox 8 and 9: 0 drop alerts, 0 trades, both at $10,000.00, attempt 1.** Fifteen hours without a
+  drop. The model program's log agrees there was nothing to buy: it rates both directions on the same 34
+  coins and logged 29 alerts on 2026-12-24 UTC, every one of them a jump.
+- **Sandbox 6 and 7: 21 trades each (18 at the restart), 13 in profit, from 16 moments.** Closed balance
+  $9,930.20 and $9,848.54. The 14 buys made +$39.75 and +$77.09 (10 in profit). The 7 shorts made
+  -$109.55 and -$228.55 (3 in profit); the ZEC short of 2026-12-22 alone is -$104.83 and -$219.09.
+- **The model's sorting, live, on paper (ten-minute fade off the book after 0.02% fees):** 30 alerts rated
+  above the cost, 29 read, average -0.236% (16 moments); 67 rated at or under it, average +0.113%
+  (18 moments). The ZEC short is inside the first figure. Too few moments to read either way.
+- Three trades since the restart onto the fixed code, all shorts, each closed ten minutes after its
+  fill (ARB -$2.85, ZEC +$1.49, PUMP +$4.58 on Sandbox 6).
+
+**2. The private strategy page, redone and put back at the same private address.** The source is still
+the hand-written `analysis/momentum/results/tvb53_spike_fade_paper.html` (ignored by git).
+
+- **Order changed.** The drops-only trade now leads: the four steps, why there is no model, return
+  against drawdown, the loss switch, the morning of 2026-08-22, a normal 28 days, the five days of
+  sandbox fills, size, what runs now, and TVB-55 to TVB-61 as a timeline. The model study (how it learns,
+  walk-forward, its account, its prop test, the stress tests, the unseen year) is the research half.
+- **Numbers replaced.** Packet section 13's drawdowns stand in place of the first switch's 6.1% (which
+  now appears only as a correction): +39.3% / 4.3% and +32.9% / 12.2% without the switch, +20.7% / 3.2%
+  and +28.3% / 5.9% with it. The prop table uses section 13.3, with the eighth ordering stated.
+- **New charts, each of numbers already in the receipt or the packet:** the average drop by period; return
+  against drawdown; the five crash windows run through the finished program; the 1,540 sets of three on
+  2026-08-22; a 28-day month; limit against market on the same alerts; a minute late; the switch setting
+  against the readings in hand on 2025-10-10; the balance of Sandbox 6 and 7 trade by trade.
+- **The stale table of 13 live trades is gone.** The 21 trades are rows in the page's data and are drawn
+  from it; the sentences around the chart are still written by hand.
+- A section lists what has been wrong so far (ten items, from the receipt's corrections).
+- Checked at desktop and phone width in a browser: every chart drawn, no script error, no sideways
+  scroll, no label outside its chart.
+- The 2026-12-22 version is kept byte for byte beside the data (ignored by git), matched by checksum to
+  the version that was live.
+
+### Context for next session
+
+- **Running. Do not stop or restart either without the owner's word in that session:**
+  `spike-fade-model-arm` (Sandbox 6, 7; ends 2027-01-17 18:01 ET) and `spike-fade-drop-arm` (Sandbox 8, 9;
+  ends 2027-01-20 20:40 ET). Never touch "API Sandbox 1".
+- **The page's live part goes stale again.** To refresh it: read the server (the owner's word), replace
+  the rows of `live` in the page's data line and the hand-written sentences in the section "What runs
+  now", check it in a browser, put it back at the same address. The address is in the project memory.
+- **Two replays stand side by side on the page.** The plain half and the switch table's first three rows
+  are the live-rules replay (packet 13). The "minute late" chart and the last two rows of the switch
+  table are the first replay (TVB-56), which gives +41.7% where the live rules give +39.3%. Each is
+  labelled; do not mix them when editing.
+- **The browser check:** the browser tool refuses `file:` addresses and saves screenshots only under
+  `.playwright-mcp/` (ignored by git). Serve a copy on 127.0.0.1 from a scratch folder and stop it after.
+- The reports cost nothing against MFP's limits: they read the logs on the server.
+
+### Files created/modified
+
+- `docs/HANDOFF.md`, `.session_startup_prompt.md`, `docs/reviews/REVIEW_REQUEST.md`
+- `docs/ARM_LEDGER.md` (a dated read on the two running cards), `deploy/SPIKE_FADE_RESTART_NOTES.md`
+  (section 6: the read at 16:54 UTC)
+- Not in this repo: the private page (republished); its source and the kept 2026-12-22 copy (both ignored
+  by git). Nothing was changed on the server.
+
+### Open
+
+- [ ] **Day-one test, second half:** a first buy on Sandbox 8 or 9 with its sell about ten minutes later,
+      booked. Not seen by 2026-12-24 16:54 UTC (no drop alert in 15 hours).
+- [ ] Refresh the page's live part once Sandbox 8 and 9 have trades.
+- [ ] Not done on the page: nobody but its writer has read it end to end; its figures were carried by
+      hand from the packet and the receipt and no test ties them to the result files.
+- [ ] 2027-01-17 18:01 ET: the model arms end. `spike_fade_model_arm_report --write` on the logs, then
+      receipt, ledger, card.
+- [ ] 2027-01-20 20:40 ET: the drops-only arms end. `spike_fade_drop_arm_report`, then the same close-out.
+- [ ] Readable without a new arm: "the model, drops only" from the Sandbox 6 and 7 logs.
+- [ ] Carried unchanged from the TVB-61 entry below: the report test on a slice of the real logs and the
+      TVB-51 exit replay on the full five days; Codex's fuller split of the report, a lock against two
+      copies on one folder, the ten seconds after MFP's "reconnect" notice; the list carried from the
+      archived TVB-49 to TVB-51 entries.
+- [ ] Carried, do not resume without the owner's word: the TVB-47 list; a recorder on the relay server;
+      MFP "prestige" accounts.
+
+### External Review (for Codex / cloud review agents)
+
+> For Codex / other external review agents: review THIS session's work (range
+> below) and write a verbatim assessment to docs/reviews/tvb62-codex-audit.md.
+> See docs/EXTERNAL_REVIEW_PROTOCOL.md.
+
+- Review status: N/A (not requested. Documents only: no code, no rule and no test changed; the page is
+  private and outside this repo. The owner's decision of 2026-12-23 keeps a second pass on the trading
+  program for the step that risks money or for something on the sandbox nobody can explain)
+- Commits to review: `{pending push}`
+- Scope / what changed: the handoff, the next session's prompt, a dated read on two ledger cards and in
+  the rollout notes
+- Focus areas (if ever reviewed): whether the read's numbers in this entry match
+  `spike_fade_model_arm_report` and `spike_fade_drop_arm_report` on the server's logs
+- Reviewed by: none
+- Findings: none
+
+---
+
 ## Session TVB-61: the rollout: the two PC programs ended and closed out, Sandbox 6 and 7 restarted onto the fixed code, the drops-only program started on Sandbox 8 and 9 (COMPLETE)
 
 **Date:** 2026-12-23 (evening ET; the server times below are UTC and fall on 2026-12-24)
@@ -99,9 +216,10 @@ and a half hours is ordinary.
 
 - [ ] **Day-one test, second half:** a first buy on Sandbox 8 or 9 with its sell about ten minutes later,
       booked. Not seen by 06:04 UTC (no drop alert). Read it from the report at the next session's start.
-- [ ] **Update the private strategy page** (owner's request, three times now; the next session): the
+- [x] **Update the private strategy page** (owner's request, three times now; the next session): the
       drops-only strategy, TVB-55 to TVB-61, packet section 13's drawdowns in place of the first switch's
       6.1%, the 2026-08-22 morning. Confirm with the owner that this page is the document meant.
+      Closed in TVB-62 (2026-12-24): the owner confirmed the page and it was redone.
 - [ ] 2027-01-17 18:01 ET: the model arms end. `spike_fade_model_arm_report --write` on the logs, then
       receipt, ledger, card.
 - [ ] 2027-01-20 20:40 ET: the drops-only arms end. `spike_fade_drop_arm_report`, then the same close-out.
