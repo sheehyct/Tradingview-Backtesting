@@ -550,6 +550,8 @@ TVB-59 build in progress in another terminal and had one failing test at this cl
 
 **Note on this file.** No entries exist here for TVB-52 to TVB-56, TVB-58 or TVB-59. Their record
 is `analysis/momentum/SPIKE_FADE_RECEIPT.md`, the review packet and `docs/ARM_LEDGER.md`.
+(Added 2026-12-27: TVB-52 now has its entry, at the bottom of this file. TVB-53 to TVB-56 and TVB-58
+are recorded in the TVB-59 entry.)
 
 ### The owner's asks and rulings, in his terms
 
@@ -653,5 +655,109 @@ is `analysis/momentum/SPIKE_FADE_RECEIPT.md`, the review packet and `docs/ARM_LE
   closes after the cut is taught on).
 - Reviewed by: the packet's author (TVB-58), for sections 1(a), 3.2 and 4.
 - Findings: packet section 13.5; folded into the answer as dated corrections.
+
+---
+
+## Session TVB-52: the scanner's spike alert replayed on the xyz perps by time of day, and a brief written for the scanner and app workspaces (COMPLETE; entry written late, 2026-12-27)
+
+**Date:** 2026-12-20 to 2026-12-21. This entry was written on 2026-12-27: the work was committed and
+pushed at the time (cc75fb2, d9438af) but the session was never closed. It sits here, below the newer
+entries, because it is the oldest session in this file.
+**Status:** COMPLETE. A measurement and a handover document. This session changed nothing in the
+scanner, the apps or the sandbox programs and made no deploy. Suite at the time 688 passed, 3 skipped;
+ruff clean; secret scan clean before both pushes.
+
+### The owner's asks and rulings, in his terms
+
+- Review how the spike alerts go out, whether the burst-vs-grind idea and the Sharp Move Detector
+  v5.1 went into them, and how to improve them. The worry: at the big hours (the New York open, the
+  04:00 premarket open, the UTC reset) alerts can overwhelm anyone who uses them.
+- "yes run the replay on the xyz perps".
+- Asked which setting suits him at the open (about 25, 11 or 3 alerts in the 09:30 New York half hour
+  across the xyz list): "I would say about 11". On the measured dial that is the middle setting
+  (m = 2).
+- "i plan on maybe introducing user cooldowns or some parameters within the app itself so that users
+  can tweak the amount of alerts they wish to receive."
+
+### What was accomplished
+
+- **The review.** Neither the burst-vs-grind yardstick nor the Sharp Move Detector is in the live
+  alerts. The live trigger is the scanner's own rule: the price is away from the last closed
+  15-minute close by at least the larger of 0.75% and three times the recent 15-minute range. One
+  setting for every symbol and every hour, no cooldown, no grouping.
+- **The replay** (`analysis/momentum/spike_xyz_clock.py`): that rule on all 133 live xyz perps,
+  2026-10-30 to 2026-12-21, trade prices from Hyperliquid's public feed. Counts only: it says how
+  often alerts fire, not which are worth trading.
+
+| Per day, whole xyz list | Weekday | Saturday | Sunday | 09:30 half hour |
+|---|---|---|---|---|
+| The rule as it runs | 326 alerts | 80 | 247 | 95 (29% of the day) |
+| Time-of-day floor, the owner's setting | 187 alerts | 78 | 151 | 11 |
+| That floor with cooldown and grouping | 135 pushes | n/a | 102 | 6 |
+| Cooldown and grouping alone | 171 pushes | n/a | 133 | 16 |
+
+- **The time-of-day floor:** the line also has to clear a multiple of what that half hour of the New
+  York day normally moves (median of the last 10 like days). At the owner's setting NVDA's line at
+  the open of 2026-12-11 goes from 1.74% to 3.64%.
+- **By kind of symbol:** a US stock alerts about 2.3 times a weekday. Currencies never alert on a
+  weekday (0.75% is 21 times their normal range). On the weekend the flat 0.75% sets the line on
+  about three quarters of US-stock bars. A floor sized to each symbol's own large bars fixes both
+  ends, but the venue keeps only 52 days of 15-minute bars to build it from.
+- **The cost, in hindsight** (strictest setting, all pieces on): of 236 weekday alerts a day that go
+  quiet, 69 were on bars that went on to move 2% or more, 31 on 3% or more, 9 on 5% or more.
+- **Pace** (3.6 days of 1-minute bars, 748 alerts): weekend alerts were as fast as weekday ones,
+  which is not what the scanner's notes say. Trade prices against the mid cannot settle it. No pace
+  gate is supported.
+- **The brief:** `docs/design/SPIKE_ALERT_CLOCK_BRIEF_2026-12-20.md`. The exact rules as replayed,
+  check values on real NVDA bars, a build order, and every line labelled measured, owner's ruling,
+  proposed or open.
+
+### Context for next session
+
+- **What the scanner workspace has built from the brief** (read from its handoff on 2026-12-27, not
+  built or checked by this repo): a log of every alert, grouping of broad moves into one push, a
+  cooldown per phone, and alert settings carried on a phone's registration. Deployed there
+  2026-12-24. **Not built: the time-of-day floor and the per-symbol floor.** The three sensitivity
+  choices are stored and do nothing yet.
+- The three presets (more, standard, fewer) are my proposal. Only the middle one is the owner's pick.
+- The scanner now logs every alert it fires. Once that log holds a few weeks, it is a better source
+  than this replay for any re-measure.
+- The sandbox programs in this repo carry their own copy of the spike rule. A change to the scanner's
+  rule does not reach them; after it, a phone alert and a program's trigger are no longer the same
+  line.
+- Re-run: brief section 2 (a bar download with `spike_fade_fetch --dex xyz`, then
+  `spike_xyz_clock --write`). The downloaded bars are ignored by git.
+
+### Files created/modified
+
+- `analysis/momentum/spike_xyz_clock.py` (new), `analysis/momentum/xyz_classes.json` (new)
+- `analysis/momentum/spike_fade_fetch.py` (takes a HIP-3 dex, an interval list, live symbols only)
+- `analysis/momentum/results/tvb52_spike_xyz_clock.md` and `.json` (new, the receipt)
+- `tests/test_spike_xyz_clock.py` (new, 8 tests), `tests/golden/tvb52_xyz_nvda_15m.txt` (new, real bars)
+- `docs/design/SPIKE_ALERT_CLOCK_BRIEF_2026-12-20.md` (new)
+
+### Open
+
+- [ ] The time-of-day floor at the owner's setting is not built in the scanner (its work, not this
+      repo's).
+- [ ] The per-symbol floor needs the owner's answer on its history: the scanner collects a year of
+      15-minute bars itself, or daily bars are used (not measured).
+- [ ] Owner's answers still open in the brief: an early second alert inside the cooldown when the
+      move grows (5a), the multiple of the per-symbol floor (6b), the same floor for the crypto
+      favourites list or xyz first (9a), exchange holidays (8a).
+- [ ] The replay is 52 days of one period, on trade prices; the scanner fires on the mid.
+- [ ] Whether weekend alerts are slower than weekday ones: not settled.
+
+### External Review (for Codex / cloud review agents)
+
+- Review status: RETURNED. This session's commits were inside the range of the TVB-59 request, and
+  `docs/reviews/tvb59-codex-audit.md` covers them in one line: the replay re-run matched the receipt,
+  the pace section included, and the rolling baselines use only earlier bars. No finding against it.
+- Commits to review: `e0aa79b..d9438af` on `main` (e0aa79b is the TVB-51 close-out).
+- Scope / what changed: a count study of the scanner's spike rule on xyz perps and a design brief.
+- Focus areas: that every baseline (recent range, half-hour norm, per-symbol floor) reads only bars
+  before the one it judges; the New York clock across the daylight-saving change of 2026-11-01.
+- Reviewed by: Codex, in the TVB-59 audit, together with TVB-53 to TVB-59.
+- Findings: none against this session.
 
 ---
