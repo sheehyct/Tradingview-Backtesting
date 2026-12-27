@@ -18,8 +18,7 @@ per-account performance to the phone app. That session needs the legend, Part 3 
 | **Fade market** | Fill test, ended: the same alert line, but a market order when price reaches it | Sandbox 5 |
 | **Far limit** | Fill test, ended: resting limit orders at a line about 3% to 5% away, both sides, 10 coins | Sandbox 3 |
 | **Far market** | Fill test, ended: the same far line, but a market order when price reaches it | Sandbox 4 |
-
-Sandbox 1 has no strategy deployed. What used to trade there is unknown.
+| **Channel breakout** | Ended: once a day, stop orders to buy above or short below a price channel, each with its own stop. Claude ran it by itself as a scheduled task | Sandbox 1 |
 
 Words used below:
 
@@ -34,23 +33,34 @@ Words used below:
 
 ## Part 1: account by account
 
-### Sandbox 1: nothing deployed, and NOT flat
+### Sandbox 1: Channel breakout, ended, and NOT flat
 
-- **State:** nothing deployed. No program for it on the server or on the PC, and no config, code or log for it in
-  any project folder. The archived handoff says the owner "disabled the old crypto test run" that held this account
-  (`docs/session_archive/HANDOFF_TVB44-TVB51.md`, line 334).
+- **State:** ended 2026-12-18 by the owner. Checked: its last action was at 19:11:24 New York that day, cancelling
+  the day's unfilled entries and placing no new ones; no program for it on the server or the PC.
+- **Nothing took its place.** The same two shorts and three stops were there on December 18, December 22 and today.
+  The balance has only slipped from $100,120.06 to $100,112.14 since, which fits the funding on the two shorts.
+- **Ran:** a scheduled task inside Claude, trading with no input from the owner. Start unknown; it was trading by
+  2026-11-19.
+- **Rules, as far as the orders show them** (the last 20 orders, read 2026-12-22; the task's own text is not found):
+  - Once a day at about 19:10 New York it cancelled the day-old unfilled entries and placed new ones.
+  - Entry: a stop order to buy above the price or to short below it. The owner recalls a Donchian channel (the high
+    and low of the last so many days).
+  - Exit: a stop placed with each entry and moved along later. DOT's went from 0.720135 to 0.64193.
+  - Size: from $970 to $2,823 a trade, 1x. How it was chosen is unknown.
+  - Coins seen: BTC, ETH, SOL, AVAX, LTC, NEAR, DOT. The full list, the most open at once and any pause are unknown.
 - **It still holds two short trades and three stop orders** (MFP, 12:31 UTC):
 
 | Coin | Position | Opened, New York | Stop order resting now |
 |---|---|---|---|
-| BTC | Short 0.046 at 61362.1, 1x | 2026-11-19 20:54 | Buy stop at 51039 |
-| NEAR | Short 430 at 2.256, 1x | 2026-12-14 19:46 | Buy stop at 2.83698 |
-| DOT | None | - | Buy stop for 2457.1 at 0.64193, reduce-only, placed 2026-11-29 18:07: a leftover |
+| BTC | Short 0.046 at 61362.1, 1x | 2026-11-19 20:54 | Buy stop at 51039, below the entry: it locks in a gain |
+| NEAR | Short 430 at 2.256, 1x | 2026-12-14 19:46 | Buy stop at 2.83698, as first placed |
+| DOT | None: closed 2026-12-14 at 0.5416, +$189.48 | - | Buy stop for 2457.1 at 0.64193, reduce-only: a leftover |
 
+- **Nobody moves these stops now.** They stay where the strategy left them.
 - **Open result:** about +$537 on BTC and +$12 on NEAR, before the closing fee, at the last closed 15-minute prices
   in the server log at 12:30 UTC (BTC 49689.9, NEAR 2.227). Funding so far: BTC -$26.728466, NEAR -$3.650557.
+- **Last trade closed:** ETH short, stopped out 2026-12-18 19:34:27 New York, +$198.40.
 - **Balance:** $100,112.137734, open trades not included.
-- **Strategy name, rules, start and end:** unknown.
 
 ### Sandbox 2: Fade limit, ended
 
@@ -192,7 +202,7 @@ seconds. Nothing was open, and all four books, attempts and end dates carried ov
 
 | Account | App nickname | Status | Ends on | Sandbox fee and live fee | Book | Sibling |
 |---|---|---|---|---|---|---|
-| Sandbox 1 | S1 empty | empty | none | 0.03 / 0.01 | none | none |
+| Sandbox 1 | S1 Channel breakout | ended | 2026-12-18 | 0.03 / 0.01 | none | none |
 | Sandbox 2 | S2 Fade limit $500 | ended | 2026-12-23 | 0.03 / 0.01 | none | Sandbox 5: order type (this one rests a limit, that one sends a market order) |
 | Sandbox 3 | S3 Far limit $500 | ended | 2026-12-23 | 0.03 / 0.01 | none | Sandbox 4: order type (this one rests a limit, that one sends a market order) |
 | Sandbox 4 | S4 Far market $500 | ended | 2026-12-23 | 0.03 / 0.01 | none | Sandbox 3: order type (this one sends a market order, that one rests a limit) |
@@ -204,7 +214,7 @@ seconds. Nothing was open, and all four books, attempts and end dates carried ov
 
 **For the app:**
 
-- "Empty" means nothing deployed, not flat. Sandbox 1 holds two shorts.
+- "Ended" does not mean flat. Sandbox 1 still holds two shorts. Its size varied, so its nickname has none.
 - "Ends on" for an ended account is the day it stopped. Dates are New York dates.
 - Fees are percent of notional per fill. 0.03 is what the fills on all nine accounts were charged. 0.01 is the rate
   with the Reduced Fees add-on, and the rate the books of Sandbox 6 to 9 use (`FEE_RATE` in the code).
@@ -275,17 +285,18 @@ The ZEC short of December 22 (-$104.83 and -$219.09) was the market, not the pro
 
 **Unknown: questions for the owner**
 
-1. What ran on Sandbox 1: which program, its rules, when it started and ended?
-2. Are the BTC and NEAR shorts there still wanted? Nothing in this project manages them, only the two stops.
-3. Who moved the BTC stop to 51039, well below the entry, and when?
-4. Can the leftover DOT stop go? It has no position behind it.
-5. A normal week for Model fade is not measured. Is the paper's "about ten a day" good enough?
-6. On seven accounts (Sandbox 2 and 4 to 9) the MFP balance sits $0.01 to $0.36 under the sum of the logged fills.
+1. The text of Sandbox 1's old scheduled task: its exact rules, coin list, size and start date. It is not in the
+   project folders or in the list of cloud scheduled tasks.
+2. Are its BTC and NEAR shorts still wanted? Only the two stops look after them.
+3. Can its leftover DOT stop go? It has no position behind it.
+4. A normal week for Model fade is not measured. Is the paper's "about ten a day" good enough?
+5. On seven accounts (Sandbox 2 and 4 to 9) the MFP balance sits $0.01 to $0.36 under the sum of the logged fills.
    Sandbox 3 matches. Probably the holding cost; not traced.
 
 **In conflict**
 
-1. **Sandbox 1.** The handoff says never touch it. A later project note says the owner allowed its use on 2026-12-22.
+1. **Sandbox 1.** The handoff says never touch it. The owner said on 2026-12-22 that it could be used; nothing was
+   put on it.
 2. **Paper: "Both programs up, no restarts."** True on December 24. Both were restarted twice on December 25.
 3. **Paper: no trades on Sandbox 8 and 9; 21 trades, $9,930.20 and $9,848.54 on Sandbox 6 and 7.** Out of date; see
    Part 1.
@@ -305,9 +316,11 @@ The ZEC short of December 22 (-$104.83 and -$219.09) was the market, not the pro
 - **State, books, trades:** each program's `state.json` and `log-*.jsonl`, on the server for 6 to 9 and on the PC for
   2 to 5; the server's service status and journal.
 - **MFP:** three reads in all: the account list, and Sandbox 1's open positions and working orders.
+- **Sandbox 1's history:** MFP reads saved in this project's sessions of 2026-12-18 and 2026-12-22, and what the owner
+  said in them.
 - **Weeks and gaps for Drops:** the live rules replayed for this document on 840 days (July 2024 to May 2025, July
   2025 to December 2026) with `spike_fade_deploy_check.run`. History counts a touch on the lowest trade of the minute,
   so live should run slightly under it.
 - **Losing months, fill-test results before fees, the model's daily pace:** the spike-fade paper of 2026-12-24.
 
-**Count: 4 running (Sandbox 6, 7, 8, 9), 4 ended (Sandbox 2, 3, 4, 5), 1 empty (Sandbox 1, still holding two shorts).**
+**Count: 4 running (Sandbox 6, 7, 8, 9), 5 ended (Sandbox 1, 2, 3, 4, 5; Sandbox 1 still holds two shorts), 0 empty.**
