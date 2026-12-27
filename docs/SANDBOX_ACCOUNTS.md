@@ -56,8 +56,8 @@ Words used below:
 | BTC | Short 0.046 at 61362.1, 1x | 2026-11-19 20:54 | 49796.6 | +$532.01 | +$503.69 |
 | NEAR | Short 430 at 2.256, 1x | 2026-12-14 19:46 | 2.19 | +$28.38 | +$24.13 |
 
-- **One order is still resting:** a DOT buy stop for 2457.1 at 0.64193. Its short closed on 2026-12-14 (0.5416,
-  +$189.48). It is reduce-only, so it cannot open a trade. It would close a new DOT short on this account.
+- **No orders left** (MFP, 14:45 UTC). The last one, a DOT buy stop left over from a short that closed on 2026-12-14
+  (0.5416, +$189.48), was cancelled on 2026-12-27 at the owner's word.
 - **Balance:** $100,671.480214, which is $671.48 above the $100,000 start, after fees and funding. The two closes
   explain the whole change since this morning, to the last digit.
 
@@ -213,8 +213,7 @@ seconds. Nothing was open, and all four books, attempts and end dates carried ov
 
 **For the app:**
 
-- The five ended accounts hold no trades. Sandbox 1 still has one resting DOT stop order, so a list of working
-  orders will show it. Its size varied, so its nickname has none.
+- The five ended accounts hold no trades. Sandbox 1's size varied, so its nickname has none.
 - "Ends on" for an ended account is the day it stopped. Dates are New York dates.
 - Fees are percent of notional per fill. 0.03 is what the fills on all nine accounts were charged. 0.01 is the rate
   with the Reduced Fees add-on, and the rate the books of Sandbox 6 to 9 use (`FEE_RATE` in the code).
@@ -287,9 +286,8 @@ The ZEC short of December 22 (-$104.83 and -$219.09) was the market, not the pro
 
 1. The text of Sandbox 1's old scheduled task: its exact rules, coin list, size and start date. It is not in the
    project folders or in the list of cloud scheduled tasks.
-2. Can its leftover DOT stop go? It has no position behind it.
-3. A normal week for Model fade is not measured. Is the paper's "about ten a day" good enough?
-4. On seven accounts (Sandbox 2 and 4 to 9) the MFP balance sits $0.01 to $0.36 under the sum of the logged fills.
+2. A normal week for Model fade is not measured. Is the paper's "about ten a day" good enough?
+3. On seven accounts (Sandbox 2 and 4 to 9) the MFP balance sits $0.01 to $0.36 under the sum of the logged fills.
    Sandbox 3 matches. Probably the holding cost; not traced.
 
 **In conflict**
@@ -314,8 +312,9 @@ The ZEC short of December 22 (-$104.83 and -$219.09) was the market, not the pro
   `spike_fade_model_arm.py` (6, 7), `spike_fade_drop_arm.py` (8, 9). The server's copy is the same code.
 - **State, books, trades:** each program's `state.json` and `log-*.jsonl`, on the server for 6 to 9 and on the PC for
   2 to 5; the server's service status and journal.
-- **MFP:** eight reads in all: the account list, and Sandbox 1's open positions and working orders before and after
-  the owner closed its trades, with its balance, recent orders and closed trades after.
+- **MFP:** nine reads in all: the account list, and Sandbox 1's open positions and working orders before and after
+  the owner closed its trades, with its balance, recent orders and closed trades after. One change: the DOT stop
+  cancelled.
 - **Sandbox 1's history:** MFP reads saved in this project's sessions of 2026-12-18 and 2026-12-22, and what the owner
   said in them.
 - **Weeks and gaps for Drops:** the live rules replayed for this document on 840 days (July 2024 to May 2025, July
