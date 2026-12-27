@@ -4,6 +4,7 @@
 |----------|---------|-----------|
 | `ATLAS_Timeframe_Continuity_Charter.md` | The governing design charter (reasoning + guardrails). Read Section 0 first. | Every session; before any design/build |
 | `HANDOFF.md` | Session-by-session state log (newest at top) | Session start |
+| `SANDBOX_ACCOUNTS.md` | What runs on MyFundedPerps Sandbox 1 to 9: strategy names, rules, state on 2026-12-27, the phone app's table, health checks | Before touching a sandbox program; when reading or labelling an account |
 | `../CLAUDE.md` | Workspace development rules (inherits the spine) | Every session |
 | `../.session_startup_prompt.md` | Current mission + next priorities | Session start |
 | `guides/TRADINGVIEW_MCP_SETUP.md` | TradingView MCP wiring + gotchas for this workspace | Setting up / debugging the MCP |
